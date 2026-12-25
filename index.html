@@ -59,12 +59,23 @@
       <a class="tool" href="./ch01/#p4">學習自評<em>做完再填</em></a>
     </div>
   </details>
+  <details name="ch" data-ch="2">
+    <summary><span class="no">2</span><h2>資料與次數分配</h2><span class="cnt">4 項練習</span></summary>
+    <div class="tools">
+      <a class="tool" href="./ch02/#p1">用自己的資料<em>讀資料</em></a>
+      <a class="tool" href="./ch02/#p2">選圖練習<em>8 題</em></a>
+      <a class="tool" href="./ch02/#p3">次數分配表練習<em>7 個步驟</em></a>
+      <a class="tool" href="./ch02/#p4">圖表解讀練習<em>3 張圖</em></a>
+      <a class="tool" href="./ch02/#p5">學習自評<em>做完再填</em></a>
+    </div>
+  </details>
   <footer>每做一步，學習紀錄會存成「學習紀錄_統計學.md」，放在你自己選的資料夾，或由你下載。</footer>
 </main>
 <script>
 /* 中文／English：和各章共用 stat-lang；新增一章時，把新的文字加進 D */
 (()=>{const D={'統計學工具箱':'Statistics Toolbox','統計學':'Statistics','依講義的章次排列，點章名就會列出練習。所有計算都在你的瀏覽器裡完成，不會上傳資料。':'Follows the chapters of the handout. Click a chapter to see its exercises. All calculations are done in your browser. No data are uploaded.',
 '統計概論':'Introduction to Statistics','3 項練習':'3 exercises','專有名詞練習':'Terms','7 題':'7 questions','衡量尺度練習':'Scales of measurement','每回 10 題':'10 questions per round','用自己的資料練習':'Practice with your own data','讀資料':'Load a file','學習自評':'Self-assessment','做完再填':'After the exercises',
+'資料與次數分配':'Data and Frequency Distributions','4 項練習':'4 exercises','用自己的資料':'Your own data','選圖練習':'Choosing a chart','8 題':'8 questions','次數分配表練習':'Frequency tables','7 個步驟':'7 steps','圖表解讀練習':'Reading charts','3 張圖':'3 charts',
 '每做一步，學習紀錄會存成「學習紀錄_統計學.md」，放在你自己選的資料夾，或由你下載。':'After every step, your learning record is saved as “學習紀錄_統計學.md” in the folder you choose, or you can download it.'};
 let l=new URLSearchParams(location.search).get('lang');try{if(l==='en'||l==='zh')localStorage.setItem('stat-lang',l);else l=localStorage.getItem('stat-lang')}catch(e){}
 const en=l==='en',B=document.getElementById('lang');if(en){document.documentElement.lang='en';document.title=D[document.title]||document.title;const w=document.createTreeWalker(document.querySelector('main'),4);while(w.nextNode()){const n=w.currentNode,t=n.data.trim();if(D[t])n.data=n.data.replace(t,()=>D[t])}document.querySelectorAll('a.tool').forEach(a=>a.href=a.getAttribute('href').replace('/#','/?lang=en#'));B.textContent='中文';B.lang='zh-Hant'}

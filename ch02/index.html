@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 2 章 資料與次數分配</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}#t4b table{margin-top:4px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><a href="../" class="sub">← 統計學工具箱首頁</a><button id="lang" lang="en">English</button></div>
+<h1>統計學工具箱｜第 2 章 資料與次數分配</h1>
+<p class="sub">所有計算都在你的瀏覽器裡完成，不會上傳資料。</p>
+<div class="card fold" id="fold"></div>
+<nav role="tablist" aria-label="練習">
+<button role="tab" id="t1" aria-controls="v1" aria-selected="true">用自己的資料</button>
+<button role="tab" id="t2" aria-controls="v2" aria-selected="false">選圖練習</button>
+<button role="tab" id="t3" aria-controls="v3" aria-selected="false">次數分配表練習</button>
+<button role="tab" id="t4" aria-controls="v4" aria-selected="false">圖表解讀練習</button>
+<button role="tab" id="t5" aria-controls="v5" aria-selected="false">學習自評</button>
+</nav>
+</header>
+<main>
+<section id="v1" role="tabpanel" aria-labelledby="t1"><p>放入自己的資料，畫出圖表，再寫下自己的解讀。資料只留在你的電腦，不會上傳。</p>
+<div class="card"><h2>1　放入資料</h2><div id="hint" class="fold"></div><div class="drop" id="drop"><p style="margin:0 0 8px">把檔案拖到這裡，或按「選擇檔案」。可以讀 Excel（.xlsx）、CSV 和 jamovi 檔（.omv）。第一列要是變數名稱。</p><div class="bar" style="margin:0"><button class="main" id="choose">選擇檔案</button><button id="demo">載入範例資料</button><input type="file" id="file" accept=".xlsx,.csv,.omv" hidden></div></div><div class="fb" id="lmsg" aria-live="polite"></div><div id="over"></div></div>
+<div class="two" id="c42" hidden><div class="card"><h2>2　選變數和圖</h2><div id="o4"></div></div><div class="card draw"><h2>圖和表</h2><div id="d4" class="scroll" tabindex="0" aria-label="自己的圖"></div><div id="t4b" class="scroll" tabindex="0" aria-label="自己的表" style="margin-top:12px"></div></div></div>
+<div class="card" id="c43" hidden><h2>3　寫下你的解讀</h2><p>這是誰的資料，有幾個個案？最大、最小或最集中在哪裡？差多少？不能說什麼？</p><div id="r4"></div><label class="sub" for="x4">你的解讀</label><textarea id="x4" rows="5"></textarea><div class="bar" style="margin:12px 0 0"><button class="main" id="s4">存下這段解讀</button></div><div class="fb" id="e4" aria-live="polite"></div><div id="nt4" style="margin-top:14px"></div></div>
+</section>
+<section id="v2" role="tabpanel" aria-labelledby="t2" hidden><p>先判斷變數的類型，再看題目想知道什麼，選出最適合的圖。</p><div id="p1"></div></section>
+<section id="v3" role="tabpanel" aria-labelledby="t3" hidden><p>這裡用 50 筆資料，自己決定組數、組距和組限，做出次數分配表和直方圖。</p><div class="pick" id="k2" role="group" aria-label="選一題"></div><div class="two"><div><div class="card" id="raw2"></div><div id="s2"></div></div><div class="card draw"><h2>直方圖</h2><div id="d2" class="scroll" tabindex="0" aria-label="直方圖"></div><p class="sub" id="c2" style="margin:8px 0 0"></p></div></div></section>
+<section id="v4" role="tabpanel" aria-labelledby="t4" hidden><p>用四個步驟讀圖：看清楚、找重點、用數字比較、說明意義與限制，最後自己寫一段解讀。</p><div class="pick" id="k3" role="group" aria-label="選一張圖"></div><div class="two"><div class="draw card"><h2>圖</h2><div id="d3" class="scroll" tabindex="0" aria-label="要解讀的圖"></div><p class="sub" id="c3n" style="margin:8px 0 0"></p></div><div id="s3"></div></div></section>
+<section id="v5" role="tabpanel" aria-labelledby="t5" hidden></section>
+</main>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"資料與次數分配":"Data and Frequency Distributions",
+"我能依變數類型和問題選出適合的圖":"I can choose a suitable chart from the type of variable and the question",
+"我能決定組數、組距和組限，做出次數分配表":"I can decide the number of classes, the class width and the class limits, and make a frequency table",
+"我能用四個步驟解讀圖表，不說過頭":"I can read a chart in four steps without claiming too much",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"時間序列圖":"Time series plot",
+"屬質性":"Qualitative",
+"屬量性（間斷型）":"Quantitative (discrete)",
+"屬量性（連續型）":"Quantitative (continuous)",
+"屬量性":"Quantitative",
+"時間":"Time",
+"長條圖用來比較不同組別的多少。":"A bar chart compares how much there is in different groups.",
+"圓餅圖用來看各組占全體多少，各組加起來要剛好 100%。":"A pie chart shows each group's share of the whole. The shares must add up to exactly 100%.",
+"直方圖用來看一個連續型變數的分配。":"A histogram shows the distribution of one continuous variable.",
+"折線圖適合比較兩組以上的分配形狀。":"A frequency polygon is good for comparing the shapes of two or more distributions.",
+"肩形圖用來看「未滿某個數值」的有多少。":"An ogive shows how many are “under” a certain value.",
+"盒鬚圖用來比較中位數、分散程度和離位點。":"A box plot compares medians, spread and outliers.",
+"時間序列圖的橫軸是時間，用來看趨勢和季節變動。":"The horizontal axis of a time series plot is time. It shows trends and seasonal changes.",
+"線條圖用在數出來的整數，兩個整數之間沒有其他數值。":"A line plot is for whole numbers that are counted. There is nothing between two whole numbers.",
+"它的值是一種類別，還是數字？":"Is its value a category or a number?",
+"這個數值是一個一個數出來的嗎？":"Is this value counted one by one?",
+"這個數值是測量出來的，可以有小數嗎？":"Is this value measured, so that decimals are possible?",
+"它記錄的是時間的先後嗎？":"Does it record the order of time?",
+"付款方式":"Payment method",
+"店長記錄 200 筆訂單的付款方式：現金、行動支付、信用卡或其他。他想知道每一種付款方式**占全體多少**。":"A store manager recorded the payment method of 200 orders: cash, mobile payment, credit card or other. He wants to know **what share of the total** each method has.",
+"長條圖也可以，但是題目想看「占全體多少」，圓餅圖更直接。":"A bar chart also works, but the question asks about the share of the total, and a pie chart shows that more directly.",
+"付款方式是類別，而且每筆訂單只有一種，加起來剛好 100%。想看占全體多少，用圓餅圖。":"Payment method is a category, and each order has only one, so the shares add up to exactly 100%. Use a pie chart to show shares of the total.",
+"四個門市的銷售杯數":"Cups sold at four stores",
+"門市":"Store",
+"四個門市今天一共賣出 200 杯飲料。老闆想**比較哪一個門市賣得多**。":"Four stores sold 200 cups of drinks in total today. The owner wants to **compare which store sold more**.",
+"圓餅圖看得出占比，但是要比較誰多誰少，長條圖的高低更清楚。":"A pie chart shows shares, but to compare which is larger, the heights in a bar chart are clearer.",
+"門市是屬質性，杯數是屬量性。要比較各組的多少，用長條圖。":"Store is qualitative and cups is quantitative. To compare the groups, use a bar chart.",
+"學生的身高":"Heights of students",
+"身高":"Height",
+"測量 200 位學生的身高。老師想知道身高**集中在哪裡、分配是什麼形狀**。":"The heights of 200 students were measured. The teacher wants to know **where the heights are concentrated and what shape the distribution has**.",
+"盒鬚圖看得到集中的位置，但是看不出有幾個高峰。要看形狀，直方圖比較好。":"A box plot shows where the data are concentrated, but not how many peaks there are. To see the shape, a histogram is better.",
+"身高是連續型變數，先分組再畫直方圖，就能看出集中的位置和形狀。":"Height is a continuous variable. Group it first, then draw a histogram to see the concentration and the shape.",
+"每月的零用錢":"Monthly allowance",
+"零用錢":"Allowance",
+"調查 100 位學生每月的零用錢。社團想知道**零用錢是否為對稱分配，大部分學生的零用錢集中在哪個範圍**。":"A survey asked 100 students about their monthly allowance. The club wants to know **whether the distribution is symmetric, and in which range most students' allowances are concentrated**.",
+"盒鬚圖也看得出是否對稱，但是直方圖可以看到每個範圍各有多少人。":"A box plot also shows whether the distribution is symmetric, but a histogram shows how many people are in each range.",
+"零用錢是連續型變數，先分組再畫直方圖。圖的尾巴拖向右邊，不是對稱分配，是右偏。最多人在 2,000 元以上，未滿 4,000 元，有 40 人。":"Allowance is a continuous variable. Group it first, then draw a histogram. The tail goes to the right, so the distribution is not symmetric. It is right-skewed. The largest group, 40 people, is from NT$2,000 to under NT$4,000.",
+"等候時間":"Waiting time",
+"記錄 100 位顧客的等候時間。店長想知道有**多少百分比的顧客等候時間未滿 10 分鐘**。":"The waiting times of 100 customers were recorded. The manager wants to know **what percentage of customers waited less than 10 minutes**.",
+"直方圖也算得出來，但是要自己把前面幾組加起來。肩形圖可以直接讀。":"You can also get this from a histogram, but you have to add up the first few classes. An ogive shows it directly.",
+"「未滿某個數值的有多少」就是累積百分比，用肩形圖直接讀。":"“How many are under a certain value” is a cumulative percentage. Read it directly from an ogive.",
+"三個班的考試成績":"Test scores of three classes",
+"班級":"Class",
+"考試成績":"Test score",
+"老師想比較三個班的考試成績：**中位數誰高、誰比較分散、有沒有離位點**。":"A teacher wants to compare the test scores of three classes: **which has the higher median, which is more spread out, and whether there are outliers**.",
+"折線圖可以比較形狀，但是不會直接標出中位數和離位點。":"Frequency polygons compare shapes, but they do not mark the medians or outliers.",
+"班級是屬質性，成績是屬量性。要同時比較中位數、分散程度和離位點，用並排的盒鬚圖。":"Class is qualitative and test score is quantitative. To compare medians, spread and outliers together, use box plots side by side.",
+"兩年的冰品銷售量":"Two years of ice dessert sales",
+"季":"Quarter",
+"銷售量":"Sales",
+"冰品店有過去 8 季的銷售量。老闆想知道**有沒有成長、哪一季賣得最好**。":"An ice dessert shop has sales for the past 8 quarters. The owner wants to know **whether sales are growing and which quarter is best**.",
+"季是時間，銷售量是屬量性。要看趨勢和季節變動，用時間序列圖。":"Quarter is time and sales is quantitative. To see the trend and seasonal changes, use a time series plot.",
+"家裡有幾個小孩":"Number of children in a family",
+"小孩人數":"Number of children",
+"調查 100 個家庭有幾個小孩。研究者想知道**哪一個人數最常見**。":"A survey asked 100 families how many children they have. The researcher wants to know **which number is most common**.",
+"很多軟體會畫成長條圖。解讀時要記得，兩個整數之間沒有其他數值。":"Many programs draw this as a bar chart. When you read it, remember that there is nothing between two whole numbers.",
+"小孩人數是數出來的整數，用線條圖，表示 1 和 2 之間不會有 1.5 個小孩。":"The number of children is counted in whole numbers. A line plot shows that 1.5 children is impossible.",
+"行動支付":"Mobile payment",
+"現金":"Cash",
+"信用卡":"Credit card",
+"其他":"Other",
+"甲店":"Store A",
+"乙店":"Store B",
+"丙店":"Store C",
+"丁店":"Store D",
+"身高（公分）":"Height (cm)",
+"每月的零用錢（元）":"Monthly allowance (NT$)",
+"等候時間（分鐘）":"Waiting time (minutes)",
+"甲班":"Class A",
+"乙班":"Class B",
+"丙班":"Class C",
+"銷售量（盒）":"Sales (boxes)",
+"家庭數":"Number of families",
+"1　這一題有兩個變數，各是哪一種？":"1. This question has two variables. What type is each one?",
+"1　「{0}」是哪一種變數？":"1. What type of variable is “{0}”?",
+"{0}：{1}":"{0}: {1}",
+"下一題":"Next question",
+"看結果":"See results",
+"答案：{0}":"Answer: {0}",
+"2　哪一種圖最適合？":"2. Which chart fits best?",
+"檢查答案":"Check answer",
+"畫出來的樣子":"What it looks like",
+"範例圖":"Example chart",
+"圖中的數字是假設的。":"The numbers in the chart are made up.",
+"選圖對照表":"Chart guide",
+"想知道什麼":"What you want to know",
+"用什麼圖":"Chart to use",
+"各組有多少、誰多誰少":"How much in each group, which is larger",
+"各組占全體多少（只能單選）":"Share of the whole (one answer only)",
+"整數中哪一個最常見":"Most common whole number",
+"連續型變數集中在哪、什麼形狀":"Where a continuous variable is concentrated, and its shape",
+"兩組的分配形狀":"Shapes of two groups",
+"未滿某個數值的有多少":"How many are under a certain value",
+"中位數、分散程度、離位點":"Median, spread, outliers",
+"隨時間的變化":"Change over time",
+"第 {0} 題，共 {1} 題":"Question {0} of {1}",
+"請選一個。":"Choose one answer.",
+"兩個變數都要選。":"Choose a type for both variables.",
+"{0}這一題想知道的是什麼？":"{0} What does this question want to know?",
+"「{0}」再想想：{1}":"Think again about “{0}”: {1}",
+"這幾題再看一次：":"Look at these again:",
+"題目":"Question",
+"適合的圖":"Best chart",
+"理由":"Reason",
+"全部一次答對。":"All correct on the first try.",
+"只練答錯的":"Practice only the ones I missed",
+"{0} 題中有 {1} 題一次答對":"{1} of {0} correct on the first try",
+"重做一次":"Start again",
+"顧客的消費金額":"Amounts spent by customers",
+"元":"dollars",
+"消費金額（元）":"Amount spent (NT$)",
+"飲料店記錄了 50 位顧客的消費金額（假設的資料，單位：元）。":"A drink shop recorded how much 50 customers spent (made-up data, in NT dollars).",
+"{0} 以上，未滿 {1}":"{0} to under {1}",
+"步驟 1　計算全距":"Step 1: Find the range",
+"找出最大值和最小值，相減就是全距。":"Find the largest and smallest values. The difference is the range.",
+"最大值":"Largest value",
+"最小值":"Smallest value",
+"全距":"Range",
+"三格都要填。":"Fill in all three boxes.",
+"最大值再找一次。按「由小到大排列」比較容易找。":"Look for the largest value again. Clicking “Sort from small to large” makes it easier.",
+"最小值再找一次。按「由小到大排列」比較容易找。":"Look for the smallest value again. Clicking “Sort from small to large” makes it easier.",
+"全距 = 最大值 − 最小值。":"Range = largest value − smallest value.",
+"全距 = {0} − {1} = {2}":"Range = {0} − {1} = {2}",
+"步驟 2　決定組數 K":"Step 2: Decide the number of classes, K",
+"一共有 n = {0} 筆資料。K 要讓 2 的 K 次方**大於** n，選最小的整數。":"There are n = {0} values. Choose the smallest whole number K so that 2 to the power K is **greater than** n.",
+"2⁴ = 16，2⁵ = 32，2⁶ = 64，2⁷ = 128":"2⁴ = 16, 2⁵ = 32, 2⁶ = 64, 2⁷ = 128",
+"組數 K":"Number of classes, K",
+"請填組數。":"Fill in the number of classes.",
+"2 的 {0} 次方是 {1}，沒有大於 {2}。":"2 to the power {0} is {1}, which is not greater than {2}.",
+"這樣也夠大，但是還有更小的整數符合條件。":"That is large enough, but a smaller whole number also works.",
+"K = {0}，因為 2 的 {1} 次方是 {2}，大於 {3}":"K = {0}, because 2 to the power {1} is {2}, which is greater than {3}",
+"步驟 3　決定組距":"Step 3: Decide the class width",
+"全距 ÷ 組數 = {0} ÷ {1} = {2}。組距不能比它小，最好取 2、5 或 10 的倍數。":"Range ÷ number of classes = {0} ÷ {1} = {2}. The width cannot be smaller than this. A multiple of 2, 5 or 10 is best.",
+"組距":"Class width",
+"請填組距。":"Fill in the class width.",
+"組距只有 {0}，{1} 組加起來是 {2}，蓋不住全距 {3}。":"With a width of only {0}, {1} classes cover {2}, which is less than the range {3}.",
+"組距太大，後面幾組會沒有資料，看不出變化。":"The width is too large. The last few classes would be empty and the changes would be hidden.",
+"。可以，但是取 2、5 或 10 的倍數比較好算":". This works, but a multiple of 2, 5 or 10 is easier to use",
+"組距 = {0}{1}":"Class width = {0}{1}",
+"組距 = {0}":"Class width = {0}",
+"步驟 4　決定組限":"Step 4: Decide the class limits",
+"第 1 組的下限不能大於最小值 {0}，最後一組要包含最大值 {1}。":"The lower limit of class 1 cannot be larger than the smallest value, {0}. The last class must include the largest value, {1}.",
+"第 1 組的下限":"Lower limit of class 1",
+"請填第 1 組的下限。":"Fill in the lower limit of class 1.",
+"最小值 {0} 比第 1 組的下限還小，會沒有組別可以放。":"The smallest value, {0}, is below the lower limit of class 1, so it would have no class.",
+"下限太小，第 1 組會完全沒有資料。":"The lower limit is too low. Class 1 would be empty.",
+"最後一組是「{0}」，沒有包含最大值 {1}。把下限調高一點，或回上一步加大組距。":"The last class is “{0}”, which does not include the largest value, {1}. Raise the lower limit a little, or go back one step and use a larger width.",
+"第 1 組是「{0}」，最後一組是「{1}」":"Class 1 is “{0}”, and the last class is “{1}”",
+"第 1 組是「{0}」，組距 {1}":"Class 1 is “{0}”, with a width of {1}",
+"步驟 5　一筆資料只能屬於一組":"Step 5: Each value belongs to only one class",
+"兩組都放":"In both classes",
+"兩組都不放":"In neither class",
+"剛好 {0} {1}，要放在哪一組？":"Where do you put a value of exactly {0} {1}?",
+"「以上」包含這個數值，「未滿」不包含，所以放在後面那一組":"“From” includes this value and “under” does not, so it goes in the later class",
+"「未滿」這個數值，表示不包含它。":"“Under” this value means it is not included.",
+"兩組都放，就會重複計算，不符合互斥。":"Putting it in both classes counts it twice. The classes must not overlap.",
+"每一筆資料都要有組別可以放，才符合周延。":"Every value must have a class to go in.",
+"放在後面那一組，因為「以上」包含這個數值":"In the later class, because “from” includes this value",
+"步驟 6　填完次數分配表":"Step 6: Complete the frequency table",
+"次數":"Frequency",
+"百分比":"Percentage",
+"累積百分比":"Cumulative percentage",
+"程式已經算好大部分，請填 3 個空格。百分比不用寫 % 符號。":"Most of the table is done. Fill in the 3 blanks. You do not need to type the % sign.",
+"總計":"Total",
+"次數不對。把所有組的次數加起來，應該等於總次數。":"The frequency is not right. All the frequencies should add up to the total.",
+"百分比 = 該組次數 ÷ 總次數 × 100。":"Percentage = class frequency ÷ total × 100.",
+"累積百分比 = 前一組的累積 + 這一組的百分比。":"Cumulative percentage = previous cumulative percentage + this class's percentage.",
+"次數 {0}，百分比 {1}%，累積百分比 {2}%":"Frequency {0}, percentage {1}%, cumulative percentage {2}%",
+"步驟 7　讀表：中位數在哪一組？":"Step 7: Read the table. Which class contains the median?",
+"累積百分比第一次達到 50% 的那一組，就是中位數所在的組。":"The first class where the cumulative percentage reaches 50% contains the median.",
+"選出那一組":"Choose the class",
+"中位數在「{0}」，累積到這一組是 {1}%":"The median is in “{0}”, where the cumulative percentage is {1}%",
+"累積到這一組只有 {0}%，還沒到一半。":"Up to this class it is only {0}%, which is less than half.",
+"前面的組已經累積超過一半了。":"An earlier class has already passed half.",
+"中位數在「{0}」":"The median is in “{0}”",
+"已完成":"Done",
+"恢復原來的順序":"Restore the original order",
+"由小到大排列":"Sort from small to large",
+"填完次數分配表，就會畫出直方圖。":"When the frequency table is complete, the histogram will appear.",
+"顏色不同的長條是中位數所在的組。":"The bar in a different color is the class that contains the median.",
+"回上一步改組距":"Go back and change the width",
+"看答案":"Show answer",
+"完成":"Finished",
+"看右邊的直方圖：最多的是哪一組？尾巴拖向哪一邊？":"Look at the histogram: which class has the most? Which way does the tail go?",
+"消費金額集中在左邊，尾巴拖向右邊，是右偏的分配。":"The amounts are concentrated on the left with a tail to the right. The distribution is right-skewed.",
+"重做這一題，換一個組距試試":"Redo this one with a different width",
+"看清楚：這張圖在比較什麼？":"Look carefully: what does this chart compare?",
+"四個門市今天賣出的杯數":"Cups sold today at four stores",
+"四個門市的顧客滿意度":"Customer satisfaction at four stores",
+"甲店四天的銷售杯數":"Cups sold at Store A on four days",
+"看橫軸和縱軸的名稱。":"Read the names of the two axes.",
+"找重點：最高和最低是哪一店？":"Find the key point: which stores are highest and lowest?",
+"甲店最高，丁店最低":"Store A is highest, Store D is lowest",
+"丁店最高，甲店最低":"Store D is highest, Store A is lowest",
+"乙店最高，丙店最低":"Store B is highest, Store C is lowest",
+"比較長條的高低。":"Compare the heights of the bars.",
+"用數字比較：甲店是丁店的幾倍？":"Compare with numbers: how many times Store D's sales are Store A's?",
+"2 倍":"2 times",
+"4 倍":"4 times",
+"60 倍":"60 times",
+"80 ÷ 20 是多少？":"What is 80 ÷ 20?",
+"甲店賣出 80 杯，占全部 200 杯的 40%。":"Store A sold 80 cups, 40% of all 200 cups.",
+"80 ÷ 200 = 40%。":"80 ÷ 200 = 40%.",
+"甲店賣得最多，因為甲店的飲料最好喝。":"Store A sold the most because its drinks taste the best.",
+"圖只說明賣了多少，沒有說明原因。也可能是人潮比較多。":"The chart only shows how much was sold, not why. There may simply be more people nearby.",
+"丙店賣出的杯數是乙店的一半。":"Store C sold half as many cups as Store B.",
+"丙店 40 杯，乙店 60 杯，大約是三分之二。":"Store C sold 40 and Store B sold 60, which is about two-thirds.",
+"甲店和乙店加起來，超過全部的一半。":"Stores A and B together sold more than half of the total.",
+"80 + 60 = 140，占 200 杯的 70%。":"80 + 60 = 140, which is 70% of 200 cups.",
+"今天四個門市一共賣出 200 杯。甲店最多，有 80 杯，占 40%，是丁店 20 杯的 4 倍。銷售集中在甲、乙兩店，合計占 70%。這只是一天的資料，還不知道其他日子是不是也這樣。":"The four stores sold 200 cups in total today. Store A sold the most, 80 cups or 40%, which is 4 times the 20 cups of Store D. Sales are concentrated in Stores A and B, with 70% together. This is only one day, so we do not know whether other days are similar.",
+"兩個班的考試成績":"Test scores of two classes",
+"看清楚：盒子中間的粗線代表什麼？":"Look carefully: what does the thick line in the box mean?",
+"平均數":"mean",
+"中位數":"Median",
+"最高分":"The highest score",
+"盒子由 Q1、中位數和 Q3 組成。":"The box is made of Q1, the median and Q3.",
+"找重點：兩個班的中位數相同嗎？":"Find the key point: do the two classes have the same median?",
+"相同，都是 70 分":"Yes, both are 70",
+"甲班比較高":"Class A is higher",
+"乙班比較高":"Class B is higher",
+"比較兩條粗線的位置。":"Compare the positions of the two thick lines.",
+"用數字比較：哪一班的成績比較分散？甲班的盒子長 20，乙班的長 10。":"Compare with numbers: which class is more spread out? The box is 20 long for Class A and 10 long for Class B.",
+"一樣分散":"Equally spread out",
+"盒子愈長，中間一半的人差距愈大。":"The longer the box, the larger the differences within the middle half.",
+"兩班中位數相同，所以兩班的成績沒有差別。":"The medians are the same, so there is no difference between the two classes.",
+"中位數相同，但是甲班分散得多，最高分和最低分也不同。":"The medians are the same, but Class A is much more spread out, and the highest and lowest scores also differ.",
+"乙班中間一半的同學，成績在 65 到 75 分之間。":"The middle half of Class B scored between 65 and 75.",
+"盒子的兩端是 Q1 = 65 和 Q3 = 75。":"The ends of the box are Q1 = 65 and Q3 = 75.",
+"乙班的老師教得比較好。":"The teacher of Class B teaches better.",
+"成績比較集中，不代表教得比較好，還有很多可能的原因。":"Less spread does not mean better teaching. There are many other possible reasons.",
+"甲班的最高分比乙班高，最低分也比乙班低。":"Class A has a higher top score than Class B, and also a lower bottom score.",
+"甲班從 40 到 100 分，乙班從 50 到 90 分。":"Class A runs from 40 to 100, and Class B from 50 to 90.",
+"甲、乙兩班的中位數都是 70 分，但是甲班的成績比較分散：中間一半的同學在 60 到 80 分，差 20 分；乙班在 65 到 75 分，只差 10 分。甲班同時有最高分和最低分。只比中位數，會看不到這個差別。":"Both classes have a median of 70, but Class A is more spread out: its middle half scored between 60 and 80, a gap of 20, while Class B's middle half scored between 65 and 75, a gap of only 10. Class A has both the highest and the lowest score. Comparing only the medians would hide this difference.",
+"兩個品牌的銷售量（小心！）":"Sales of two brands (be careful!)",
+"看清楚：這張圖的 Y 軸從多少開始？":"Look carefully: where does the Y-axis start?",
+"看縱軸最下面的數字。":"Look at the lowest number on the vertical axis.",
+"找重點：看起來，乙品牌的長條大約是甲品牌的幾倍高？":"Find the key point: about how many times as tall as Brand A's bar does Brand B's bar look?",
+"1 倍多一點":"A little more than 1 time",
+"10 倍":"10 times",
+"比較兩個長條的高度，先不要看數字。":"Compare the two bars without looking at the numbers.",
+"用數字比較：實際上，乙品牌比甲品牌多多少？":"Compare with numbers: how much more did Brand B actually sell?",
+"（105 − 100）÷ 100 是多少？":"What is (105 − 100) ÷ 100?",
+"乙品牌的銷售量是甲品牌的 2 倍。":"Brand B sold twice as much as Brand A.",
+"長條看起來是 2 倍高，但是 Y 軸從 95 開始。實際是 105 對 100。":"The bar looks twice as tall, but the Y-axis starts at 95. The real numbers are 105 and 100.",
+"乙品牌比甲品牌多賣 5 箱。":"Brand B sold 5 more boxes than Brand A.",
+"105 − 100 = 5。":"105 − 100 = 5.",
+"Y 軸不從 0 開始，會讓差距看起來更大。":"When the Y-axis does not start at 0, differences look larger.",
+"從 0 開始畫，兩個長條會差不多高。":"Drawn from 0, the two bars would be almost the same height.",
+"畫這張圖的人故意要騙人。":"The person who drew this chart wanted to cheat people.",
+"這種畫法會誤導讀者，但是圖本身不能證明他的動機。":"This way of drawing misleads readers, but the chart itself cannot prove the person's intention.",
+"乙品牌賣出 105 箱，甲品牌賣出 100 箱，只多 5%。圖中乙品牌的長條看起來是 2 倍高，是因為 Y 軸從 95 開始，放大了差距。如果從 0 開始畫，兩個品牌的銷售量其實相當接近。":"Brand B sold 105 boxes and Brand A sold 100, only 5% more. Brand B's bar looks twice as tall because the Y-axis starts at 95, which makes the difference look larger. Drawn from 0, the sales of the two brands are actually very close.",
+"甲品牌":"Brand A",
+"乙品牌":"Brand B",
+"銷售量（箱）":"Sales (boxes)",
+"品牌":"Brand",
+"200 杯，假設的數字":"200 cups, made-up numbers",
+"假設的數字":"Made-up numbers",
+"正確":"Correct",
+"讀錯了":"Misread",
+"說過頭":"Claims too much",
+"{0}　{1}":"{0}. {1}",
+"4　說明意義與限制：哪一句對，哪一句錯？":"4. Explain the meaning and limits: which sentences are right, and which are wrong?",
+"：和圖上的數字不符。":": it does not match the numbers in the chart. ",
+"：圖沒有告訴我們這件事，例如原因、感受或未來。":": the chart does not tell us this, for example a reason, a feeling or the future.",
+"5　換你寫一段解讀":"5. Now write your own reading",
+"用 2 到 4 句話，把前面四個步驟寫成一段。":"Write the four steps above as one paragraph of 2 to 4 sentences.",
+"你的解讀":"Your reading",
+"寫好了，看參考答案":"Done. Show the sample answer",
+"下一張圖":"Next chart",
+"回到第一張圖":"Back to the first chart",
+"對照參考答案":"Compare with the sample answer",
+"參考答案":"Sample answer",
+"自己檢查":"Check your own answer",
+"有沒有寫出個數或單位？有沒有說出最大或最小？有沒有用數字比較？有沒有說過頭？":"Did you give the number of cases or the unit? Did you say what is largest or smallest? Did you compare with numbers? Did you claim too much?",
+"重做這張圖":"Redo this chart",
+"：{0}":": {0}",
+"四句都要判斷。":"Judge all four sentences.",
+"再看一次圖上的數字，或想想圖有沒有告訴我們這件事。":"Check the numbers in the chart again, or ask whether the chart tells us this.",
+"這句話可以從圖上的數字算出來。":"You can work this out from the numbers in the chart.",
+"這句話和數字不衝突，但是圖有告訴我們這件事嗎？":"It does not conflict with the numbers, but does the chart tell us this?",
+"這句話可以用圖上的數字檢查，算算看。":"You can check this with the numbers in the chart. Work it out.",
+"還有 {0} 句要再想想。":"{0} to think about again.",
+"先寫一段自己的解讀，再看參考答案。":"Write your own reading first, then look at the sample answer.",
+"個案（列）":"Cases (rows)",
+"欄位":"Columns",
+"遺漏值（空白格）":"Missing values (blank cells)",
+"放入資料：{0} 個個案、{1} 個欄位":"Data added. Cases: {0}; columns: {1}",
+"選變數「{0}」":"Chose the variable “{0}”",
+"組距減半":"Halve the width",
+"組距加倍":"Double the width",
+"自動":"Automatic",
+"比較兩組以上（可不選）":"Compare two or more groups (optional)",
+"不分組":"No groups",
+"變數":"Variable",
+"這個變數是哪一種？":"What type is this variable?",
+"圖":"Chart",
+"「{0}」當成{1}變數":"“{0}” treated as {1}",
+"「{0}」第 1 組下限 {1}，組距 {2}":"“{0}”: lower limit of class 1 is {1}, class width {2}",
+"用「{0}」分組比較":"Compared groups by “{0}”",
+"依選項順序":"In the order of the choices",
+"由多到少排列":"From most to least",
+"「{0}」畫{1}":"“{0}” drawn as: {1}",
+"這一欄沒有資料。":"This column has no data.",
+"有 {0} 個空白，不列入計算。":"Blank cells left out: {0}.",
+"每個個案的答案都一樣，在這份資料裡不是變數。":"Every case has the same answer. It is not a variable in this data set.",
+"這一欄有 {0} 種不同的值，太多了，不適合當成屬質性變數。":"This column has {0} different values. That is too many for a qualitative variable.",
+"組別超過 6 組，圓餅圖很難比較，建議改用長條圖。":"With more than 6 groups, a pie chart is hard to read. Try a bar chart.",
+"n = {0}；最多是「{1}」{2}（{3}%），最少是「{4}」{5}（{6}%）":"n = {0}; most common: “{1}” {2} ({3}%), least common: “{4}” {5} ({6}%)",
+"{0}（n = {1}）":"{0} (n = {1})",
+"{0}（{1}%）":"{0} ({1}%)",
+"兩組人數不同，要比較各組裡面的百分比。":"The groups have different sizes, so compare the percentages within each group.",
+"、":", ",
+"{0} n = {1}：{2}":"{0} n = {1}: {2}",
+"；":"; ",
+"這一欄有文字，不能當成屬量性變數。":"This column contains text, so it cannot be a quantitative variable.",
+"這一欄像是程度答案（例如 1 到 7 分），本課程視為連續型變數。":"This column looks like a rating (for example, 1 to 7). This course treats it as a continuous variable.",
+"只有兩種值，確定不是分類的代號嗎？":"There are only two values. Are you sure they are not codes for groups?",
+"第 1 組的下限比最小值 {0} 大，會有資料沒有組別可以放。":"The lower limit of class 1 is larger than the smallest value, {0}, so some data would have no class.",
+"這樣會分成 {0} 組，太多了。請加大組距。":"This makes {0} classes, which is too many. Use a larger width.",
+"組數太少，看不出形狀。":"There are too few classes to see the shape.",
+"組數很多，圖形會忽高忽低。":"There are many classes, so the chart will jump up and down.",
+"沒有":"None",
+"離位點":"Outliers",
+"分成 {0} 組。依 2 的 K 次方大於 n，至少 {1} 組。":"Number of classes: {0}. For 2 to the power K to be greater than n, at least {1} are needed.",
+"n = {0}；範圍 {1} 到 {2}；最多的一組是「{3}」{4}（{5}%）；中位數 {6}，Q1 {7}，Q3 {8}；離位點 {9} 個":"n = {0}; from {1} to {2}; largest class: “{3}” {4} ({5}%); median {6}, Q1 {7}, Q3 {8}; outliers: {9}",
+"組內百分比（%）":"Percentage within group (%)",
+"{0} n = {1}，中位數 {2}，IQR {3}":"{0} n = {1}, median {2}, IQR {3}",
+"圖上的重點數字：{0}。":"Key numbers in the chart: {0}.",
+"分組長條圖":"Grouped bar chart",
+"已存下的解讀":"Readings you have saved",
+"先畫出一張圖，再寫解讀。":"Draw a chart first, then write your reading.",
+"再多寫一點：最大或最小在哪裡？差多少？有什麼限制？":"Write a little more: where is the largest or smallest? How big is the difference? What are the limits?",
+"，依「{0}」分組":", grouped by “{0}”",
+"{0}：{1}{2}":"{0}: {1}{2}",
+"已加進學習紀錄。":"Added to your learning record.",
+"無":"none",
+"### 用自己的資料":"### Your own data",
+"個案 {0} 個，欄位 {1} 個。":"Cases: {0}; columns: {1}.",
+"**{0}**（{1}）":"**{0}** ({1})",
+"- 重點數字：{0}":"- Key numbers: {0}",
+"- 自己寫的解讀：{0}":"- Own reading: {0}",
+"執行過程：":"Steps taken:",
+"- {0}　{1}":"- {0}　{1}",
+"### 選圖練習":"### Choosing a chart",
+"第 {0} 回（{1}）：共 {2} 題，做完 {3} 題，{4} 題一次答對":"Round {0} ({1}): {2} questions, {3} finished, {4} correct on the first try",
+"| 題目 | 選錯過的答案 | 適合的圖 |":"| Question | Wrong answers chosen | Best chart |",
+"{0}：{1}；{2}：{3}":"{0}: {1}; {2}: {3}",
+"還沒做完":"not finished",
+"### 次數分配表練習":"### Frequency tables",
+"：沒有做完":": not finished",
+"第 {0} 次作答（{1}）{2}":"Attempt {0} ({1}){2}",
+"| 步驟 | 答錯過的答案 | 結果 | 最後的答案 |":"| Step | Wrong answers given | Result | Final answer |",
+"看過答案（答錯 {0} 次）":"looked at the answer (wrong {0} time(s))",
+"答錯 {0} 次":"wrong {0} time(s)",
+"一次答對":"correct on the first try",
+"還沒答對":"not answered correctly yet",
+"### 圖表解讀練習":"### Reading charts",
+"| 題目 | 選錯過的答案 |":"| Question | Wrong answers chosen |",
+"判斷句子時看過答案。":"Looked at the answers when judging the sentences.",
+"自己寫的解讀：{0}":"Own reading: {0}",
+"做完了":"finished",
+"用自己的資料寫了 {0} 段解讀；選圖練習做完 {1} 題，{2} 題一次答對；次數分配表練習{3}；圖表解讀練習做完 {4} 張圖（共 {5} 張）。":"Readings written with own data: {0}. Choosing a chart: {1} questions finished, {2} correct on the first try. Frequency table: {3}. Reading charts: {4} of {5} finished.",
+"← 統計學工具箱首頁":"← Statistics Toolbox home",
+"統計學工具箱｜第 2 章 資料與次數分配":"Statistics Toolbox | Chapter 2 Data and Frequency Distributions",
+"所有計算都在你的瀏覽器裡完成，不會上傳資料。":"All calculations are done in your browser. No data are uploaded.",
+"用自己的資料":"Your own data",
+"選圖練習":"Choosing a chart",
+"次數分配表練習":"Frequency tables",
+"圖表解讀練習":"Reading charts",
+"學習自評":"Self-assessment",
+"放入自己的資料，畫出圖表，再寫下自己的解讀。資料只留在你的電腦，不會上傳。":"Add your own data, draw a chart, and write your own reading. The data stay on your computer and are not uploaded.",
+"1　放入資料":"1. Add data",
+"把檔案拖到這裡，或按「選擇檔案」。可以讀 Excel（.xlsx）、CSV 和 jamovi 檔（.omv）。第一列要是變數名稱。":"Drag a file here, or click “Choose file”. Excel (.xlsx), CSV and jamovi (.omv) files can be read. The first row must be variable names.",
+"選擇檔案":"Choose file",
+"載入範例資料":"Load sample data",
+"2　選變數和圖":"2. Choose a variable and a chart",
+"圖和表":"Chart and table",
+"3　寫下你的解讀":"3. Write your reading",
+"這是誰的資料，有幾個個案？最大、最小或最集中在哪裡？差多少？不能說什麼？":"Whose data are these, and how many cases are there? Where is the largest, the smallest or the most concentrated? How big are the differences? What can you not say?",
+"存下這段解讀":"Save this reading",
+"先判斷變數的類型，再看題目想知道什麼，選出最適合的圖。":"Decide the type of variable first, then look at what the question wants to know, and choose the best chart.",
+"這裡用 50 筆資料，自己決定組數、組距和組限，做出次數分配表和直方圖。":"Use these 50 values. Decide the number of classes, the class width and the class limits, then make a frequency table and a histogram.",
+"用四個步驟讀圖：看清楚、找重點、用數字比較、說明意義與限制，最後自己寫一段解讀。":"Read charts in four steps: look carefully, find the key point, compare with numbers, and explain the meaning and limits. Then write your own reading.",
+"練習":"Exercises",
+"自己的圖":"Your chart",
+"自己的表":"Your table",
+"選一題":"Choose a question",
+"選一張圖":"Choose a chart",
+"要解讀的圖":"Chart to read"};
+</script>
+<script src="../stat-core.js"></script>
+<script>
+/* ===== 第 2 章 資料與次數分配 ===== */
+const NAMEZ='資料與次數分配',SV=['我能依變數類型和問題選出適合的圖','我能決定組數、組距和組限，做出次數分配表','我能用四個步驟解讀圖表，不說過頭','這一章的練習對我有幫助'];
+const CN={bar:_('長條圖'),pie:_('圓餅圖'),hist:_('直方圖'),poly:_('折線圖'),ogive:_('肩形圖'),box:_('盒鬚圖'),time:_('時間序列圖'),stick:_('線條圖')},TY={q:_('屬質性'),d:_('屬量性（間斷型）'),c:_('屬量性（連續型）'),n:_('屬量性'),t:_('時間')};
+const WHY={bar:_('長條圖用來比較不同組別的多少。'),pie:_('圓餅圖用來看各組占全體多少，各組加起來要剛好 100%。'),hist:_('直方圖用來看一個連續型變數的分配。'),poly:_('折線圖適合比較兩組以上的分配形狀。'),ogive:_('肩形圖用來看「未滿某個數值」的有多少。'),box:_('盒鬚圖用來比較中位數、分散程度和離位點。'),time:_('時間序列圖的橫軸是時間，用來看趨勢和季節變動。'),stick:_('線條圖用在數出來的整數，兩個整數之間沒有其他數值。')};
+const TW={q:_('它的值是一種類別，還是數字？'),n:_('它的值是一種類別，還是數字？'),d:_('這個數值是一個一個數出來的嗎？'),c:_('這個數值是測量出來的，可以有小數嗎？'),t:_('它記錄的是時間的先後嗎？')};
+/* v 變數名稱；y 變數類型（兩個變數就有兩個字母）；a 最適合；k 也可以（附說明）；o 選項 */
+const SCZ=[
+{t:'付款方式',v:['付款方式'],s:'店長記錄 200 筆訂單的付款方式：現金、行動支付、信用卡或其他。他想知道每一種付款方式**占全體多少**。',y:'q',a:'pie',k:{bar:'長條圖也可以，但是題目想看「占全體多少」，圓餅圖更直接。'},o:['pie','bar','hist','time'],e:'付款方式是類別，而且每筆訂單只有一種，加起來剛好 100%。想看占全體多少，用圓餅圖。'},
+{t:'四個門市的銷售杯數',v:['門市','杯數'],s:'四個門市今天一共賣出 200 杯飲料。老闆想**比較哪一個門市賣得多**。',y:'qn',a:'bar',k:{pie:'圓餅圖看得出占比，但是要比較誰多誰少，長條圖的高低更清楚。'},o:['bar','pie','box','time'],e:'門市是屬質性，杯數是屬量性。要比較各組的多少，用長條圖。'},
+{t:'學生的身高',v:['身高'],s:'測量 200 位學生的身高。老師想知道身高**集中在哪裡、分配是什麼形狀**。',y:'c',a:'hist',k:{box:'盒鬚圖看得到集中的位置，但是看不出有幾個高峰。要看形狀，直方圖比較好。'},o:['hist','bar','pie','box'],e:'身高是連續型變數，先分組再畫直方圖，就能看出集中的位置和形狀。'},
+{t:'每月的零用錢',v:['零用錢'],s:'調查 100 位學生每月的零用錢。社團想知道**零用錢是否為對稱分配，大部分學生的零用錢集中在哪個範圍**。',y:'c',a:'hist',k:{box:'盒鬚圖也看得出是否對稱，但是直方圖可以看到每個範圍各有多少人。'},o:['hist','pie','bar','time'],e:'零用錢是連續型變數，先分組再畫直方圖。圖的尾巴拖向右邊，不是對稱分配，是右偏。最多人在 2,000 元以上，未滿 4,000 元，有 40 人。'},
+{t:'等候時間',v:['等候時間'],s:'記錄 100 位顧客的等候時間。店長想知道有**多少百分比的顧客等候時間未滿 10 分鐘**。',y:'c',a:'ogive',k:{hist:'直方圖也算得出來，但是要自己把前面幾組加起來。肩形圖可以直接讀。'},o:['ogive','hist','pie','time'],e:'「未滿某個數值的有多少」就是累積百分比，用肩形圖直接讀。'},
+{t:'三個班的考試成績',v:['班級','考試成績'],s:'老師想比較三個班的考試成績：**中位數誰高、誰比較分散、有沒有離位點**。',y:'qn',a:'box',k:{poly:'折線圖可以比較形狀，但是不會直接標出中位數和離位點。'},o:['box','pie','poly','bar'],e:'班級是屬質性，成績是屬量性。要同時比較中位數、分散程度和離位點，用並排的盒鬚圖。'},
+{t:'兩年的冰品銷售量',v:['季','銷售量'],s:'冰品店有過去 8 季的銷售量。老闆想知道**有沒有成長、哪一季賣得最好**。',y:'tn',a:'time',k:{},o:['time','pie','hist','ogive'],e:'季是時間，銷售量是屬量性。要看趨勢和季節變動，用時間序列圖。'},
+{t:'家裡有幾個小孩',v:['小孩人數'],s:'調查 100 個家庭有幾個小孩。研究者想知道**哪一個人數最常見**。',y:'d',a:'stick',k:{bar:'很多軟體會畫成長條圖。解讀時要記得，兩個整數之間沒有其他數值。'},o:['stick','pie','time','ogive'],e:'小孩人數是數出來的整數，用線條圖，表示 1 和 2 之間不會有 1.5 個小孩。'}];
+const SC=SCZ.map(x=>({...tr({t:x.t,v:x.v,s:x.s,k:x.k,e:x.e}),y:x.y,a:x.a,o:x.o}));
+const EX=[()=>pie({l:[_('行動支付'),_('現金'),_('信用卡'),_('其他')],v:[100,60,30,10]}),()=>bars({l:[_('甲店'),_('乙店'),_('丙店'),_('丁店')],v:[80,60,40,20],yl:_('杯數'),xl:_('門市')}),()=>hist({b:[150,155,160,165,170,175,180,185],c:[10,30,55,50,35,15,5],xl:_('身高（公分）')}),()=>hist({b:[0,2000,4000,6000,8000,10000,12000],c:[20,40,20,10,6,4],xl:_('每月的零用錢（元）')}),()=>ogive({b:[0,5,10,15,20,25,30],c:[10,30,60,85,95,100],xl:_('等候時間（分鐘）')}),()=>boxes({g:[{n:_('甲班'),f:{lo:50,q1:65,me:70,q3:80,hi:95,out:[]}},{n:_('乙班'),f:{lo:40,q1:55,me:70,q3:85,hi:100,out:[]}},{n:_('丙班'),f:{lo:60,q1:70,me:80,q3:85,hi:95,out:[30]}}],xl:_('考試成績')}),()=>lines({x:TQ,s:[{n:'',v:TV}],yl:_('銷售量（盒）'),xl:_('季'),val:1}),()=>bars({l:[0,1,2,3,4],v:[20,35,30,10,5],yl:_('家庭數'),xl:_('小孩人數'),thin:1})];
+const TV=[100,160,200,120,110,176,220,132],TQ=['1-1','1-2','1-3','1-4','2-1','2-2','2-3','2-4'];
+const bold=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+let dk,ps,pt1,bad1,mis,run1;
+function begin1(l){dk=l||SC.map((_x,i)=>i);ps=0;mis=[];run1=null;pt1=0;bad1=0;q1()}
+function rec1(p,z,ok){if(!run1){run1={t:Date.now(),n:dk.length,it:[]};REC.p1.push(run1)}const x=dk[ps];let i=run1.it.find(y=>y.x===x);if(!i)run1.it.push(i={x,w:[[],[]]});if(ok){if(p)i.d=1}else i.w[p].push(z);touch()}
+const two=x=>x.y.length>1,h1=x=>two(x)?_('1　這一題有兩個變數，各是哪一種？'):_('1　「{0}」是哪一種變數？',x.v[0]),opts=(n,l)=>l.map(([k,v])=>`<label class="opt"><input type="radio" name="${n}" value="${k}"><span>${v}</span></label>`).join('');
+function q1(msg,focus){if(ps>=dk.length)return end1();const x=SC[dk[ps]],i=dk[ps];if(!x.sh)x.sh=shuffle(x.o);
+ $('#p1').innerHTML=`<div class="bar"><span>${_('第 {0} 題，共 {1} 題',ps+1,dk.length)}</span><span class="prog"><i style="width:${ps/dk.length*100}%"></i></span></div><div class="two"><div><div class="card"><h2>${x.t}</h2><p class="q" style="margin:0">${bold(x.s)}</p></div>${pt1?`<div class="card done"><h3>${h1(x)}</h3><p style="margin:0">${two(x)?x.v.map((n,k)=>_('{0}：{1}',n,TY[x.y[k]])).join('<br>'):TY[x.y]}</p></div>`:''}${pt1>1?`<div class="card" id="ex1" tabindex="-1"><h3>${_('答案：{0}',CN[x.a])}</h3><p>${x.e}</p>${msg?`<p class="sub">${msg}</p>`:''}<button class="main" id="nx1">${ps+1<dk.length?_('下一題'):_('看結果')}</button></div>`:`<form class="card" id="f1">${!pt1&&two(x)?`<h3 tabindex="-1" id="l1">${h1(x)}</h3>${x.v.map((n,k)=>`<fieldset class="vr"><legend>${n}</legend><div class="five">${opts('v'+k,['q','n','t'].map(c=>[c,TY[c]]))}</div></fieldset>`).join('')}`:`<fieldset><legend tabindex="-1" id="l1">${pt1?_('2　哪一種圖最適合？'):h1(x)}</legend>${opts('a1',pt1?x.sh.map(k=>[k,CN[k]]):['q','d','c'].map(k=>[k,TY[k]]))}</fieldset>`}<button class="main">${_('檢查答案')}</button><div class="fb no" id="fb1" aria-live="polite"></div></form>`}</div><div class="card draw">${pt1>1?`<h2>${_('畫出來的樣子')}</h2><div class="scroll" tabindex="0" aria-label="${_('範例圖')}">${EX[i]()}</div><p class="sub" style="margin:8px 0 0">${_('圖中的數字是假設的。')}</p>`:`<h2>${_('選圖對照表')}</h2><div class="scroll"><table><tr><th scope="col">${_('想知道什麼')}</th><th scope="col">${_('用什麼圖')}</th></tr><tr><td>${_('各組有多少、誰多誰少')}</td><td>${_('長條圖')}</td></tr><tr><td>${_('各組占全體多少（只能單選）')}</td><td>${_('圓餅圖')}</td></tr><tr><td>${_('整數中哪一個最常見')}</td><td>${_('線條圖')}</td></tr><tr><td>${_('連續型變數集中在哪、什麼形狀')}</td><td>${_('直方圖')}</td></tr><tr><td>${_('兩組的分配形狀')}</td><td>${_('折線圖')}</td></tr><tr><td>${_('未滿某個數值的有多少')}</td><td>${_('肩形圖')}</td></tr><tr><td>${_('中位數、分散程度、離位點')}</td><td>${_('盒鬚圖')}</td></tr><tr><td>${_('隨時間的變化')}</td><td>${_('時間序列圖')}</td></tr></table></div>`}</div></div>`;
+ if(pt1<2)$('#f1').onsubmit=e=>{e.preventDefault();const w2=!pt1&&two(x),z=w2?(val('v0')||'?')+(val('v1')||'?'):val('a1'),f=$('#fb1');if(!z)return f.textContent=_('請選一個。');if(w2&&z.includes('?'))return f.textContent=_('兩個變數都要選。');const ok=pt1?z===x.a||!!x.k[z]:z===x.y;rec1(pt1,z,ok);if(ok){const m=pt1&&z!==x.a?tr(x.k[z]):'';pt1++;return q1(m,1)}bad1=1;f.textContent=pt1?_('{0}這一題想知道的是什麼？',WHY[z]):two(x)?x.v.map((n,k)=>z[k]===x.y[k]?'':_('「{0}」再想想：{1}',n,TW[x.y[k]])).filter(Boolean).join(' '):TW[x.y]};
+ else $('#nx1').onclick=()=>{if(bad1)mis.push(dk[ps]);ps++;pt1=0;bad1=0;q1();scrollTo(0,0)};
+ if(focus)(pt1<2?$('#l1'):$('#ex1')).focus()}
+function end1(){const n=dk.length,r=n-mis.length;$('#p1').innerHTML=`<div class="card" id="en1" tabindex="-1"><h2>${_('{0} 題中有 {1} 題一次答對',n,r)}</h2>${mis.length?`<p>${_('這幾題再看一次：')}</p><div class="scroll"><table><tr><th>${_('題目')}</th><th>${_('適合的圖')}</th><th>${_('理由')}</th></tr>${mis.map(i=>`<tr><td>${SC[i].t}</td><td>${CN[SC[i].a]}</td><td>${SC[i].e}</td></tr>`).join('')}</table></div>`:`<p>${_('全部一次答對。')}</p>`}<div class="bar" style="margin:16px 0 0">${mis.length?`<button class="main" id="rm1">${_('只練答錯的')}</button>`:''}<button id="ra1">${_('重做一次')}</button></div></div>`;const m=mis;if(m.length)$('#rm1').onclick=()=>begin1(shuffle(m));$('#ra1').onclick=()=>begin1();$('#en1').focus()}
+
+/* ===== 練習二：次數分配表 ===== */
+const FDZ=[{t:'顧客的消費金額',u:'元',x:'消費金額（元）',s:'飲料店記錄了 50 位顧客的消費金額（假設的資料，單位：元）。',c:[8,16,12,8,4,2],l:20,w:10,mn:21,mx:78}];
+const FD=FDZ.map((q,k)=>{let r=7+k*13;const R=()=>(r=(r*1103515245+12345)%2147483648)/2147483648,d=[];q.c.forEach((n,i)=>{const a=q.l+i*q.w;for(let j=0;j<n;j++)d.push(i===0&&j===0?q.mn:i===5&&j===0?q.mx:Math.max(q.mn,Math.min(q.mx,a+Math.floor(R()*q.w))))});for(let i=d.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return{...q,...tr({t:q.t,u:q.u,x:q.x,s:q.s}),d}});
+const tab2=(d,L,w,K)=>{const c=Array(K).fill(0);d.forEach(x=>{const i=Math.floor((x-L)/w+1e-9);if(i>=0&&i<K)c[i]++});let s=0;return c.map((f,i)=>{s+=f;return{a:+(L+i*w).toFixed(6),b:+(L+(i+1)*w).toFixed(6),f,s}})},cls=(a,c)=>_('{0} 以上，未滿 {1}',n1(a),n1(c));
+let f2=0,s2=0,st2={},lg2=[],at2=null,tr2=0,so2=false;const ok2=new Set();
+const num=k=>{const v=$(k).value.trim();return v===''?null:Number(v)};
+const S2=[
+{h:_('步驟 1　計算全距'),f:q=>`<p>${_('找出最大值和最小值，相減就是全距。')}</p><div class="row"><label>${_('最大值')}<br><input type="number" id="i1"></label><label>${_('最小值')}<br><input type="number" id="i2"></label><label>${_('全距')}<br><input type="number" id="i3"></label></div>`,
+ c:q=>{const a=num('#i1'),b2=num('#i2'),r=num('#i3'),M=Math.max(...q.d),m=Math.min(...q.d);if([a,b2,r].includes(null))return['?',_('三格都要填。')];if(a!==M)return[0,_('最大值再找一次。按「由小到大排列」比較容易找。')];if(b2!==m)return[0,_('最小值再找一次。按「由小到大排列」比較容易找。')];if(r!==M-m)return[0,_('全距 = 最大值 − 最小值。')];Object.assign(st2,{M,m,R:r});return[1,_('全距 = {0} − {1} = {2}',M,m,r)]},p:()=>`${$('#i1').value} − ${$('#i2').value} = ${$('#i3').value}`,
+ z:q=>{const M=Math.max(...q.d),m=Math.min(...q.d);Object.assign(st2,{M,m,R:M-m});return _('全距 = {0} − {1} = {2}',M,m,M-m)}},
+{h:_('步驟 2　決定組數 K'),f:q=>`<p>${_('一共有 n = {0} 筆資料。K 要讓 2 的 K 次方**大於** n，選最小的整數。',q.d.length)}</p><p class="sub">${_('2⁴ = 16，2⁵ = 32，2⁶ = 64，2⁷ = 128')}</p><div class="row"><label>${_('組數 K')}<br><input type="number" id="i1"></label></div>`.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'),
+ c:q=>{const k=num('#i1'),n=q.d.length;if(k===null)return['?',_('請填組數。')];const K=Math.floor(Math.log2(n))+1;if(2**k<=n)return[0,_('2 的 {0} 次方是 {1}，沒有大於 {2}。',k,n1(2**k),n)];if(k!==K)return[0,_('這樣也夠大，但是還有更小的整數符合條件。')];st2.K=k;return[1,_('K = {0}，因為 2 的 {1} 次方是 {2}，大於 {3}',k,k,2**k,n)]},p:()=>'K = '+$('#i1').value,z:q=>{const n=q.d.length;st2.K=Math.floor(Math.log2(n))+1;return _('K = {0}，因為 2 的 {1} 次方是 {2}，大於 {3}',st2.K,st2.K,2**st2.K,n)}},
+{h:_('步驟 3　決定組距'),f:()=>`<p>${_('全距 ÷ 組數 = {0} ÷ {1} = {2}。組距不能比它小，最好取 2、5 或 10 的倍數。',st2.R,st2.K,n1(st2.R/st2.K))}</p><div class="row"><label>${_('組距')}<br><input type="number" id="i1" step="any"></label></div>`,
+ c:()=>{const w=num('#i1'),q=st2.R/st2.K;if(w===null)return['?',_('請填組距。')];if(w<q)return[0,_('組距只有 {0}，{1} 組加起來是 {2}，蓋不住全距 {3}。',n1(w),st2.K,n1(w*st2.K),st2.R)];if(w>q*2)return[0,_('組距太大，後面幾組會沒有資料，看不出變化。')];st2.w=w;return[1,_('組距 = {0}{1}',n1(w),w%2&&w%5?_('。可以，但是取 2、5 或 10 的倍數比較好算'):'')]},p:()=>`w = ${$('#i1').value}`,z:q=>{st2.w=q.w;return _('組距 = {0}',q.w)}},
+{h:_('步驟 4　決定組限'),f:()=>`<p>${_('第 1 組的下限不能大於最小值 {0}，最後一組要包含最大值 {1}。',st2.m,st2.M)}</p><div class="row"><label>${_('第 1 組的下限')}<br><input type="number" id="i1" step="any"></label></div>`,
+ c:()=>{const L=num('#i1'),{m,M,w,K}=st2;if(L===null)return['?',_('請填第 1 組的下限。')];if(L>m)return[0,_('最小值 {0} 比第 1 組的下限還小，會沒有組別可以放。',m)];if(L<=m-w)return[0,_('下限太小，第 1 組會完全沒有資料。')];if(L+K*w<=M)return[0,_('最後一組是「{0}」，沒有包含最大值 {1}。把下限調高一點，或回上一步加大組距。',cls(L+(K-1)*w,L+K*w),M)];st2.L=L;return[1,_('第 1 組是「{0}」，最後一組是「{1}」',cls(L,L+w),cls(L+(K-1)*w,L+K*w))]},p:()=>'L = '+$('#i1').value,z:q=>{st2.w=Math.max(st2.w,q.w);st2.L=q.l;return _('第 1 組是「{0}」，組距 {1}',cls(q.l,q.l+st2.w),n1(st2.w))}},
+{h:_('步驟 5　一筆資料只能屬於一組'),f:q=>{const e=st2.L+st2.w;return`<fieldset><legend>${_('剛好 {0} {1}，要放在哪一組？',n1(e),q.u)}</legend>${[['a',cls(st2.L,e)],['b',cls(e,e+st2.w)],['c',_('兩組都放')],['d',_('兩組都不放')]].map(o=>`<label class="opt"><input type="radio" name="b5" value="${o[0]}"><span>${o[1]}</span></label>`).join('')}</fieldset>`},
+ c:()=>{const z=val('b5');if(!z)return['?',_('請選一個。')];return z==='b'?[1,_('「以上」包含這個數值，「未滿」不包含，所以放在後面那一組')]:[0,{a:_('「未滿」這個數值，表示不包含它。'),c:_('兩組都放，就會重複計算，不符合互斥。'),d:_('每一筆資料都要有組別可以放，才符合周延。')}[z]]},p:()=>$('input[name=b5]:checked').parentElement.textContent.trim(),z:()=>_('放在後面那一組，因為「以上」包含這個數值')},
+{h:_('步驟 6　填完次數分配表'),f:q=>{const T=tab2(q.d,st2.L,st2.w,st2.K),n=q.d.length,k=st2.bl;return`<p>${_('程式已經算好大部分，請填 3 個空格。百分比不用寫 % 符號。')}</p><div class="scroll"><table class="nowrap"><tr><th scope="col">${q.x}</th><th scope="col">${_('次數')}</th><th scope="col">${_('百分比')}</th><th scope="col">${_('累積百分比')}</th></tr>${T.map((r,i)=>`<tr><td>${cls(r.a,r.b)}</td><td>${i===k[0]?`<input type="number" id="i1" aria-label="${_('次數')}">`:r.f}</td><td>${i===k[1]?`<input type="number" id="i2" step="any" aria-label="${_('百分比')}">`:n1(r.f/n*100)+'%'}</td><td>${i===k[2]?`<input type="number" id="i3" step="any" aria-label="${_('累積百分比')}">`:n1(r.s/n*100)+'%'}</td></tr>`).join('')}<tr><td>${_('總計')}</td><td>${n}</td><td>100%</td><td></td></tr></table></div>`},
+ c:q=>{const T=tab2(q.d,st2.L,st2.w,st2.K),n=q.d.length,k=st2.bl,v=[num('#i1'),num('#i2'),num('#i3')];if(v.includes(null))return['?',_('三格都要填。')];if(v[0]!==T[k[0]].f)return[0,_('次數不對。把所有組的次數加起來，應該等於總次數。')];if(Math.abs(v[1]-T[k[1]].f/n*100)>.06)return[0,_('百分比 = 該組次數 ÷ 總次數 × 100。')];if(Math.abs(v[2]-T[k[2]].s/n*100)>.06)return[0,_('累積百分比 = 前一組的累積 + 這一組的百分比。')];return[1,_('次數 {0}，百分比 {1}%，累積百分比 {2}%',v[0],n1(v[1]),n1(v[2]))]},p:()=>['#i1','#i2','#i3'].map(k=>$(k).value).join(' / '),z:q=>{const T=tab2(q.d,st2.L,st2.w,st2.K),n=q.d.length,k=st2.bl;return _('次數 {0}，百分比 {1}%，累積百分比 {2}%',T[k[0]].f,n1(T[k[1]].f/n*100),n1(T[k[2]].s/n*100))}},
+{h:_('步驟 7　讀表：中位數在哪一組？'),f:q=>`<p>${_('累積百分比第一次達到 50% 的那一組，就是中位數所在的組。')}</p><fieldset><legend>${_('選出那一組')}</legend>${tab2(q.d,st2.L,st2.w,st2.K).map((r,i)=>`<label class="opt"><input type="radio" name="b7" value="${i}"><span>${cls(r.a,r.b)}</span></label>`).join('')}</fieldset>`,
+ c:q=>{const z=val('b7'),T=tab2(q.d,st2.L,st2.w,st2.K),n=q.d.length,k=T.findIndex(r=>r.s/n>=.5);if(z===null)return['?',_('請選一個。')];return +z===k?[1,_('中位數在「{0}」，累積到這一組是 {1}%',cls(T[k].a,T[k].b),n1(T[k].s/n*100))]:[0,+z<k?_('累積到這一組只有 {0}%，還沒到一半。',n1(T[z].s/n*100)):_('前面的組已經累積超過一半了。')]},p:()=>$('input[name=b7]:checked').parentElement.textContent.trim(),z:q=>{const T=tab2(q.d,st2.L,st2.w,st2.K),k=T.findIndex(r=>r.s/q.d.length>=.5);return _('中位數在「{0}」',cls(T[k].a,T[k].b))}}];
+function picks2(){$('#k2').hidden=FD.length<2;$('#k2').innerHTML=FD.map((q,i)=>`<button data-i="${i}" ${i===f2?'aria-current="true"':''}>${i+1}. ${q.t}${ok2.has(i)?` <span aria-label="${_('已完成')}">✓</span>`:''}</button>`).join('')}
+function start2(i){f2=i;s2=0;st2={};lg2=[];at2=null;so2=false;picks2();raw2();r2n()}
+function raw2(){const q=FD[f2],d=so2?[...q.d].sort((a,c)=>a-c):q.d;$('#raw2').innerHTML=`<p>${q.s}</p><p class="rawd">${d.join(_('　'))}</p><button id="so2">${so2?_('恢復原來的順序'):_('由小到大排列')}</button>`;$('#so2').onclick=()=>{so2=!so2;raw2()}}
+function rc2(p,r,m){if(!at2){at2={t:Date.now(),st:[]};(REC.p2[f2]=REC.p2[f2]||[]).push(at2)}const s=at2.st[s2]=at2.st[s2]||{w:[]};if(r===0)s.w.push(p);else{s.a=m;if(r===2)s.sh=1;if(s2===6)at2.d=1}touch()}
+function r2n(focus){const q=FD[f2],n=q.d.length;tr2=0;if(s2===5&&!st2.bl){const K=st2.K;st2.bl=[1,Math.min(2,K-1),Math.max(1,K-3)]}
+ const T=st2.L!==undefined&&s2>4?tab2(q.d,st2.L,st2.w,st2.K):null,k=T&&s2>6?T.findIndex(r=>r.s/n>=.5):-1;
+ $('#d2').innerHTML=T&&s2>5?hist({b:[...T.map(r=>r.a),T[T.length-1].b],c:T.map(r=>r.f),xl:q.x,one:k+1}):`<p class="sub" style="margin:0">${_('填完次數分配表，就會畫出直方圖。')}</p>`;$('#c2').textContent=s2>6?_('顏色不同的長條是中位數所在的組。'):'';
+ $('#s2').innerHTML=lg2.map((l,i)=>`<div class="card done"><h3>${S2[i].h}</h3><p style="margin:0">${esc(l)}</p></div>`).join('')+(s2<7?`<form class="card" id="f2"><h3 tabindex="-1" id="h2">${S2[s2].h}</h3>${S2[s2].f(q)}<div class="bar" style="margin:14px 0 0"><button class="main">${_('檢查答案')}</button><button type="button" id="z2" hidden>${_('看答案')}</button>${s2===3?`<button type="button" id="b2">${_('回上一步改組距')}</button>`:''}</div><div class="fb" id="e2" aria-live="polite"></div></form>`:`<div class="card" id="n2" tabindex="-1"><h2>${_('完成')}</h2><p>${_('看右邊的直方圖：最多的是哪一組？尾巴拖向哪一邊？')}</p><p>${_('消費金額集中在左邊，尾巴拖向右邊，是右偏的分配。')}</p><button class="main" id="y2">${_('重做這一題，換一個組距試試')}</button></div>`);
+ if(s2<7){$('#f2').onsubmit=e=>{e.preventDefault();const p=()=>S2[s2].p(),[r,m]=S2[s2].c(q),f=$('#e2');f.className='fb no';if(r==='?')return f.textContent=m;rc2(p(),r,m);if(r){lg2.push(m);s2++;return r2n(1)}f.textContent=m;if(++tr2>1)$('#z2').hidden=false};$('#z2').onclick=()=>{const m=S2[s2].z(q);rc2('',2,m);lg2.push(m);s2++;r2n(1)};if($('#b2'))$('#b2').onclick=()=>{s2=2;lg2.pop();r2n(1)}}
+ else{ok2.add(f2);picks2();$('#y2').onclick=()=>{start2(f2);scrollTo(0,0)}}
+ if(focus)(s2<7?$('#h2'):$('#n2')).focus()}
+
+/* ===== 練習三：圖表解讀 =====
+ q 三個選擇題 [題目,[選項],正確的位置,提示]；s 句子 [句子, r 正確 / w 讀錯 / o 說過頭, 說明]；m 參考答案 */
+const RDZ=[
+{t:'四個門市的銷售杯數',q:[['看清楚：這張圖在比較什麼？',['四個門市今天賣出的杯數','四個門市的顧客滿意度','甲店四天的銷售杯數'],0,'看橫軸和縱軸的名稱。'],['找重點：最高和最低是哪一店？',['甲店最高，丁店最低','丁店最高，甲店最低','乙店最高，丙店最低'],0,'比較長條的高低。'],['用數字比較：甲店是丁店的幾倍？',['2 倍','4 倍','60 倍'],1,'80 ÷ 20 是多少？']],
+ s:[['甲店賣出 80 杯，占全部 200 杯的 40%。','r','80 ÷ 200 = 40%。'],['甲店賣得最多，因為甲店的飲料最好喝。','o','圖只說明賣了多少，沒有說明原因。也可能是人潮比較多。'],['丙店賣出的杯數是乙店的一半。','w','丙店 40 杯，乙店 60 杯，大約是三分之二。'],['甲店和乙店加起來，超過全部的一半。','r','80 + 60 = 140，占 200 杯的 70%。']],
+ m:'今天四個門市一共賣出 200 杯。甲店最多，有 80 杯，占 40%，是丁店 20 杯的 4 倍。銷售集中在甲、乙兩店，合計占 70%。這只是一天的資料，還不知道其他日子是不是也這樣。'},
+{t:'兩個班的考試成績',q:[['看清楚：盒子中間的粗線代表什麼？',['平均數','中位數','最高分'],1,'盒子由 Q1、中位數和 Q3 組成。'],['找重點：兩個班的中位數相同嗎？',['相同，都是 70 分','甲班比較高','乙班比較高'],0,'比較兩條粗線的位置。'],['用數字比較：哪一班的成績比較分散？甲班的盒子長 20，乙班的長 10。',['甲班','乙班','一樣分散'],0,'盒子愈長，中間一半的人差距愈大。']],
+ s:[['兩班中位數相同，所以兩班的成績沒有差別。','w','中位數相同，但是甲班分散得多，最高分和最低分也不同。'],['乙班中間一半的同學，成績在 65 到 75 分之間。','r','盒子的兩端是 Q1 = 65 和 Q3 = 75。'],['乙班的老師教得比較好。','o','成績比較集中，不代表教得比較好，還有很多可能的原因。'],['甲班的最高分比乙班高，最低分也比乙班低。','r','甲班從 40 到 100 分，乙班從 50 到 90 分。']],
+ m:'甲、乙兩班的中位數都是 70 分，但是甲班的成績比較分散：中間一半的同學在 60 到 80 分，差 20 分；乙班在 65 到 75 分，只差 10 分。甲班同時有最高分和最低分。只比中位數，會看不到這個差別。'},
+{t:'兩個品牌的銷售量（小心！）',q:[['看清楚：這張圖的 Y 軸從多少開始？',['0','95','100'],1,'看縱軸最下面的數字。'],['找重點：看起來，乙品牌的長條大約是甲品牌的幾倍高？',['1 倍多一點','2 倍','10 倍'],1,'比較兩個長條的高度，先不要看數字。'],['用數字比較：實際上，乙品牌比甲品牌多多少？',['5%','50%','100%'],0,'（105 − 100）÷ 100 是多少？']],
+ s:[['乙品牌的銷售量是甲品牌的 2 倍。','w','長條看起來是 2 倍高，但是 Y 軸從 95 開始。實際是 105 對 100。'],['乙品牌比甲品牌多賣 5 箱。','r','105 − 100 = 5。'],['Y 軸不從 0 開始，會讓差距看起來更大。','r','從 0 開始畫，兩個長條會差不多高。'],['畫這張圖的人故意要騙人。','o','這種畫法會誤導讀者，但是圖本身不能證明他的動機。']],
+ m:'乙品牌賣出 105 箱，甲品牌賣出 100 箱，只多 5%。圖中乙品牌的長條看起來是 2 倍高，是因為 Y 軸從 95 開始，放大了差距。如果從 0 開始畫，兩個品牌的銷售量其實相當接近。'}];
+const RD=RDZ.map(tr0);function tr0(x){return{...x,t:_(x.t),m:_(x.m),q:x.q.map(a=>[_(a[0]),a[1].map(z=>_(z)),a[2],_(a[3])]),s:x.s.map(a=>[_(a[0]),a[1],_(a[2])])}}
+const DR=[EX[1],()=>boxes({g:[{n:_('甲班'),f:{lo:40,q1:60,me:70,q3:80,hi:100,out:[]}},{n:_('乙班'),f:{lo:50,q1:65,me:70,q3:75,hi:90,out:[]}}],xl:_('考試成績'),val:1}),()=>bars({l:[_('甲品牌'),_('乙品牌')],v:[100,105],lo:95,yl:_('銷售量（箱）'),xl:_('品牌')})];
+const NS=[_('200 杯，假設的數字'),_('假設的數字'),_('假設的數字')],JD={r:_('正確'),w:_('讀錯了'),o:_('說過頭')};
+let c3=0,s3=0,lg3=[],at3=null,tr3=0,sh3=null;const ok3=new Set();
+function picks3(){$('#k3').innerHTML=RD.map((q,i)=>`<button data-i="${i}" ${i===c3?'aria-current="true"':''}>${i+1}. ${q.t}${ok3.has(i)?` <span aria-label="${_('已完成')}">✓</span>`:''}</button>`).join('')}
+function start3(i){c3=i;s3=0;lg3=[];at3=null;sh3=shuffle([0,1,2,3]);picks3();$('#d3').innerHTML=DR[i]();$('#c3n').textContent=NS[i];r3()}
+const rc3=()=>{if(!at3){at3={t:Date.now(),q:[],s:[],x:''};(REC.p3[c3]=REC.p3[c3]||[]).push(at3)}return at3};
+function r3(focus){const q=RD[c3];tr3=0;let g;
+ if(s3<3){const a=q.q[s3];g=`<form class="card" id="f3"><fieldset><legend tabindex="-1" id="h3">${_('{0}　{1}',s3+1,a[0])}</legend>${shuffle(a[1].map((_x,i)=>i)).map(i=>`<label class="opt"><input type="radio" name="a3" value="${i}"><span>${a[1][i]}</span></label>`).join('')}</fieldset><button class="main">${_('檢查答案')}</button><div class="fb no" id="e3" aria-live="polite"></div></form>`}
+ else if(s3===3)g=`<form class="card" id="f3"><h3 tabindex="-1" id="h3">${_('4　說明意義與限制：哪一句對，哪一句錯？')}</h3><p><strong>${_('讀錯了')}</strong>${_('：和圖上的數字不符。')}<strong>${_('說過頭')}</strong>${_('：圖沒有告訴我們這件事，例如原因、感受或未來。')}</p>${sh3.map(i=>`<fieldset class="jd" data-i="${i}"><legend>${q.s[i][0]}</legend><div class="five">${Object.entries(JD).map(([k,v])=>`<label class="opt"><input type="radio" name="j${i}" value="${k}"><span>${v}</span></label>`).join('')}</div><div class="fb" aria-live="polite"></div></fieldset>`).join('')}<div class="bar" style="margin:0"><button class="main">${_('檢查答案')}</button><button type="button" id="z3" hidden>${_('看答案')}</button></div><div class="fb no" id="e3" aria-live="polite"></div></form>`;
+ else if(s3===4)g=`<form class="card" id="f3"><h3 tabindex="-1" id="h3">${_('5　換你寫一段解讀')}</h3><p>${_('用 2 到 4 句話，把前面四個步驟寫成一段。')}</p><label class="sub" for="w3">${_('你的解讀')}</label><textarea id="w3" rows="5"></textarea><div class="bar" style="margin:12px 0 0"><button class="main">${_('寫好了，看參考答案')}</button></div><div class="fb no" id="e3" aria-live="polite"></div></form>`;
+ else g=`<div class="card" id="n3" tabindex="-1"><h2>${_('對照參考答案')}</h2><h3>${_('你的解讀')}</h3><p>${esc(at3.x)}</p><h3>${_('參考答案')}</h3><p>${q.m}</p><h3>${_('自己檢查')}</h3><p>${_('有沒有寫出個數或單位？有沒有說出最大或最小？有沒有用數字比較？有沒有說過頭？')}</p><button class="main" id="x3">${c3+1<RD.length?_('下一張圖'):_('回到第一張圖')}</button> <button id="y3">${_('重做這張圖')}</button></div>`;
+ $('#s3').innerHTML=lg3.map(l=>`<div class="card done"><h3>${l[0]}</h3><p style="margin:0">${l[1]}</p></div>`).join('')+g;
+ if(s3<3)$('#f3').onsubmit=e=>{e.preventDefault();const a=q.q[s3],z=val('a3'),f=$('#e3');if(z===null)return f.textContent=_('請選一個。');const r=rc3(),k=r.q[s3]=r.q[s3]||{w:[]};if(+z===a[2]){k.a=a[1][z];lg3.push([_('{0}　{1}',s3+1,a[0]),a[1][z]]);s3++;touch();return r3(1)}k.w.push(a[1][z]);touch();f.textContent=a[3]};
+ else if(s3===3){const done=()=>{lg3.push([_('4　說明意義與限制：哪一句對，哪一句錯？'),q.s.map(a=>`<strong>${JD[a[1]]}</strong>${_('：{0}',a[0])}<br><span class="sub">${a[2]}</span>`).join('<br>')]);s3++;touch();r3(1)};
+  $('#f3').onsubmit=e=>{e.preventDefault();const z=q.s.map((_x,i)=>val('j'+i));if(z.includes(null))return $('#e3').textContent=_('四句都要判斷。');const r=rc3();let no=0;q.s.forEach((a,i)=>{const k=r.s[i]=r.s[i]||{w:[]},f=$(`.jd[data-i="${i}"] .fb`),ok=z[i]===a[1];f.className='fb '+(ok?'ok':'no');if(ok){k.d=1;f.textContent=a[2]}else{k.w.push(z[i]);no++;f.textContent=z[i]==='r'?_('再看一次圖上的數字，或想想圖有沒有告訴我們這件事。'):a[1]==='r'?_('這句話可以從圖上的數字算出來。'):z[i]==='w'?_('這句話和數字不衝突，但是圖有告訴我們這件事嗎？'):_('這句話可以用圖上的數字檢查，算算看。')}});touch();if(!no)return done();$('#e3').textContent=_('還有 {0} 句要再想想。',no);if(++tr3>1)$('#z3').hidden=false};$('#z3').onclick=()=>{rc3().sh=1;done()}}
+ else if(s3===4)$('#f3').onsubmit=e=>{e.preventDefault();const x=$('#w3').value.trim();if(x.length<10)return $('#e3').textContent=_('先寫一段自己的解讀，再看參考答案。');const r=rc3();r.x=x;r.d=1;ok3.add(c3);picks3();s3++;touch();r3(1)};
+ else{$('#x3').onclick=()=>{start3((c3+1)%RD.length);scrollTo(0,0)};$('#y3').onclick=()=>{start3(c3);scrollTo(0,0)}}
+ if(focus)(s3<5?$('#h3'):$('#n3')).focus()}
+
+/* ===== 練習四：用自己的資料 ===== */
+let g4={v:-1,k:'q',by:'',L:0,w:1,c:'hist',so:0},sm4='';
+const nm4=j=>DS.lab[DS.H[j]]&&DS.lab[DS.H[j]].length<13?DS.lab[DS.H[j]]:DS.H[j],full=j=>DS.H[j]+(DS.lab[DS.H[j]]&&DS.lab[DS.H[j]]!==DS.H[j]?' '+DS.lab[DS.H[j]]:''),lbl=(j,v)=>{const c=DS.code[DS.H[j]];return c&&c[v]!=null?String(c[v]):String(v)};
+const p4=()=>REC.p4[DS.file]=REC.p4[DS.file]||{log:[],nt:[]};
+function lg4(s){const p=p4(),l=p.log;p.r=DS.R.length;p.c=DS.H.length;if(l.length&&l[l.length-1][1]===s)return;l.push([Date.now(),s]);if(l.length>400)l.splice(0,l.length-400);touch()}
+const uq=j=>[...new Set(colV(j))].sort((a,c)=>typeof a==='number'&&typeof c==='number'?a-c:String(a)>String(c)?1:-1),nums=j=>colV(j).every(x=>typeof x==='number');
+/* 程度答案（例如 1 到 7 分）：本課程視為連續型變數 */
+function likert(j){const u=uq(j),c=DS.code[DS.H[j]];return nums(j)&&u.length>4&&u.length<12&&u.every(x=>Number.isInteger(x)&&x>=0&&x<=10)&&colV(j).length>u.length&&(!c||!Object.keys(c).length||Object.values(c).some(t=>/同意|滿意|喜歡|重要|可能|agree|satisf|like|important/i.test(t)))}
+function guess(j){if(likert(j))return'n';const u=uq(j),c=DS.code[DS.H[j]];return nums(j)&&u.length>10&&!(c&&Object.keys(c).length>=u.length)?'n':'q'}
+function nice(r){const p=10**Math.floor(Math.log10(r||1));return +([1,2,5,10].map(k=>k*p).find(k=>k>=r-1e-9)).toFixed(6)}
+function auto4(j){const a=colV(j),m=Math.min(...a),M=Math.max(...a);g4.w=nice((M-m)/(Math.floor(Math.log2(a.length))+1)||1);if(a.every(Number.isInteger))g4.w=Math.max(1,g4.w);g4.L=+(Math.floor(m/g4.w+1e-9)*g4.w).toFixed(6)}
+function data4(isNew){const n=DS.R.length,ms=DS.R.reduce((s,r)=>s+r.filter(v=>v==null).length,0);$('#over').innerHTML=`<div class="stat"><span><b>${fmt(n)}</b>${_('個案（列）')}</span><span><b>${DS.H.length}</b>${_('欄位')}</span><span><b>${fmt(ms)}</b>${_('遺漏值（空白格）')}</span></div>`;$('#c42').hidden=$('#c43').hidden=false;
+ const k=REC.p4[DS.file]?.g;g4={v:-1,k:'q',by:'',L:0,w:1,c:'hist',so:0};if(k&&k.h&&DS.H.includes(k.h)){Object.assign(g4,k,{v:DS.H.indexOf(k.h)})}else{const j=DS.H.findIndex((h,i)=>guess(i)==='n'&&uq(i).length<colV(i).length);pickV(j<0?0:j,1)}if(isNew)lg4(_('放入資料：{0} 個個案、{1} 個欄位',DS.R.length,DS.H.length));form4();draft4()}
+function pickV(j,q){g4.v=j;g4.k=guess(j);g4.by='';g4.so=0;if(g4.k==='n'){auto4(j);g4.c='hist'}else g4.c='bar';if(!q)lg4(_('選變數「{0}」',full(j)))}
+const grp=()=>DS.H.map((_h,i)=>i).filter(i=>{const u=uq(i).length;return i!==g4.v&&u>1&&u<=3}),sx=t=>`data-a="${t}"`;
+function form4(){const j=g4.v,n=nums(j);$('#o4').innerHTML=`<p><label>${_('變數')}<br><select id="v4s">${DS.H.map((_h,i)=>`<option value="${i}" ${i===j?'selected':''}>${esc(full(i).slice(0,36))}</option>`).join('')}</select></label></p><fieldset><legend>${_('這個變數是哪一種？')}</legend><div class="five">${[['q',_('屬質性')],['n',_('屬量性')]].map(([k,t])=>`<label class="opt"><input type="radio" name="k4" value="${k}" ${g4.k===k?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset><div id="m4"></div>${g4.k==='n'&&n?`<div class="row"><label>${_('第 1 組的下限')}<br><input type="number" step="any" id="L4" value="${g4.L}"></label><label>${_('組距')}<br><input type="number" step="any" min="0" id="w4" value="${g4.w}"></label></div><div class="bar" style="margin:10px 0"><button data-w=".5">${_('組距減半')}</button><button data-w="2">${_('組距加倍')}</button><button data-w="0">${_('自動')}</button></div>`:''}
+ <fieldset><legend>${_('圖')}</legend><div class="pick" style="margin:0" id="ch4"></div></fieldset>${grp().length?`<p style="margin-top:12px"><label>${_('比較兩組以上（可不選）')}<br><select id="b4"><option value="">${_('不分組')}</option>${grp().map(i=>`<option value="${i}" ${String(i)===String(g4.by)?'selected':''}>${esc(full(i).slice(0,36))}</option>`).join('')}</select></label></p>`:''}`;
+ $('#v4s').onchange=e=>{pickV(+e.target.value);form4()};document.querySelectorAll('[name=k4]').forEach(r=>r.onchange=()=>{g4.k=r.value;g4.by='';g4.c=r.value==='n'?'hist':'bar';if(r.value==='n'&&nums(j))auto4(j);lg4(_('「{0}」當成{1}變數',full(j),r.value==='n'?_('屬量性'):_('屬質性')));form4()});
+ const ch=()=>{const L=num('#L4'),w=num('#w4');if(L===null||w===null||!(w>0))return;g4.L=L;g4.w=w;draw4()};if($('#L4')){$('#L4').oninput=ch;$('#w4').oninput=ch;$('#L4').onchange=$('#w4').onchange=()=>lg4(_('「{0}」第 1 組下限 {1}，組距 {2}',full(j),n1(g4.L),n1(g4.w)));document.querySelectorAll('[data-w]').forEach(b3=>b3.onclick=()=>{const k=+b3.dataset.w;if(k){g4.w=+(g4.w*k).toFixed(6);g4.L=+(Math.floor(Math.min(...colV(j))/g4.w+1e-9)*g4.w).toFixed(6)}else auto4(j);$('#L4').value=g4.L;$('#w4').value=g4.w;lg4(_('「{0}」第 1 組下限 {1}，組距 {2}',full(j),n1(g4.L),n1(g4.w)));draw4()})}
+ if($('#b4'))$('#b4').onchange=e=>{g4.by=e.target.value;if(g4.by!==''&&g4.k==='n'&&g4.c!=='box')g4.c='poly';if(g4.by===''&&g4.c==='poly')g4.c='hist';lg4(g4.by===''?_('不分組'):_('用「{0}」分組比較',full(+g4.by)));draw4()};draw4()}
+function draw4(){const j=g4.v,by=g4.by===''?-1:+g4.by,n0=nums(j);p4().g={h:DS.H[j],k:g4.k,by:g4.by,L:g4.L,w:g4.w,c:g4.c};
+ const op=g4.k==='n'?(by<0?['hist','ogive','box']:['poly','box']):(by<0?['bar','pie']:['bar']);if(!op.includes(g4.c))g4.c=op[0];$('#ch4').innerHTML=op.map(c=>`<button data-c="${c}" ${c===g4.c?'aria-current="true"':''}>${CN[c]}</button>`).join('')+(g4.k==='q'&&by<0?`<button data-c="so">${g4.so?_('依選項順序'):_('由多到少排列')}</button>`:'');$('#ch4').onclick=e=>{const b3=e.target.closest('button');if(!b3)return;const c=b3.dataset.c;if(c==='so')g4.so=!g4.so;else{g4.c=c;lg4(_('「{0}」畫{1}',full(j),CN[c]))}draw4()};
+ const W=[],bad=t=>{$('#d4').innerHTML='';$('#t4b').innerHTML='';sm4='';$('#r4').innerHTML='';$('#m4').innerHTML=`<p class="warn">${t}</p>`},u=uq(j),a=colV(j),N=a.length,miss=DS.R.length-N;if(!N)return bad(_('這一欄沒有資料。'));
+ if(miss)W.push(_('有 {0} 個空白，不列入計算。',miss));if(u.length<2)W.push(_('每個個案的答案都一樣，在這份資料裡不是變數。'));const xl=cut(nm4(j),30);
+ if(g4.k==='q'){if(u.length>30)return bad(_('這一欄有 {0} 種不同的值，太多了，不適合當成屬質性變數。',u.length));if(g4.c==='pie'&&u.length>6)W.push(_('組別超過 6 組，圓餅圖很難比較，建議改用長條圖。'));
+  if(by<0){let T=u.map(v=>({v:lbl(j,v),f:a.filter(x=>x===v).length}));if(g4.so)T.sort((x,y)=>y.f-x.f);const hi=T.reduce((x,y)=>y.f>x.f?y:x),lo=T.reduce((x,y)=>y.f<x.f?y:x);$('#d4').innerHTML=g4.c==='pie'?pie({l:T.map(t=>t.v),v:T.map(t=>t.f)}):bars({l:T.map(t=>t.v),v:T.map(t=>t.f),xl});
+   $('#t4b').innerHTML=`<table class="nowrap"><tr><th scope="col">${xl}</th><th scope="col">${_('人數')}</th><th scope="col">${_('百分比')}</th></tr>${T.map(t=>`<tr><td>${esc(t.v)}</td><td>${t.f}</td><td>${n1(+(t.f/N*100).toFixed(1))}%</td></tr>`).join('')}<tr><td>${_('總計')}</td><td>${N}</td><td>100%</td></tr></table>`;sm4=_('n = {0}；最多是「{1}」{2}（{3}%），最少是「{4}」{5}（{6}%）',N,hi.v,hi.f,r2(hi.f/N*100,1),lo.v,lo.f,r2(lo.f/N*100,1))}
+  else{const gs=uq(by),R=DS.R.filter(r=>!blank(r[j])&&!blank(r[by])),ct=gs.map(z=>R.filter(r=>r[by]===z)),pc=(v,i)=>ct[i].length?ct[i].filter(r=>r[j]===v).length/ct[i].length*100:0;$('#d4').innerHTML=lines2(u.map(v=>lbl(j,v)),gs.map((z,i)=>({n:lbl(by,z),v:u.map(v=>pc(v,i))})),xl);
+   $('#t4b').innerHTML=`<table class="nowrap"><tr><th scope="col">${xl}</th>${gs.map((z,i)=>`<th scope="col">${_('{0}（n = {1}）',esc(lbl(by,z)),ct[i].length)}</th>`).join('')}</tr>${u.map(v=>`<tr><td>${esc(lbl(j,v))}</td>${gs.map((_z,i)=>`<td>${_('{0}（{1}%）',ct[i].filter(r=>r[j]===v).length,r2(pc(v,i),1))}</td>`).join('')}</tr>`).join('')}</table>`;W.push(_('兩組人數不同，要比較各組裡面的百分比。'));sm4=gs.map((z,i)=>_('{0} n = {1}：{2}',lbl(by,z),ct[i].length,u.map(v=>`${lbl(j,v)} ${r2(pc(v,i),1)}%`).join(_('、')))).join(_('；'))}}
+ else{if(!n0)return bad(_('這一欄有文字，不能當成屬量性變數。'));if(likert(j))W.push(_('這一欄像是程度答案（例如 1 到 7 分），本課程視為連續型變數。'));if(u.length===2)W.push(_('只有兩種值，確定不是分類的代號嗎？'));const M=Math.max(...a),m=Math.min(...a);if(g4.L>m)return bad(_('第 1 組的下限比最小值 {0} 大，會有資料沒有組別可以放。',n1(m)));let K=Math.floor((M-g4.L)/g4.w+1e-9)+1;if(K>60)return bad(_('這樣會分成 {0} 組，太多了。請加大組距。',fmt(K)));
+  const T=tab2(a,g4.L,g4.w,K),bk=[...T.map(t=>t.a),T[K-1].b],f=five(a);if(K<4)W.push(_('組數太少，看不出形狀。'));else if(K>20)W.push(_('組數很多，圖形會忽高忽低。'));const kk=Math.floor(Math.log2(N))+1;
+  if(by<0){const mx=T.reduce((x,y)=>y.f>x.f?y:x),me=T.find(t=>t.s/N>=.5);$('#d4').innerHTML=g4.c==='box'?boxes({g:[{n:nm4(j),f}],xl,val:1}):g4.c==='ogive'?ogive({b:bk,c:T.map(t=>+(t.s/N*100).toFixed(1)),xl,mark:50}):hist({b:bk,c:T.map(t=>t.f),xl});
+   $('#t4b').innerHTML=(g4.c==='box'?`<table class="nowrap"><tr><th>${_('最小值')}</th><th>Q1</th><th>${_('中位數')}</th><th>Q3</th><th>${_('最大值')}</th><th>${_('離位點')}</th></tr><tr>${[m,f.q1,f.me,f.q3,M].map(x=>`<td>${n1(x)}</td>`).join('')}<td>${f.out.length?f.out.slice(0,8).map(n1).join(_('、'))+(f.out.length>8?' …':''):_('沒有')}</td></tr></table>`:`<p class="sub">${_('分成 {0} 組。依 2 的 K 次方大於 n，至少 {1} 組。',K,kk)}</p><table class="nowrap"><tr><th scope="col">${xl}</th><th scope="col">${_('次數')}</th><th scope="col">${_('百分比')}</th><th scope="col">${_('累積百分比')}</th></tr>${T.map(t=>`<tr><td>${cls(t.a,t.b)}</td><td>${t.f}</td><td>${r2(t.f/N*100,1)}%</td><td>${r2(t.s/N*100,1)}%</td></tr>`).join('')}<tr><td>${_('總計')}</td><td>${N}</td><td>100%</td><td></td></tr></table>`);
+   sm4=_('n = {0}；範圍 {1} 到 {2}；最多的一組是「{3}」{4}（{5}%）；中位數 {6}，Q1 {7}，Q3 {8}；離位點 {9} 個',N,n1(m),n1(M),cls(mx.a,mx.b),mx.f,r2(mx.f/N*100,1),n1(f.me),n1(f.q1),n1(f.q3),f.out.length)}
+  else{const gs=uq(by),D=gs.map(z=>DS.R.filter(r=>r[by]===z&&!blank(r[j])).map(r=>r[j])).map((d,i)=>({n:lbl(by,gs[i]),d})).filter(q=>q.d.length);$('#d4').innerHTML=g4.c==='box'?boxes({g:D.map(q=>({n:q.n,f:five(q.d)})),xl,val:1}):lines({x:[g4.L-g4.w/2,...T.map(t=>t.a+g4.w/2),bk[K]+g4.w/2].map(n1),s:D.map(q=>({n:_('{0}（{1}）',q.n,q.d.length),v:[0,...tab2(q.d,g4.L,g4.w,K).map(t=>t.f/q.d.length*100),0]})),yl:_('組內百分比（%）'),xl});
+   $('#t4b').innerHTML=`<table class="nowrap"><tr><th scope="col">${cut(nm4(by),20)}</th><th>n</th><th>Q1</th><th>${_('中位數')}</th><th>Q3</th><th>IQR</th><th>${_('離位點')}</th></tr>${D.map(q=>{const z=five(q.d);return`<tr><td>${esc(q.n)}</td><td>${q.d.length}</td><td>${n1(z.q1)}</td><td>${n1(z.me)}</td><td>${n1(z.q3)}</td><td>${n1(z.q3-z.q1)}</td><td>${z.out.length?z.out.slice(0,6).map(n1).join(_('、'))+(z.out.length>6?' …':''):_('沒有')}</td></tr>`}).join('')}</table>`;sm4=D.map(q=>{const z=five(q.d);return _('{0} n = {1}，中位數 {2}，IQR {3}',q.n,q.d.length,n1(z.me),n1(z.q3-z.q1))}).join(_('；'))}}
+ $('#m4').innerHTML=W.map(t=>`<p class="warn">${t}</p>`).join('');$('#r4').innerHTML=`<p class="sub">${_('圖上的重點數字：{0}。',esc(sm4))}</p>`}
+/* 分組比較類別：並排長條，縱軸是組內百分比 */
+function lines2(l,s,xl){const F=frame({hi:Math.max(...s.flatMap(q=>q.v))*1.1,yl:_('組內百分比（%）'),xl}),n=l.length,m=s.length,W=Math.min(46,(F.w-80)/n*.8/m),Lg=legend(s.map(q=>q.n),F.w,F.h,(k,x,y)=>`<rect x="${x+14}" y="${y-7}" width="14" height="14" fill="${GR[[0,2,1][k]]}"/>`);return sv(F.w,Lg.h,F.g+l.map((t,i)=>{const c=F.X((i+.5)/n);return s.map((q,k)=>{const x=c-W*m/2+k*W;return`<rect x="${x}" y="${F.Y(q.v[i])}" width="${W-2}" height="${F.B-F.Y(q.v[i])}" fill="${GR[[0,2,1][k]]}"/>`+(n*m<13?tx(x+W/2-1,F.Y(q.v[i])-5,r2(q.v[i],1),MID+' font-size="13"'):'')}).join('')+tx(c,F.B+20,cut(t,Math.max(5,62/n)),MID)}).join('')+Lg.g,_('分組長條圖'))}
+function draft4(){const L=DS.file&&REC.p4[DS.file]?.nt||[];$('#nt4').innerHTML=L.length?`<h3>${_('已存下的解讀')}</h3>${L.map(x=>`<p><strong>${esc(x.h)}</strong><br>${esc(x.x)}</p>`).join('')}`:''}
+function save4(){const x=$('#x4').value.trim();if(!sm4)return say('#e4',_('先畫出一張圖，再寫解讀。'));if(x.length<10)return say('#e4',_('再多寫一點：最大或最小在哪裡？差多少？有什麼限制？'));const p=p4();p.nt.push({t:Date.now(),h:_('{0}：{1}{2}',full(g4.v),CN[g4.c],g4.by===''?'':_('，依「{0}」分組',full(+g4.by))),s:sm4,x});p.r=DS.R.length;p.c=DS.H.length;$('#x4').value='';say('#e4',_('已加進學習紀錄。'),1);draft4();touch()}
+
+/* ===== 學習紀錄 ===== */
+function md(){const L=[],ms=w=>w.length?w.map(cel).join('<br>'):b('無');
+ const q4=Object.keys(REC.p4).filter(f=>REC.p4[f].log.length||REC.p4[f].nt.length);if(q4.length){L.push('',b('### 用自己的資料'));for(const f of q4){const p=REC.p4[f];L.push('',`#### ${cel(f)}`,'',b('個案 {0} 個，欄位 {1} 個。',p.r,p.c));p.nt.forEach(x=>L.push('',b('**{0}**（{1}）',cel(x.h),tm(x.t)),'',b('- 重點數字：{0}',cel(x.s)),b('- 自己寫的解讀：{0}',cel(x.x))));L.push('',b('執行過程：'),'',...p.log.map(([t,s])=>b('- {0}　{1}',tm(t),cel(s))))}}
+ if(REC.p1.length){L.push('',b('### 選圖練習'));REC.p1.forEach((u,k)=>{const d=u.it.filter(i=>i.d),g=d.filter(i=>!i.w.some(w=>w.length));L.push('',b('第 {0} 回（{1}）：共 {2} 題，做完 {3} 題，{4} 題一次答對',k+1,tm(u.t),u.n,d.length,g.length),'',b('| 題目 | 選錯過的答案 | 適合的圖 |'),'| --- | --- | --- |');u.it.forEach(i=>{const x=SCZ[i.x];if(x)L.push(`| ${b(x.t)} | ${ms([...i.w[0].map(z=>z.length>1?b('{0}：{1}；{2}：{3}',b(x.v[0]),TY[z[0]],b(x.v[1]),TY[z[1]]):TY[z]),...i.w[1].map(z=>CN[z])])} | ${i.d?CN[x.a]:b('還沒做完')} |`)})})}
+ const q2=Object.keys(REC.p2).filter(i=>FDZ[i]&&REC.p2[i].length);if(q2.length){L.push('',b('### 次數分配表練習'));for(const i of q2)REC.p2[i].forEach((a,k)=>{L.push('',`#### ${b(FDZ[i].t)}`,'',b('第 {0} 次作答（{1}）{2}',k+1,tm(a.t),a.d?'':b('：沒有做完')),'',b('| 步驟 | 答錯過的答案 | 結果 | 最後的答案 |'),'| --- | --- | --- | --- |');a.st.forEach((s,x)=>s&&L.push(`| ${S2[x].h} | ${ms(s.w)} | ${s.sh?b('看過答案（答錯 {0} 次）',s.w.length):s.a?s.w.length?b('答錯 {0} 次',s.w.length):b('一次答對'):b('還沒答對')} | ${cel(s.a||'')} |`))})}
+ const q3=Object.keys(REC.p3).filter(i=>RDZ[i]&&REC.p3[i].length);if(q3.length){L.push('',b('### 圖表解讀練習'));for(const i of q3)REC.p3[i].forEach((a,k)=>{L.push('',`#### ${b(RDZ[i].t)}`,'',b('第 {0} 次作答（{1}）{2}',k+1,tm(a.t),a.d?'':b('：沒有做完')),'',b('| 題目 | 選錯過的答案 |'),'| --- | --- |');a.q.forEach((z,x)=>z&&L.push(`| ${b(RDZ[i].q[x][0])} | ${ms(z.w)} |`));a.s.forEach((z,x)=>z&&L.push(`| ${b(RDZ[i].s[x][0])} | ${ms(z.w.map(w=>JD[w]))} |`));if(a.sh)L.push('',b('判斷句子時看過答案。'));if(a.x)L.push('',b('自己寫的解讀：{0}',cel(a.x)))})}
+ return L}
+function doing(){const it=REC.p1.flatMap(u=>u.it).filter(i=>i.d),g=it.filter(i=>!i.w.some(w=>w.length)).length,n=o=>Object.values(o).filter(a=>a.some(x=>x.d)).length;return b('用自己的資料寫了 {0} 段解讀；選圖練習做完 {1} 題，{2} 題一次答對；次數分配表練習{3}；圖表解讀練習做完 {4} 張圖（共 {5} 張）。',Object.values(REC.p4).reduce((s,p)=>s+p.nt.length,0),it.length,g,n(REC.p2)?b('做完了'):b('還沒做完'),n(REC.p3),RDZ.length)}
+const CHP={key:'ch2',no:2,name:NAMEZ,tab:5,SV,doing,md,blank:()=>({f:2,p1:[],p2:{},p3:{},p4:{}}),has:()=>REC.p1.length||Object.keys(REC.p2).length||Object.keys(REC.p3).length||Object.values(REC.p4).some(p=>p.log.length||p.nt.length),
+ merge(o){if(o.f!==2)o={...o,p1:[],p2:{},p3:{}};REC.p1=uni(o.p1,REC.p1,x=>x.t);for(const k of['p2','p3'])for(const i in o[k]||{})REC[k][i]=uni(o[k][i],REC[k][i],x=>x.t);for(const f in o.p4||{}){const a=o.p4[f],c=REC.p4[f];REC.p4[f]=c?{...a,...c,log:uni(a.log,c.log,x=>x[0]+x[1]),nt:uni(a.nt,c.nt,x=>x.t)}:a}},
+ redraw(){ok2.clear();ok3.clear();for(const i in REC.p2)if(REC.p2[i].some(a=>a.d))ok2.add(+i);for(const i in REC.p3)if(REC.p3[i].some(a=>a.d))ok3.add(+i);picks2();picks3();draft4();if(!CHP.has())run1=at2=at3=null},
+ data:data4,stash:()=>({x:$('#x4').value}),unstash(s){if(s&&s.x)$('#x4').value=s.x}};
+$('#k2').onclick=e=>{const b3=e.target.closest('button');if(b3){start2(+b3.dataset.i);$(`#k2 [data-i="${f2}"]`).focus({preventScroll:true})}};$('#k3').onclick=e=>{const b3=e.target.closest('button');if(b3){start3(+b3.dataset.i);$(`#k3 [data-i="${c3}"]`).focus({preventScroll:true})}};$('#s4').onclick=save4;
+begin1();start2(0);start3(0);boot();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>
