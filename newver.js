@@ -4,8 +4,9 @@
 // 用法：<script src="newver.js" data-note="（說明文字）"></script>，路徑依頁面所在層級調整。
 (() => {
   const me = document.currentScript;
-  const note = me && me.dataset.note || "";
+  const note = me && (document.documentElement.lang === "en" ? me.dataset.noteEn : me.dataset.note) || "";
   const SITE = "統計學工具箱";
+  const EN = document.documentElement.lang === "en";
 
   const css = document.createElement("style");
   css.textContent =
@@ -18,7 +19,7 @@
 
   const bar = document.createElement("div");
   bar.className = "newver"; bar.hidden = true;
-  bar.innerHTML = SITE + "已更新。<button type=\"button\">重新整理，使用新版</button>" + (note ? "<small></small>" : "");
+  bar.innerHTML = (EN ? "The Statistics Toolbox has been updated. <button type=\"button\">Reload to use the new version</button>" : SITE + "已更新。<button type=\"button\">重新整理，使用新版</button>") + (note ? "<small></small>" : "");
   if (note) bar.querySelector("small").textContent = note;
   const mount = () => document.body.insertBefore(bar, document.body.firstChild);
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);

@@ -36,6 +36,7 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;mar
 .fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
 .ok{border-color:var(--s)}.no{border-color:var(--p)}
 .done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
 .ov{text-decoration:overline}
 svg{width:100%;height:auto;display:block}
@@ -45,6 +46,8 @@ svg{width:100%;height:auto;display:block}
 .fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
 #stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
 .nowrap td,.nowrap th{white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
 .prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
 table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
 .scroll{overflow-x:auto}[hidden]{display:none!important}
@@ -53,7 +56,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid 
 </head>
 <body>
 <header>
-<p class="sub" style="margin:0 0 4px"><a href="../" style="color:inherit">← 統計學工具箱首頁</a></p>
+<div class="top"><a href="../" class="sub">← 統計學工具箱首頁</a><button id="lang" lang="en">English</button></div>
 <h1>統計學工具箱｜第 1 章 統計概論</h1>
 <p class="sub">所有計算都在你的瀏覽器裡完成，不會上傳資料。</p>
 <div class="card fold" id="fold"></div>
@@ -61,6 +64,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid 
 <button role="tab" id="t1" aria-controls="v1" aria-selected="true">專有名詞練習</button>
 <button role="tab" id="t2" aria-controls="v2" aria-selected="false">衡量尺度練習</button>
 <button role="tab" id="t3" aria-controls="v3" aria-selected="false">用自己的資料練習</button>
+<button role="tab" id="t4" aria-controls="v4" aria-selected="false">學習自評</button>
 </nav>
 </header>
 <main>
@@ -82,6 +86,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid 
 <div class="two" id="c3" hidden><div class="card"><h2>3　畫資料表格</h2><div id="tform"></div></div><div class="card draw"><h2>資料表格</h2><div id="pic3" class="scroll" tabindex="0" aria-label="資料表格圖"></div><p class="sub" id="cap3"></p></div></div>
 <div class="card" id="c4" hidden><h2>4　抽樣體驗</h2><div id="samp"></div></div>
 </section>
+<section id="v4" role="tabpanel" aria-labelledby="t4" hidden></section>
 </main>
 <script>/* JSZip 3.10.1, MIT License */
 /*!
@@ -237,9 +242,522 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 })(window);
 </script>
 <script>
+const DICT={
+"全校學生的身高":"Heights of all students at a university",
+"全校有 6,000 位學生。研究者隨機抽取 100 位學生測量身高，得到平均身高為 166 公分。":"A university has 6,000 students. A researcher randomly selects 100 students, measures their heights, and finds an average height of 166 cm.",
+"學生":"Student",
+"學校":"University",
+"身高":"Height",
+"公分":"Centimeters",
+"平均身高":"Average height",
+"全校":"The whole university",
+"166 公分":"166 cm",
+"假設的數字":"Made-up numbers",
+"國家公園的松樹":"Pine trees in a national park",
+"某國家森林公園共有 25,000 顆成年的美國松樹。此一調查隨機選取 250 顆測量高度，得到平均高度為 58 英呎。":"A national forest park has 25,000 mature American pine trees. A survey randomly selects 250 trees, measures their heights, and finds an average height of 58 feet.",
+"一顆成年松樹":"One mature pine tree",
+"森林公園":"The forest park",
+"英呎":"Feet",
+"高度":"Tree height",
+"松樹的顆數":"Number of pine trees",
+"平均高度":"Average tree height",
+"58 英呎":"58 feet",
+"改寫自考古題，平均高度是假設的數字":"Adapted from a past exam question; the average height is made up",
+"新生的教科書花費":"First-year students' textbook spending",
+"D 大學的研究者想估計大一新生購買教科書的花費，選取 250 位大一學生詢問，發現每學期的平均花費是 600 美金。題目沒有說大一新生共有幾位。":"A researcher at University D wants to estimate how much first-year students spend on textbooks. She asks 250 first-year students and finds an average of US$600 per semester. The question does not say how many first-year students there are in total.",
+"大一學生":"First-year student",
+"D 大學":"University D",
+"教科書":"Textbook",
+"美金":"US dollars",
+"教科書花費":"Textbook spending",
+"平均花費":"Average spending",
+"每學期":"Each semester",
+"600 美金":"US$600",
+"考古題":"Past exam question",
+"撞擊測試的假人":"Crash-test dummies",
+"研究者想知道駕駛座假人頭部受傷的比例，隨機抽取 75 輛搭載假人的汽車做撞擊測試，其中 30 輛的駕駛座假人頭部受傷。題目沒有說這種汽車共有幾輛。":"A researcher wants to know the proportion of driver dummies that suffer head injuries. She crash-tests a random sample of 75 cars with dummies, and the driver dummy has a head injury in 30 of them. The question does not say how many cars of this type there are in total.",
+"一輛汽車":"One car",
+"撞擊測試":"Crash test",
+"頭部":"Head",
+"比例":"Proportion",
+"假人頭部是否受傷":"Whether the dummy's head is injured",
+"汽車的速度":"Speed of the car",
+"受傷的比例":"Proportion injured",
+"75 輛":"75 cars",
+"改寫自講義例題，30 輛是假設的數字":"Adapted from an example in the handout; the number 30 is made up",
+"包裝咖啡問卷":"Packaged coffee survey",
+"廠商想了解喝過包裝咖啡的消費者，有多少比例買過某品牌。問卷訪問 260 位消費者，其中 158 位買過。題目沒有說這類消費者共有幾位。":"A company wants to know what proportion of people who drink packaged coffee have bought a certain brand. A survey asks 260 consumers, and 158 of them have bought it. The question does not say how many such consumers there are in total.",
+"消費者":"Consumer",
+"廠商":"Company",
+"品牌":"Brand",
+"問卷":"Questionnaire",
+"是否買過某品牌":"Whether the person has bought the brand",
+"買過的比例":"Proportion who bought it",
+"問卷題數":"Number of survey questions",
+"全班都填的問卷":"A survey the whole class answered",
+"老師**只想知道**自己班上 40 位同學每週喝幾瓶飲料。40 位同學全部都填了問卷，平均每週喝 2.5 瓶。":"A teacher **only wants to know** how many bottles of drinks the 40 students in her own class have each week. All 40 students answer the survey, and the average is 2.5 bottles per week.",
+"班上的同學":"A student in the class",
+"老師":"Teacher",
+"飲料":"Drinks",
+"每週喝幾瓶飲料":"Bottles of drinks per week",
+"平均瓶數":"Average number of bottles",
+"40 位":"40 students",
+"2.5 瓶":"2.5 bottles",
+"燈泡的壽命":"Lifetime of light bulbs",
+"某工廠生產了一批 10,000 個燈泡。品管人員隨機抽取 25 個測試，平均壽命為 820 小時。":"A factory makes a batch of 10,000 light bulbs. A quality inspector randomly tests 25 bulbs and finds an average lifetime of 820 hours.",
+"一個燈泡":"One light bulb",
+"工廠":"Factory",
+"品管人員":"Quality inspector",
+"小時":"Hours",
+"壽命":"Lifetime",
+"燈泡":"Light bulbs",
+"平均壽命":"Average lifetime",
+"820 小時":"820 hours",
+"X（":"X (",
+"）":")",
+"X（？）":"X (?)",
+"？":"?",
+"未知":"unknown",
+"參數：普查，所以已知":"Parameter: known (census)",
+"統計量：已知的數值":"Statistic: a known value",
+"推論統計":"Inference",
+" = ？":" = ?",
+"參數：固定但未知":"Parameter: fixed, unknown",
+"資料表格：目前畫到第 {0} 步":"Data table: drawn up to step {0}",
+"完成每一步，圖就會多畫一部分。":"Each step you finish adds a part to the picture.",
+"一欄是一個變數。":"Each column is a variable.",
+"一列是一個個案，每一格是一個觀察值。":"Each row is a case, and each cell is an observation.",
+"全部的個案都測量了，這是普查。":"Every case was measured. This is a census.",
+"上半部是已測量的樣本；整張表才是母體。":"The upper part is the measured sample. The whole table is the population.",
+"普查得到的是參數，不需要推論。":"A census gives you the parameter, so no inference is needed.",
+"把已測量的整欄變成一個數字，再推論母體。":"Turn the measured column into one number, then infer about the population.",
+"表格列出第 1、2 個和最後一個有資料的個案。":" The table shows cases 1 and 2 and the last case that has data.",
+"表格裡的觀察值是示意。":" The observations in the table are only illustrations.",
+"步驟 1　找出個案和變數":"Step 1: Find the cases and the variable",
+"個案是什麼？（被測量或訪問的對象）":"What is a case? (who or what is measured or asked)",
+"變數 X 是什麼？（每個個案的答案會不一樣）":"What is the variable X? (the answer differs from case to case)",
+"兩題都要選。":"Answer both questions.",
+"再想想個案：資料表格的每一列代表誰？「{0}」不是一個一個被測量的對象。":"Think about the cases again: who does each row of the data table stand for? “{0}” is not something that is measured one by one.",
+"「{0}」是整欄算出來的一個數字，不是每個個案自己的答案。":"“{0}” is one number calculated from the whole column. It is not each case's own answer.",
+"再想想變數：問每一個個案，會得到什麼不同的答案？":"Think about the variable again: if you ask every case, what answer will differ?",
+"個案是{0}，變數 X 是{1}。":"Case: {0}. Variable X: {1}.",
+"步驟 2　畫資料表格":"Step 2: Draw the data table",
+"X 這一欄，每一格會填什麼？":"What goes in each cell of column X?",
+"測量得到或數出來的數值":"A value that was measured or counted",
+"0 或 1（0 = 否，1 = 是）":"0 or 1 (0 = no, 1 = yes)",
+"請選一個。":"Choose one answer.",
+"每一格是一個數值，整欄可以算平均數。":"Each cell is a number, so you can calculate the mean of the column.",
+"每一格是 0 或 1，把整欄加起來再除以個數，就是比例。":"Each cell is 0 or 1. Add up the column and divide by the number of cases to get the proportion.",
+"每個個案的答案只有「是」或「否」，要怎麼編碼成數字？":"Each case can only answer “yes” or “no”. How would you code that as a number?",
+"每個個案的答案有大小之分，不是只有「是」或「否」。":"The answers can be larger or smaller. They are not just “yes” or “no”.",
+"每一格是一個數值。":"Each cell is a number.",
+"每一格是 0 或 1。":"Each cell is 0 or 1.",
+"步驟 3　分開樣本與母體":"Step 3: Separate the sample from the population",
+"已測量的個數 n":"Number measured, n",
+"母體的個數 N":"Population size, N",
+"題目沒有說 N 是多少":"The question does not give N",
+"請填 n，再填 N 或勾選「題目沒有說」。":"Fill in n, then fill in N or tick “The question does not give N”.",
+"這是全部的個數。":"That is the size of the whole population. ",
+"n 是實際被測量或訪問的個數，再讀一次題目。":"n is the number actually measured or asked. Read the question again.",
+"n = {0}，N 未知。N 存在，只是題目沒有告訴我們。":"n = {0}, N is unknown. N exists; the question just does not tell us.",
+"題目有寫出母體共有多少個嗎？找不到就勾選「題目沒有說」。":"Does the question say how many there are in the population? If not, tick “The question does not give N”.",
+"題目有寫出全部的個數，再找找看。":"The question does give the total number. Look again.",
+"n = N = {0}。全部都測量了，這是普查。":"n = N = {0}. Everyone was measured, so this is a census.",
+"n = {0}，N = {1}。":"n = {0}, N = {1}.",
+"n = {0}，N {1}。":"n = {0}, N {1}.",
+"步驟 4　把整欄變成一個數字":"Step 4: Turn the column into one number",
+"題目中的 {0} 是什麼？":"What is {0} in the question?",
+"樣本平均數 {0}（統計量）":"Sample mean {0} (statistic)",
+"母體平均數 μ（參數）":"Population mean μ (parameter)",
+"樣本比例 p̂（統計量）":"Sample proportion p̂ (statistic)",
+"母體比例 π（參數）":"Population proportion π (parameter)",
+"平均數 μ":"mean μ",
+"比例 π":"proportion π",
+"母體的{0}，現在知道是多少嗎？":"Do we know the population {0} now?",
+"已經知道":"Yes, it is known",
+"固定但未知，要靠推論":"It is fixed but unknown, so we need inference",
+"先看步驟 2：這一欄是數值還是 0 與 1？數值算平均數，0 與 1 算比例。":"Look at step 2 first: is the column made of numbers, or of 0s and 1s? Numbers give a mean; 0s and 1s give a proportion.",
+"這個數字是用全部個案算出來的，還是只用一部分？":"Was this number calculated from all the cases, or only some of them?",
+"這個數字只用了已測量的個案，它描述的是樣本還是母體？":"This number uses only the measured cases. Does it describe the sample or the population?",
+"全部的個案都測量了，還需要推論嗎？":"Every case was measured. Is inference still needed?",
+"還有很多個案沒有測量，母體的數值真的知道了嗎？":"Many cases were not measured. Do we really know the population value?",
+"{0} 是參數。因為是普查，參數已知，不需要推論統計。":"{0} is a parameter. This is a census, so the parameter is known and no inference is needed.",
+"{0} 是統計量，用來推論固定但未知的{1}。":"{0} is a statistic. We use it to infer the fixed but unknown {1}.",
+"參數":"parameter",
+"統計量":"statistic",
+"固定但未知":"fixed but unknown",
+"{0} 是{1}（{2}）；母體的數值{3}。":"{0} is a {1} ({2}). The population value is {3}.",
+"個案":"Case",
+"被測量或訪問的每一個對象。":"Each person or thing that is measured or asked.",
+"一位顧客":"one customer",
+"變數 X":"Variable X",
+"每個個案的答案會不一樣的項目。":"Something whose answer differs from case to case.",
+"消費金額":"Amount spent",
+"觀察值":"Observation",
+"某一個個案在變數上的答案。":"One case's answer on the variable.",
+"第 1 位顧客花了 55 元":"Customer 1 spent NT$55",
+"樣本、n":"Sample, n",
+"實際測量到的那一部分；n 是樣本有幾個。":"The part that was actually measured. n is the size of the sample.",
+"抽到的 80 位顧客":"the 80 customers selected",
+"母體、N":"Population, N",
+"想了解的全部對象；N 是母體有幾個。":"Everyone or everything you want to know about. N is the size of the population.",
+"今天全部 1,200 位顧客":"all 1,200 customers today",
+"用樣本算出來的數字，已經知道。":"A number calculated from the sample. We know it.",
+"80 位顧客的平均消費金額 {0} = 65 元":"the 80 customers spent {0} = NT$65 on average",
+"描述母體的數字，通常固定但未知。":"A number that describes the population. It is usually fixed but unknown.",
+"今天全部顧客的平均消費金額 μ":"μ, the average amount spent by all customers today",
+"用統計量去推估或檢定參數。":"Using a statistic to estimate or test a parameter.",
+"用 65 元推論 μ":"using NT$65 to infer μ",
+"例如：{0}":"Example: {0}",
+"不懂的名詞，點一下看解釋（都用飲料店的例子）：":"Not sure about a term? Click it for an explanation (all examples are about a drink shop):",
+"檢查答案":"Check answer",
+"看答案":"Show answer",
+"這題為什麼不需要推論統計？":"Why does this question not need inferential statistics?",
+"這張表的哪一部分是樣本？要推論的是哪一個數字？":"Which part of the table is the sample? Which number do we want to infer?",
+"下一題":"Next question",
+"輸入自己的題目":"Enter your own question",
+"完成":"Finished",
+"用自己的話說一次：{0}":"Now say it in your own words: {0}",
+"重做這一題":"Redo this question",
+"（看過答案）":"(Answer shown) ",
+"把課本或考卷的題目拆成下面幾格，右邊會畫出資料表格。這裡只負責畫圖，不會判斷你拆得對不對。":"Break a question from your textbook or exam into the boxes below, and the data table will be drawn. This page only draws; it does not check whether you are right.",
+"每一格會填什麼？":"What goes in each cell?",
+"數值（算平均數）":"Numbers (calculate a mean)",
+"0 或 1（算比例）":"0 or 1 (calculate a proportion)",
+"題目（可不填）":"Question (optional)",
+"N（未知就留白）":"N (leave blank if unknown)",
+"算出來的平均數或比例，含單位":"The calculated mean or proportion, with its unit",
+"165 公分":"165 cm",
+"畫圖":"Draw",
+"變數和算出來的數字都要填。":"Fill in both the variable and the calculated number.",
+"n 要填 3 以上的整數。":"n must be a whole number of 3 or more.",
+"N 要是整數，而且不能比 n 小。":"N must be a whole number and cannot be smaller than n.",
+"已完成":"Done",
+"名目尺度":"Nominal scale",
+"順序尺度":"Ordinal scale",
+"區間尺度":"Interval scale",
+"比率尺度":"Ratio scale",
+"屬質性變數":"Qualitative variable",
+"屬量性變數（間斷性）":"Quantitative variable (discrete)",
+"屬量性變數（連續性）":"Quantitative variable (continuous)",
+"性別":"Sex",
+"女 = 0，男 = 1":"Female = 0, Male = 1",
+"數字只是代號，1 沒有比 0 大。":"The numbers are only codes. 1 is not larger than 0.",
+"受訪者的國籍":"Nationality of the respondent",
+"台灣 = 1，日本 = 2，美國 = 3":"Taiwan = 1, Japan = 2, USA = 3",
+"國籍只能分類，不能排序。":"Nationality can only be grouped, not ranked.",
+"畢業學校":"University attended",
+"A 大學 = 1，B 大學 = 2":"University A = 1, University B = 2",
+"編碼只用來辨認學校。":"The codes only identify the university.",
+"星座類型":"Zodiac element",
+"土象 = 1，風象 = 2，水象 = 3，火象 = 4":"Earth = 1, Air = 2, Water = 3, Fire = 4",
+"四種類型沒有高低順序。":"The four types have no order.",
+"產品品質":"Product quality",
+"不良 = 1，平均 = 2，良 = 3":"Bad = 1, Average = 2, Good = 3",
+"有高低順序，但相鄰等級的差距不一定相等。":"There is an order, but the gaps between levels may not be equal.",
+"迎新宿營的參加意願":"Interest in joining the freshman camp",
+"並不想 = 1，有點想 = 2，非常想 = 3":"Not interested = 1, A little interested = 2, Very interested = 3",
+"有程度順序，但只有三個等級，無法確定差距相等。":"There is an order, but with only three levels we cannot be sure the gaps are equal.",
+"大學校園面積的排名":"Ranking of universities by campus area",
+"第 1 名、第 2 名、第 3 名":"1st, 2nd, 3rd",
+"排名有順序，但第 1 和第 2 名的面積差距，不等於第 2 和第 3 名的差距。":"A ranking has an order, but the difference in area between 1st and 2nd is not the same as between 2nd and 3rd.",
+"大學校園的面積":"Campus area of universities",
+"298 公頃、250 公頃、187 公頃":"298 hectares, 250 hectares, 187 hectares",
+"0 公頃代表沒有面積，而且可以有小數。":"0 hectares means no area, and decimals are possible.",
+"各大都市的氣溫":"Temperature in different cities",
+"攝氏 28 度、15 度、0 度":"28, 15 and 0 degrees Celsius",
+"每一度的差距相等，但 0 度不代表沒有溫度。":"Each degree is the same size, but 0 degrees does not mean there is no temperature.",
+"李克特量表題":"Likert scale item",
+"喝包裝咖啡能提振精神：非常不同意 = 1，到非常同意 = 7":"Packaged coffee makes me feel awake: Strongly disagree = 1 to Strongly agree = 7",
+"本課程假設相鄰選項的差距相等，所以視為區間尺度；也有人主張它只是順序尺度。":"In this course we assume equal gaps between the choices, so we treat it as an interval scale. Some people argue it is only ordinal.",
+"157 公分、168 公分、173 公分":"157 cm, 168 cm, 173 cm",
+"0 有絕對的意義。紀錄成整數，本質上仍是連續性。":"0 has an absolute meaning. Even if it is recorded as a whole number, height is continuous.",
+"每月所得":"Monthly income",
+"0 元、20,000 元、40,000 元":"NT$0, NT$20,000, NT$40,000",
+"0 元代表沒有所得，40,000 元是 20,000 元的兩倍。":"NT$0 means no income, and NT$40,000 is twice NT$20,000.",
+"每天接到的電話數量":"Number of phone calls received per day",
+"0 通、3 通、7 通":"0 calls, 3 calls, 7 calls",
+"0 通代表沒有電話，而且只能一通一通地數。":"0 means no calls, and calls are counted one by one.",
+"一週喝幾瓶包裝咖啡":"Bottles of packaged coffee per week",
+"0 瓶、2 瓶、5 瓶":"0 bottles, 2 bottles, 5 bottles",
+"0 瓶代表沒有喝，而且用數的。":"0 means none, and bottles are counted.",
+"家中的子女人數":"Number of children in the family",
+"0 人、1 人、2 人":"0 children, 1 child, 2 children",
+"0 人代表沒有子女，不會有 1.5 人。":"0 means no children, and 1.5 children is impossible.",
+"1　哪一種衡量尺度？":"1. Which scale of measurement is it?",
+"2　哪一種變數？":"2. What type of variable is it?",
+"3　在 jamovi 要設成什麼？":"3. What should you set it to in jamovi?",
+"看結果":"See results",
+"為什麼？":"Why?",
+"判斷變數是名目、順序、區間還是比率尺度，再選 jamovi 的設定。":"Decide whether each variable is nominal, ordinal, interval or ratio, then choose the jamovi setting.",
+"第 {0} 題，共 {1} 題":"Question {0} of {1}",
+"用三個問題判斷":"Three questions to ask",
+"依序問自己":"Ask yourself, in this order",
+"不是":"If no",
+"1. 數字有大小或先後順序嗎？":"1. Do the numbers have an order (larger or smaller, before or after)?",
+"2. 相鄰數字的差距相等嗎？（或假設相等）":"2. Are the gaps between neighboring numbers equal? (or assumed equal)",
+"3. 0 代表「沒有」嗎？":"3. Does 0 mean “none”?",
+"三個都是":"Yes to all three",
+"名目和順序是屬質性變數；區間和比率是屬量性變數。用「數」的是間斷性，用「量」的是連續性。":"Nominal and ordinal variables are qualitative; interval and ratio variables are quantitative. If you count it, it is discrete; if you measure it, it is continuous.",
+"jamovi 不分區間與比率，兩者都設為 Continuous。":"jamovi does not separate interval and ratio. Set both to Continuous.",
+"這些數字有大小或先後順序嗎？":"Do these numbers have an order?",
+"相鄰數字的差距相等嗎？":"Are the gaps between neighboring numbers equal?",
+"0 在這裡代表「沒有」嗎？":"Does 0 mean “none” here?",
+"它不只能分類，還能不能排順序？":"It can be grouped. Can it also be ranked?",
+"除了順序，相鄰數字的差距相等嗎？":"Besides the order, are the gaps between neighboring numbers equal?",
+"想想看：0 在這裡代表「沒有」嗎？兩倍有意義嗎？":"Think about it: does 0 mean “none” here? Does “twice as much” make sense?",
+"它是{0}，數字代表組別或等級，可以拿來加減乘除嗎？":"Its scale is: {0}. The numbers stand for groups or levels. Can you add or multiply them?",
+"它是{0}，數字的差距有意義，屬於哪一類？":"Its scale is: {0}. The differences between the numbers have meaning. Which type is that?",
+"它是一個一個數出來的，還是測量出來、可以有小數的？":"Is it counted one by one, or measured so that decimals are possible?",
+"對照尺度：名目、順序各有自己的設定，區間和比率共用同一個。":"Compare with the scale: nominal and ordinal each have their own setting; interval and ratio share one.",
+"這幾題再看一次：":"Look at these again:",
+"變數":"Variable",
+"尺度":"Scale",
+"理由":"Reason",
+"全部一次答對。":"All correct on the first try.",
+"只練答錯的":"Practice only the ones I missed",
+"{0} 題中有 {1} 題一次答對":"{1} of {0} correct on the first try",
+"換一組題目":"Try a new set",
+"不是有效的 Excel 檔":"Not a valid Excel file",
+"名目":"Nominal",
+"順序":"Ordinal",
+"區間":"Interval",
+"比率":"Ratio",
+"只用來辨認個案":"Only identifies the case",
+"{0}（{1}）":"{0} ({1})",
+"　":" - ",
+"資料太少：第一列要是變數名稱，下面至少要有 3 個個案。":"Not enough data: the first row must be variable names, with at least 3 cases below.",
+"未命名":"Unnamed",
+"讀取中…":"Loading…",
+"這是舊格式（.xls）。請用 Excel 另存成 .xlsx 再放進來。":"This is the old format (.xls). In Excel, save it as .xlsx and try again.",
+"只能讀 .xlsx、.csv 和 .omv。":"Only .xlsx, .csv and .omv files can be read.",
+"找不到有資料的工作表。":"No worksheet with data was found.",
+"，並存進資料夾「{0}」":" and saved it to the folder “{0}”",
+"，並存在這個瀏覽器裡":" and saved it in this browser",
+"；沒有存進資料夾":" (not saved to the folder)",
+"已載入「{0}」{1}。":"Loaded “{0}”{1}.",
+"放入資料：{0} 個個案、{1} 個欄位":"Data added. Cases: {0}; columns: {1}",
+"無法讀取這個檔案，可能已損壞或不是真正的 .xlsx、.omv 檔。":"This file cannot be read. It may be damaged or not a real .xlsx or .omv file.",
+"編號":"No.",
+"買過飲料":"Bought drink",
+"杯子大小":"Cup size",
+"滿意度":"Satisfaction",
+"氣溫":"Temperature",
+"杯數":"Cups",
+"範例資料（飲料店顧客，假設的資料）":"Sample data (drink shop customers, made up)",
+"是否買過這家店的飲料":"Has bought a drink from this shop",
+"1＝非常不滿意，7＝非常滿意":"1 = very dissatisfied, 7 = very satisfied",
+"購買當時的氣溫，攝氏":"Temperature at the time of purchase, Celsius",
+"這次花了多少元":"NT dollars spent this time",
+"否":"No",
+"是":"Yes",
+"女":"Female",
+"男":"Male",
+"小杯":"Small",
+"中杯":"Medium",
+"大杯":"Large",
+"已載入範例資料。這是假設的資料，設定尺度時會告訴你對不對。":"Sample data loaded. The data are made up. You will be told whether each scale you choose is right.",
+"載入範例資料：{0} 個個案、{1} 個欄位":"Sample data loaded. Cases: {0}; columns: {1}",
+"（空白）":"(blank)",
+"個案（列）":"Cases (rows)",
+"欄位":"Columns",
+"遺漏值（空白格）":"Missing values (blank cells)",
+"前 5 筆：一列是一個個案，一欄是一個變數，每一格是一個觀察值。":"First 5 rows: each row is a case, each column is a variable, and each cell is an observation.",
+"前 5 筆資料":"First 5 rows",
+"內容":"Contents",
+"衡量尺度":"Scale of measurement",
+"提醒":"Reminder",
+"、":", ",
+"；jamovi 檔原本設為 {0}":"; originally set to {0} in the jamovi file",
+"{0} 種不同的值{1}":"Different values: {0}{1}",
+"{0} 的衡量尺度":"Scale of measurement for {0}",
+"請選擇":"Choose",
+"對。但是每個個案的答案都一樣，在這份資料裡不會變動。":"Correct. But every case has the same answer, so it does not vary in this data set.",
+"對。":"Correct.",
+"這一欄只是用來辨認個案的編號。":"This column only identifies the cases.",
+"這些數字只是代號，能排出大小嗎？":"These numbers are only codes. Can you rank them?",
+"有大小順序，但相鄰的差距相等嗎？":"There is an order, but are the gaps equal?",
+"0 度代表沒有溫度嗎？":"Does 0 degrees mean there is no temperature?",
+"本課程假設滿意度的差距相等，但沒有「0＝沒有」。":"In this course we assume equal gaps for satisfaction, but there is no “0 = none”.",
+"0 代表「沒有」，而且可以比較倍數。":"0 means “none”, and you can compare how many times larger.",
+"每個個案的答案都一樣，在這份資料裡不是變數。":"Every case has the same answer. It is not a variable in this data set.",
+"這一欄有文字，不能加減，再想想。":"This column contains text, so you cannot add or subtract it. Think again.",
+"只有兩種值，確定不是分類的代號嗎？":"There are only two values. Are you sure they are not codes for groups?",
+"編碼表裡每個數字都對應一個選項，0 真的代表「沒有」嗎？":"In the codebook every number matches a choice. Does 0 really mean “none”?",
+"這看起來是編號，不是測量的結果。":"This looks like an ID number, not a measurement.",
+"有負數，0 真的代表「沒有」嗎？":"There are negative numbers. Does 0 really mean “none”?",
+"有小數，通常是測量得到的數值，再想想。":"There are decimals, so these are probably measured values. Think again.",
+"有重複的值，不能用來辨認個案。":"Some values repeat, so it cannot identify the cases.",
+"已設定 {0} 個，共 {1} 個欄位。":"{0} of {1} columns set.",
+"先在步驟 2 替至少一個變數選好尺度，這裡就可以選變數。":"Set the scale of at least one variable in step 2 first. Then you can choose it here.",
+"先在步驟 3 選一個變數。":"Choose a variable in step 3 first.",
+"這份資料是樣本還是母體？":"Is this data set a sample or a population?",
+"樣本：只測量了一部分的對象":"Sample: only some of the cases were measured",
+"母體：想了解的對象全部都在這裡":"Population: everyone you want to know about is here",
+"母體的個數 N（不知道就留白）":"Population size N (leave blank if unknown)",
+"屬質性變數不能算平均數，改算比例。要算哪一類的比例？":"You cannot average a qualitative variable, so calculate a proportion instead. Which group's proportion?",
+"這一欄有文字，不能算平均數。請回步驟 2 檢查尺度。":"This column contains text, so you cannot calculate a mean. Check the scale in step 2.",
+"先在步驟 3 選一個可以計算的變數。":"Choose a variable that can be calculated in step 3 first.",
+"（是）":" (yes)",
+"是否為":"Is it: ",
+"把「{0}」編碼成 1，其他編碼成 0。":"Code “{0}” as 1 and everything else as 0.",
+"有 {0} 個個案是空白，不列入計算。":"Blank cases left out of the calculation: {0}.",
+"樣本只是母體的一部分，N 要是比 n 大的整數。":"The sample is only part of the population, so N must be a whole number larger than n.",
+"{0} 是統計量還是參數？":"Is {0} a statistic or a parameter?",
+"對。全部的對象都在這裡，這是普查，算出來的是參數。":"Correct. Everyone is here, so this is a census and the result is a parameter.",
+"對。它是用樣本算出來的，用來推論未知的參數。":"Correct. It is calculated from a sample and used to infer the unknown parameter.",
+"再想想：母體的每一個個案都算進來了嗎？":"Think again: was every case in the population included?",
+"再想想：這個數字用到了母體的每一個個案嗎？":"Think again: does this number use every case in the population?",
+"先假裝這份資料的 {0} 個個案就是":"Pretend that the {0} cases in this file are the whole ",
+"母體":"population",
+"，變數是「{0}」，母體的{1} =":". The variable is “{0}”, and the population {1} =",
+"。每次隨機抽出 n 個，看算出來的數字會差多少。":". Draw n cases at random each time and see how much the result differs.",
+"每次抽幾個 n":"Cases per draw, n",
+"抽 1 次":"Draw once",
+"抽 100 次":"Draw 100 times",
+"拿最前面的 n 個":"Take the first n cases",
+"清除重來":"Clear and start over",
+"n 要是 2 到 {0} 的整數。":"n must be a whole number from 2 to {0}.",
+"最前面的 {0} 個":"First {0} cases",
+"第 {0} 次隨機抽出的 {1} 個":"Random draw {0}, {1} cases",
+" 個百分點":" percentage points",
+"最前面的 {0} 個：{1}，差 {2}。它們不是隨機抽的，不管重做幾次結果都一樣；如果資料有排序，就容易產生偏誤。":"First {0} cases: {1}, difference {2}. They were not chosen at random, so the result is the same every time. If the data are sorted, this easily causes bias.",
+"n 等於母體的個數時，每次都抽到全部的人，所以沒有差距。":"When n equals the population size, everyone is drawn every time, so there is no difference.",
+"把 n 改大再抽 100 次，看差距會怎麼變。":"Make n larger, draw 100 more times, and see how the difference changes.",
+"已經隨機抽了 {0} 次，平均差距 {1}{2}。{3}":"Random draws so far: {0}. Average difference: {1}{2}. {3}",
+"{0}：":"{0}: ",
+"{0} = {1}，和母體差 {2}":"{0} = {1}, difference from the population {2}",
+"黑色三角形是最前面的 n 個。":" The black triangle is the first n cases.",
+"{0} 次抽樣結果的點狀圖，中間的線是母體的數值":"Dot plot of {0} random draws; the middle line is the population value",
+"母體 {0}":"Population {0}",
+"每一個點是一次抽樣的結果，不是一個人。{0}":"Each dot is the result of one draw, not one person.{0}",
+"｜":"｜",
+"；":"; ",
+"樣本":"sample",
+"對":"correct",
+"不對":"incorrect",
+"資料表格「{0}」：當成{1}，n = {2}，N {3}，{4} = {5} ÷ {6} = {7}；判斷為{8}（{9}）":"Data table “{0}”: treated as a {1}, n = {2}, N {3}, {4} = {5} ÷ {6} = {7}; judged to be a {8} ({9})",
+"抽樣體驗「{0}」，母體 {1}，n = {2}：":"Sampling “{0}”, population {1}, n = {2}: ",
+"再隨機抽 100 次，累計 {0} 次，平均差距 {1}":"100 more random draws, {0} in total, average difference {1}",
+"拿最前面的 ":"took the first ",
+" 個":" cases",
+"第 {0} 次隨機抽樣":"random draw {0}",
+"{0}，得到 {1}，差距 {2}":"{0}, result {1}, difference {2}",
+"## 第 1 章 統計概論":"## Chapter 1 Introduction to Statistics",
+"更新：{0}":"Updated: {0}",
+"答錯 {0} 次":"wrong {0} time(s)",
+"一次答對":"correct on the first try",
+"### 專有名詞練習":"### Terms",
+"：沒有做完":": not finished",
+"第 {0} 次作答（{1}）{2}":"Attempt {0} ({1}){2}",
+"| 步驟 | 選錯過的答案 | 結果 | 最後的答案 |":"| Step | Wrong answers chosen | Result | Final answer |",
+"無":"none",
+"看過答案（答錯 {0} 次）":"looked at the answer (wrong {0} time(s))",
+"還沒答對":"not answered correctly yet",
+"#### 自己輸入的題目":"#### Your own questions",
+"。":". ",
+"平均數":"mean",
+"- {0}：{1}變數 X：{2}；n = {3}；N {4}；{5} = {6}":"- {0}: {1}Variable X: {2}; n = {3}; N {4}; {5} = {6}",
+"### 衡量尺度練習":"### Scales of measurement",
+"第 {0} 回（{1}）：共 {2} 題，做完 {3} 題，{4} 題一次答對":"Round {0} ({1}): {2} questions, {3} finished, {4} correct on the first try",
+"| 變數 | 選錯過的答案 | 正確答案 |":"| Variable | Wrong answers chosen | Correct answer |",
+"還沒做完":"not finished",
+"### 用自己的資料練習":"### Practice with your own data",
+"個案 {0} 個，欄位 {1} 個。":"Cases: {0}; columns: {1}.",
+"| 變數 | 說明 | 衡量尺度 | jamovi |":"| Variable | Description | Scale | jamovi |",
+"未設定":"not set",
+"執行過程：":"Steps taken:",
+"- {0}　{1}":"- {0}　{1}",
+"學號：{0}":"Student ID: {0}",
+"### 學習自評":"### Self-assessment",
+"填寫時間：{0}":"Completed: {0}",
+"| 項目 | 自評（1 到 5 分） |":"| Statement | Rating (1 to 5) |",
+"沒有填":"not filled in",
+"練習狀況：{0}":"Practice so far: {0}",
+"還有哪裡不懂：{0}":"Still unclear: {0}",
+"學習紀錄檔尾的資料區塊壞了":"the data block at the end of the learning record is damaged",
+"# 統計學學習紀錄":"# Statistics learning record",
+"由統計學工具箱自動更新，各章一節。檔尾的資料區塊供工具箱帶回練習內容，請不要修改。":"Updated automatically by the Statistics Toolbox, one section per chapter. The data block at the end lets the toolbox restore your work. Please do not edit it.",
+"每做一步，學習紀錄會自動存檔。":"Your learning record is saved automatically after every step.",
+"學習紀錄還沒有存檔。請設定資料夾，或在離開前按「下載學習紀錄」。":"Your learning record has not been saved yet. Choose a folder, or click “Download learning record” before you leave.",
+"進「{0}」":"to “{0}”",
+"在這個瀏覽器裡":"in this browser",
+"{0} 已自動存{1}：{2}":"{0} Saved automatically {1}: {2}",
+"學習紀錄沒有存成功（{0}）。請按「下載學習紀錄」保留。":"The learning record could not be saved ({0}). Click “Download learning record” to keep it.",
+"還沒有練習紀錄。先做一題再下載。":"There is no learning record yet. Answer a question first, then download.",
+"已下載 {0}。":"Downloaded {0}.",
+"讀不到學習紀錄（{0}）。":"The learning record could not be read ({0}).",
+"資料夾：":"Folder: ",
+"更換資料夾":"Change folder",
+"資料夾「{0}」還沒有連線。":"The folder “{0}” is not connected yet.",
+"連線資料夾":"Connect folder",
+"選一個自己的資料夾，學習紀錄和放進來的檔案會自動存進去，下次自動帶入。":"Choose a folder of your own. Your learning record and the files you add are saved there and loaded next time.",
+"選擇資料夾":"Choose folder",
+"這個瀏覽器不能連電腦的資料夾，檔案和學習紀錄會存在瀏覽器裡。用電腦教室或別人的電腦時，離開前請先下載紀錄，再按「清除」。":"This browser cannot connect to a folder on your computer, so files and the learning record are kept in the browser. On a shared computer, download your record and then click “Clear” before you leave.",
+"下載學習紀錄":"Download learning record",
+"取消連結":"Disconnect",
+"清除":"Clear",
+"現在讀不到這個資料夾。請確認資料夾還在，再按「更換資料夾」。":"This folder cannot be read now. Check that it still exists, then click “Change folder”.",
+"資料夾中的檔案":"Files in the folder",
+"已存的檔案":"Saved files",
+"載入":"Load",
+"按上方「選擇資料夾」設定後，放進來的檔案會自動存進資料夾，下次直接帶入。不設定也可以直接選檔案。":"If you click “Choose folder” above, files you add are saved there and loaded next time. You can also choose a file without setting a folder.",
+"資料夾還沒有連線。按上方「連線資料夾」，就會自動帶入裡面的檔案。":"The folder is not connected yet. Click “Connect folder” above to load the files in it.",
+"資料夾中還沒有可以用的資料檔，請在下方放入檔案；放入的檔案會自動存進資料夾，下次直接帶入。":"There are no data files in this folder yet. Add a file below. It will be saved to the folder and loaded next time.",
+"還沒有資料檔，請在下方放入檔案。":"There are no data files yet. Add a file below.",
+"讀不到這個檔案，請重新選擇。":"This file cannot be read. Please choose it again.",
+"已取消連結。資料夾裡的檔案都還在。":"Disconnected. The files in the folder are still there.",
+"已清除存在這個瀏覽器裡的檔案和學習紀錄。":"The files and learning record in this browser have been cleared.",
+"這裡不能開啟資料夾。請下載這個網頁，用電腦的 Chrome 或 Edge 開啟；現在仍可以直接選擇檔案。":"A folder cannot be opened here. Download this page and open it in Chrome or Edge on a computer. You can still choose a file directly.",
+"我能從題目中找出個案和變數":"I can find the cases and the variable in a question",
+"我能分清楚樣本與母體、統計量與參數":"I can tell a sample from a population, and a statistic from a parameter",
+"我能判斷變數的衡量尺度，並在 jamovi 設定":"I can decide a variable's scale of measurement and set it in jamovi",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"專有名詞練習做完 {0} 題（共 {1} 題），答錯 {2} 次；衡量尺度練習做完 {3} 題，{4} 題一次答對；用自己的資料練習用過 {5} 份資料。":"Terms: {0} of {1} questions finished, wrong {2} time(s). Scales of measurement: {3} finished, {4} correct on the first try. Practice with your own data: data sets used: {5}.",
+"做完練習後，想一想這一章學會了沒有。請照實填，才知道要複習哪裡。":"When you have finished the exercises, think about how well you have learned this chapter. Answer honestly, so you know what to review.",
+"這一章學會了嗎？":"How well did you learn this chapter?",
+"1 分是非常不同意，5 分是非常同意。":"1 means strongly disagree, and 5 means strongly agree.",
+"還有哪裡不懂？（可以不填）":"What is still unclear? (optional)",
+"學號（老師要你交紀錄時再填）":"Student ID (fill in only when your teacher asks for your record)",
+"你的練習狀況":"Your practice so far",
+"已填 {0} 題，還有 {1} 題。":"{0} answered, {1} to go.",
+"四題都填好了，已經加進學習紀錄。要交給老師時，按最上方的「下載學習紀錄」，再把檔案交出去。":"All four are answered and added to your learning record. To hand it in, click “Download learning record” at the top and submit the file.",
+"現在不能切換語言，請先下載學習紀錄。":"The language cannot be changed now. Please download your learning record first.",
+"已載入「{0}」。":"Loaded “{0}”.",
+"。提醒：":". Reminder: ",
+"{0}：設為{1}（jamovi：{2}）{3}":"{0}: set to {1} (jamovi: {2}){3}",
+"{0}：取消設定":"{0}: setting removed",
+"← 統計學工具箱首頁":"← Statistics Toolbox home",
+"統計學工具箱｜第 1 章 統計概論":"Statistics Toolbox | Chapter 1 Introduction to Statistics",
+"所有計算都在你的瀏覽器裡完成，不會上傳資料。":"All calculations are done in your browser. No data are uploaded.",
+"專有名詞練習":"Terms",
+"衡量尺度練習":"Scales of measurement",
+"用自己的資料練習":"Practice with your own data",
+"讀一段題目，找出個案、變數、樣本、母體、統計量和參數，邊答邊畫出資料表格。":"Read a question, find the case, variable, sample, population, statistic and parameter, and draw the data table as you answer.",
+"資料表格":"Data table",
+"放入自己的資料，設定每個變數的衡量尺度，再畫資料表格、體驗抽樣。資料只留在你的電腦，不會上傳。":"Add your own data, set the scale of each variable, then draw the data table and try sampling. The data stay on your computer and are not uploaded.",
+"1　放入資料":"1. Add data",
+"把檔案拖到這裡，或按「選擇檔案」。可以讀 Excel（.xlsx）、CSV 和 jamovi 檔（.omv）。第一列要是變數名稱。":"Drag a file here, or click “Choose file”. Excel (.xlsx), CSV and jamovi (.omv) files can be read. The first row must be variable names.",
+"選擇檔案":"Choose file",
+"載入範例資料":"Load sample data",
+"2　設定衡量尺度":"2. Set the scale of measurement",
+"替每個變數選尺度，右邊會顯示 jamovi 的設定。拿不定主意時，用三個問題判斷：能排序嗎？差距相等嗎？0 代表「沒有」嗎？":"Choose a scale for each variable, and the jamovi setting appears on the right. If you are not sure, ask three questions: Can it be ranked? Are the gaps equal? Does 0 mean “none”?",
+"3　畫資料表格":"3. Draw the data table",
+"4　抽樣體驗":"4. Try sampling",
+"練習":"Exercises",
+"選一題":"Choose a question",
+"資料表格圖":"Picture of the data table",
+"學習自評":"Self-assessment"};
+/* 語言：程式裡寫中文，用 _('…{0}…',值) 取得目前語言的文字；英文對照在 DICT。b() 給學習紀錄用，英文時中英對照。 */
+const LANG=(()=>{let l=new URLSearchParams(location.search).get('lang');try{if(l==='en'||l==='zh')localStorage.setItem('stat-lang',l);else l=localStorage.getItem('stat-lang')}catch(e){}return l==='en'?'en':'zh'})(),EN=LANG==='en';
+const fill=(s,a)=>{const o=s.replace(/\{(\d+)\}/g,(_m,i)=>a[i]);return EN?o.replace(/ {2,}/g,' '):o},_=(k,...a)=>fill(EN&&DICT[k]!=null?DICT[k]:String(k),a),YES='是';
+class Bi{constructor(z,e){this.z=z;this.e=e}toString(){if(!EN||this.z===this.e||!/[\u4e00-\u9fff]/.test(this.z))return this.z;if(this.z[0]==='|'){const e=this.e.split('|');return this.z.split('|').map((c,i)=>c.trim()&&c.trim()!==e[i].trim()?`${c.trimEnd()} / ${e[i].trim()} `:c).join('|')}return this.z.trimEnd()+' / '+this.e.replace(/^(#+ |- )/,'').trim()}}
+const b=(k,...a)=>new Bi(fill(String(k),a.map(x=>x instanceof Bi?x.z:x)),fill(DICT[k]??String(k),a.map(x=>x instanceof Bi?x.e:x))),one=x=>EN?x.e:x.z;
+const tr=x=>typeof x==='string'?_(x):Array.isArray(x)?x.map(tr):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,k==='k'?v:tr(v)])):x;
+if(EN){document.documentElement.lang='en';document.title=_(document.title);const w=document.createTreeWalker(document.body,4),L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L){if(/SCRIPT|STYLE/.test(n.parentElement.tagName))continue;const t=n.data.trim();if(DICT[t])n.data=n.data.replace(t,()=>DICT[t])}document.querySelectorAll('[aria-label]').forEach(e=>e.setAttribute('aria-label',_(e.getAttribute('aria-label'))))}
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),fmt=n=>Number(n).toLocaleString('en-US');
 const SYM={xbar:'<span class="ov">x</span>',mu:'μ',phat:'p̂',pi:'π'};
-const Q=[
+const QZ=[
 {t:'全校學生的身高',s:'全校有 6,000 位學生。研究者隨機抽取 100 位學生測量身高，得到平均身高為 166 公分。',c:['學生',['學生','學校','身高','公分']],v:['身高',['身高','學生','平均身高','全校']],k:'mean',n:100,N:6000,val:'166 公分',rows:[157,168,173],src:'假設的數字'},
 {t:'國家公園的松樹',s:'某國家森林公園共有 25,000 顆成年的美國松樹。此一調查隨機選取 250 顆測量高度，得到平均高度為 58 英呎。',c:['一顆成年松樹',['一顆成年松樹','森林公園','英呎','高度']],v:['高度',['高度','松樹的顆數','森林公園','平均高度']],k:'mean',n:250,N:25000,val:'58 英呎',rows:[52,61,57],src:'改寫自考古題，平均高度是假設的數字'},
 {t:'新生的教科書花費',s:'D 大學的研究者想估計大一新生購買教科書的花費，選取 250 位大一學生詢問，發現每學期的平均花費是 600 美金。題目沒有說大一新生共有幾位。',c:['大一學生',['大一學生','D 大學','教科書','美金']],v:['教科書花費',['教科書花費','大一學生','平均花費','每學期']],k:'mean',n:250,N:null,val:'600 美金',rows:[550,720,610],src:'考古題'},
@@ -247,85 +765,87 @@ const Q=[
 {t:'包裝咖啡問卷',s:'廠商想了解喝過包裝咖啡的消費者，有多少比例買過某品牌。問卷訪問 260 位消費者，其中 158 位買過。題目沒有說這類消費者共有幾位。',c:['消費者',['消費者','廠商','品牌','問卷']],v:['是否買過某品牌',['是否買過某品牌','消費者','買過的比例','問卷題數']],k:'prop',n:260,N:null,val:'60.8%',how:'158 ÷ 260 = 60.8%',rows:[1,0,1],src:'包裝咖啡問卷'},
 {t:'全班都填的問卷',s:'老師**只想知道**自己班上 40 位同學每週喝幾瓶飲料。40 位同學全部都填了問卷，平均每週喝 2.5 瓶。',c:['班上的同學',['班上的同學','老師','飲料','問卷']],v:['每週喝幾瓶飲料',['每週喝幾瓶飲料','班上的同學','平均瓶數','40 位']],k:'mean',n:40,N:40,val:'2.5 瓶',rows:[2,4,3],src:'假設的數字'},
 {t:'燈泡的壽命',s:'某工廠生產了一批 10,000 個燈泡。品管人員隨機抽取 25 個測試，平均壽命為 820 小時。',c:['一個燈泡',['一個燈泡','工廠','品管人員','小時']],v:['壽命',['壽命','燈泡','平均壽命','工廠']],k:'mean',n:25,N:10000,val:'820 小時',rows:[790,865,808],src:'假設的數字'}];
+const Q=QZ.map(tr);
 let cur=0,step=0;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function draw(d,id=''){ // d:{v,k,n,N,val,rows,show}  show 1 變數 2 觀察值 3 n與N 4 統計量與參數
  const S=d.show,cen=S>2&&d.N!=null&&d.n===d.N,T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`,m='text-anchor="middle"',
- short=s=>s.length>9?s.slice(0,9)+'…':s,cells=d.rows.map(x=>esc(short(String(x))));
+ short=s=>{let w=0,o='';for(const c of s){w+=/[\u2e80-\uffef]/.test(c)?2:1;if(w>18)return o+'…';o+=c}return o},cells=d.rows.map(x=>esc(short(String(x))));
  let g='',h=cen?300:384;
  const col=(y,a,b,c,w='')=>T(105,y,a,`${m} fill="${c}" ${w}`)+T(230,y,b,`${m} fill="${c}"`);
- g+=T(105,38,'i',`${m} fill="var(--ink)" font-weight="700"`)+T(230,38,S>0?'X（'+esc(short(d.v))+'）':'X（？）',`${m} fill="var(--ink)" font-weight="700"`);
+ g+=T(105,38,'i',`${m} fill="var(--ink)" font-weight="700"`)+T(230,38,S>0?_('X（')+esc(short(d.v))+_('）'):_('X（？）'),`${m} fill="var(--ink)" font-weight="700"`);
  g+=`<rect x="50" y="54" width="260" height="140" rx="6" fill="${S>2?'var(--sbg)':'none'}" stroke="${S>2?'var(--s)':'var(--gl)'}" ${S>2?'':'stroke-dasharray="5 4"'}/>`;
  const c=S>2?'var(--sink)':'var(--ink)',r=i=>S>1?cells[i]:'';
- g+=col(82,1,r(0),c)+col(114,2,r(1),c)+col(146,'⋮',S>1?'⋮':'',c)+col(180,S>2?(cen?'n = N = ':'n = ')+fmt(d.n):'？',r(2),c,'font-weight="700"');
- if(S>2&&!cen){g+=`<rect x="50" y="204" width="260" height="112" rx="6" fill="var(--g)" stroke="var(--gl)" stroke-dasharray="5 4"/>`+col(233,fmt(d.n+1),'？','var(--ink)')+col(265,'⋮','⋮','var(--ink)')+col(300,'N = '+(d.N==null?'未知':fmt(d.N)),'？','var(--ink)','font-weight="700"')}
+ g+=col(82,1,r(0),c)+col(114,2,r(1),c)+col(146,'⋮',S>1?'⋮':'',c)+col(180,S>2?(cen?'n = N = ':'n = ')+fmt(d.n):_('？'),r(2),c,'font-weight="700"');
+ if(S>2&&!cen){g+=`<rect x="50" y="204" width="260" height="112" rx="6" fill="var(--g)" stroke="var(--gl)" stroke-dasharray="5 4"/>`+col(233,fmt(d.n+1),_('？'),'var(--ink)')+col(265,'⋮','⋮','var(--ink)')+col(300,'N = '+(d.N==null?_('未知'):fmt(d.N)),_('？'),'var(--ink)','font-weight="700"')}
  const mean=d.k==='mean',st=mean?'<tspan text-decoration="overline">x</tspan>':'p̂',pa=mean?'μ':'π';
  if(S>3){const A=`stroke="var(--gl)" stroke-width="1.8" fill="none" marker-end="url(#a${id})"`;
-  if(cen){g+=`<path d="M314 124H384" ${A}/><rect x="394" y="88" width="236" height="74" rx="8" fill="var(--pbg)" stroke="var(--p)"/>`+T(512,118,`${pa} = ${esc(d.val)}`,`${m} fill="var(--pink)" font-weight="700"`)+T(512,146,'參數：普查，所以已知',`${m} fill="var(--pink)" font-size="15"`)}
-  else g+=`<path d="M314 124H384" ${A}/><rect x="394" y="88" width="236" height="74" rx="8" fill="var(--sbg)" stroke="var(--s)"/>`+T(512,118,`${st} = ${esc(d.val)}`,`${m} fill="var(--sink)" font-weight="700"`)+T(512,146,'統計量：已知的數值',`${m} fill="var(--sink)" font-size="15"`)+`<path d="M512 166V218" ${A}/>`+T(524,198,'推論統計','fill="var(--ink)" font-size="15"')+`<rect x="394" y="228" width="236" height="74" rx="8" fill="var(--pbg)" stroke="var(--p)"/>`+T(512,258,pa+' = ？',`${m} fill="var(--pink)" font-weight="700"`)+T(512,286,'參數：固定但未知',`${m} fill="var(--pink)" font-size="15"`)+`<path d="M44 54H32V316H44M32 316V350H512V312" fill="none" stroke="var(--p)" stroke-width="1.8" marker-end="url(#b${id})"/>`}
- $('#pic'+id).innerHTML=`<svg viewBox="0 0 ${S>3?660:340} ${S>3?h-20:S>2&&!cen?334:210}" style="${S>3?'min-width:540px':'max-width:400px'}" font-size="17" font-family="inherit" role="img" aria-label="資料表格：目前畫到第 ${S} 步"><defs><marker id="a${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gl)"/></marker><marker id="b${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--p)"/></marker></defs>${g}</svg>`;
- $('#cap'+id).textContent=['完成每一步，圖就會多畫一部分。','一欄是一個變數。','一列是一個個案，每一格是一個觀察值。',cen?'全部的個案都測量了，這是普查。':'上半部是已測量的樣本；整張表才是母體。',cen?'普查得到的是參數，不需要推論。':'把已測量的整欄變成一個數字，再推論母體。'][S]+(d.real?'表格列出第 1、2 個和最後一個有資料的個案。':S>1?'表格裡的觀察值是示意。':'');
+  if(cen){g+=`<path d="M314 124H384" ${A}/><rect x="394" y="88" width="236" height="74" rx="8" fill="var(--pbg)" stroke="var(--p)"/>`+T(512,118,`${pa} = ${esc(d.val)}`,`${m} fill="var(--pink)" font-weight="700"`)+T(512,146,_('參數：普查，所以已知'),`${m} fill="var(--pink)" font-size="15"`)}
+  else g+=`<path d="M314 124H384" ${A}/><rect x="394" y="88" width="236" height="74" rx="8" fill="var(--sbg)" stroke="var(--s)"/>`+T(512,118,`${st} = ${esc(d.val)}`,`${m} fill="var(--sink)" font-weight="700"`)+T(512,146,_('統計量：已知的數值'),`${m} fill="var(--sink)" font-size="15"`)+`<path d="M512 166V218" ${A}/>`+T(524,198,_('推論統計'),'fill="var(--ink)" font-size="15"')+`<rect x="394" y="228" width="236" height="74" rx="8" fill="var(--pbg)" stroke="var(--p)"/>`+T(512,258,pa+_(' = ？'),`${m} fill="var(--pink)" font-weight="700"`)+T(512,286,_('參數：固定但未知'),`${m} fill="var(--pink)" font-size="15"`)+`<path d="M44 54H32V316H44M32 316V350H512V312" fill="none" stroke="var(--p)" stroke-width="1.8" marker-end="url(#b${id})"/>`}
+ $('#pic'+id).innerHTML=`<svg viewBox="0 0 ${S>3?660:340} ${S>3?h-20:S>2&&!cen?334:210}" style="${S>3?'min-width:480px':'max-width:400px'}" font-size="17" font-family="inherit" role="img" aria-label="${_('資料表格：目前畫到第 {0} 步',S)}"><defs><marker id="a${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gl)"/></marker><marker id="b${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--p)"/></marker></defs>${g}</svg>`;
+ $('#cap'+id).textContent=[_('完成每一步，圖就會多畫一部分。'),_('一欄是一個變數。'),_('一列是一個個案，每一格是一個觀察值。'),cen?_('全部的個案都測量了，這是普查。'):_('上半部是已測量的樣本；整張表才是母體。'),cen?_('普查得到的是參數，不需要推論。'):_('把已測量的整欄變成一個數字，再推論母體。')][S]+(d.real?_('表格列出第 1、2 個和最後一個有資料的個案。'):S>1?_('表格裡的觀察值是示意。'):'');
 }
 const radios=(name,leg,opts)=>`<fieldset><legend>${leg}</legend>${shuffle(opts).map(o=>`<label class="opt"><input type="radio" name="${name}" value="${esc(o[0])}"><span>${o[1]}</span></label>`).join('')}</fieldset>`;
 const val=n=>{const e=$(`input[name="${n}"]:checked`);return e?e.value:null};
 const STEP=[
-{h:'步驟 1　找出個案和變數',f:q=>radios('c','個案是什麼？（被測量或訪問的對象）',q.c[1].map(x=>[x,esc(x)]))+radios('v','變數 X 是什麼？（每個個案的答案會不一樣）',q.v[1].map(x=>[x,esc(x)])),
- chk:q=>{const c=val('c'),v=val('v');if(!c||!v)return['?','兩題都要選。'];if(c!==q.c[0])return[0,`再想想個案：資料表格的每一列代表誰？「${c}」不是一個一個被測量的對象。`];if(v!==q.v[0])return[0,/平均|比例/.test(v)?`「${v}」是整欄算出來的一個數字，不是每個個案自己的答案。`:`再想想變數：問每一個個案，會得到什麼不同的答案？`];return[1,`個案是${q.c[0]}，變數 X 是${q.v[0]}。`]},
- ans:q=>`個案是${q.c[0]}，變數 X 是${q.v[0]}。`},
-{h:'步驟 2　畫資料表格',f:()=>radios('k','X 這一欄，每一格會填什麼？',[['mean','測量得到或數出來的數值'],['prop','0 或 1（0 = 否，1 = 是）']]),
- chk:q=>{const k=val('k');if(!k)return['?','請選一個。'];return k===q.k?[1,k==='mean'?'每一格是一個數值，整欄可以算平均數。':'每一格是 0 或 1，把整欄加起來再除以個數，就是比例。']:[0,q.k==='prop'?'每個個案的答案只有「是」或「否」，要怎麼編碼成數字？':'每個個案的答案有大小之分，不是只有「是」或「否」。']},
- ans:q=>q.k==='mean'?'每一格是一個數值。':'每一格是 0 或 1。'},
-{h:'步驟 3　分開樣本與母體',f:()=>`<div class="row"><label>已測量的個數 n<br><input type="number" id="n" min="1" inputmode="numeric"></label><label>母體的個數 N<br><input type="number" id="N" min="1" inputmode="numeric"></label></div><label class="opt" style="margin-top:12px"><input type="checkbox" id="unk"><span>題目沒有說 N 是多少</span></label>`,
- chk:q=>{const n=$('#n').value,N=$('#N').value,u=$('#unk').checked;if(!n||(!N&&!u))return['?','請填 n，再填 N 或勾選「題目沒有說」。'];if(+n!==q.n)return[0,(q.N&&+n===q.N?'這是全部的個數。':'')+'n 是實際被測量或訪問的個數，再讀一次題目。'];if(q.N==null)return u?[1,`n = ${fmt(q.n)}，N 未知。N 存在，只是題目沒有告訴我們。`]:[0,'題目有寫出母體共有多少個嗎？找不到就勾選「題目沒有說」。'];if(u||+N!==q.N)return[0,'題目有寫出全部的個數，再找找看。'];return[1,q.n===q.N?`n = N = ${fmt(q.n)}。全部都測量了，這是普查。`:`n = ${fmt(q.n)}，N = ${fmt(q.N)}。`]},
- ans:q=>`n = ${fmt(q.n)}，N ${q.N==null?'未知':'= '+fmt(q.N)}。`},
-{h:'步驟 4　把整欄變成一個數字',f:q=>(q.how?`<p>${q.how}</p>`:'')+radios('s',`題目中的 ${esc(q.val)} 是什麼？`,[['xbar',`樣本平均數 ${SYM.xbar}（統計量）`],['mu','母體平均數 μ（參數）'],['phat','樣本比例 p̂（統計量）'],['pi','母體比例 π（參數）']])+radios('u',`母體的${q.k==='mean'?'平均數 μ':'比例 π'}，現在知道是多少嗎？`,[['1','已經知道'],['0','固定但未知，要靠推論']]),
- chk:q=>{const s=val('s'),u=val('u'),cen=q.n===q.N,right=q.k==='mean'?(cen?'mu':'xbar'):(cen?'pi':'phat');if(!s||!u)return['?','兩題都要選。'];if(['xbar','mu'].includes(s)!==(q.k==='mean'))return[0,'先看步驟 2：這一欄是數值還是 0 與 1？數值算平均數，0 與 1 算比例。'];if(s!==right)return[0,cen?'這個數字是用全部個案算出來的，還是只用一部分？':'這個數字只用了已測量的個案，它描述的是樣本還是母體？'];if(u!==(cen?'1':'0'))return[0,cen?'全部的個案都測量了，還需要推論嗎？':'還有很多個案沒有測量，母體的數值真的知道了嗎？'];return[1,cen?`${esc(q.val)} 是參數。因為是普查，參數已知，不需要推論統計。`:`${esc(q.val)} 是統計量，用來推論固定但未知的${q.k==='mean'?' μ':' π'}。`]},
- ans:q=>{const cen=q.n===q.N;return `${esc(q.val)} 是${cen?'參數':'統計量'}（${q.k==='mean'?(cen?'μ':SYM.xbar):(cen?'π':'p̂')}）；母體的數值${cen?'已經知道':'固定但未知'}。`}}];
-const TERM=[[['個案','被測量或訪問的每一個對象。','一位顧客'],['變數 X','每個個案的答案會不一樣的項目。','消費金額']],[['觀察值','某一個個案在變數上的答案。','第 1 位顧客花了 55 元']],[['樣本、n','實際測量到的那一部分；n 是樣本有幾個。','抽到的 80 位顧客'],['母體、N','想了解的全部對象；N 是母體有幾個。','今天全部 1,200 位顧客']],[['統計量','用樣本算出來的數字，已經知道。',`80 位顧客的平均消費金額 ${SYM.xbar} = 65 元`],['參數','描述母體的數字，通常固定但未知。','今天全部顧客的平均消費金額 μ'],['推論統計','用統計量去推估或檢定參數。','用 65 元推論 μ']]];
-const terms=k=>`<div class="terms"><span class="sub">不懂的名詞，點一下看解釋（都用飲料店的例子）：</span>${TERM[k].map(t=>`<details><summary>${t[0]}</summary><p>${t[1]}<br><span class="sub">例如：${t[2]}</span></p></details>`).join('')}</div>`;
+{h:_('步驟 1　找出個案和變數'),f:q=>radios('c',_('個案是什麼？（被測量或訪問的對象）'),q.c[1].map(x=>[x,esc(x)]))+radios('v',_('變數 X 是什麼？（每個個案的答案會不一樣）'),q.v[1].map(x=>[x,esc(x)])),
+ chk:q=>{const c=val('c'),v=val('v');if(!c||!v)return['?',_('兩題都要選。')];if(c!==q.c[0])return[0,_('再想想個案：資料表格的每一列代表誰？「{0}」不是一個一個被測量的對象。',c)];if(v!==q.v[0])return[0,/平均|比例|average|mean|proportion/i.test(v)?_('「{0}」是整欄算出來的一個數字，不是每個個案自己的答案。',v):_('再想想變數：問每一個個案，會得到什麼不同的答案？')];return[1,_('個案是{0}，變數 X 是{1}。',q.c[0],q.v[0])]},
+ ans:q=>_('個案是{0}，變數 X 是{1}。',q.c[0],q.v[0])},
+{h:_('步驟 2　畫資料表格'),f:()=>radios('k',_('X 這一欄，每一格會填什麼？'),[['mean',_('測量得到或數出來的數值')],['prop',_('0 或 1（0 = 否，1 = 是）')]]),
+ chk:q=>{const k=val('k');if(!k)return['?',_('請選一個。')];return k===q.k?[1,k==='mean'?_('每一格是一個數值，整欄可以算平均數。'):_('每一格是 0 或 1，把整欄加起來再除以個數，就是比例。')]:[0,q.k==='prop'?_('每個個案的答案只有「是」或「否」，要怎麼編碼成數字？'):_('每個個案的答案有大小之分，不是只有「是」或「否」。')]},
+ ans:q=>q.k==='mean'?_('每一格是一個數值。'):_('每一格是 0 或 1。')},
+{h:_('步驟 3　分開樣本與母體'),f:()=>`<div class="row"><label>${_('已測量的個數 n')}<br><input type="number" id="n" min="1" inputmode="numeric"></label><label>${_('母體的個數 N')}<br><input type="number" id="N" min="1" inputmode="numeric"></label></div><label class="opt" style="margin-top:12px"><input type="checkbox" id="unk"><span>${_('題目沒有說 N 是多少')}</span></label>`,
+ chk:q=>{const n=$('#n').value,N=$('#N').value,u=$('#unk').checked;if(!n||(!N&&!u))return['?',_('請填 n，再填 N 或勾選「題目沒有說」。')];if(+n!==q.n)return[0,(q.N&&+n===q.N?_('這是全部的個數。'):'')+_('n 是實際被測量或訪問的個數，再讀一次題目。')];if(q.N==null)return u?[1,_('n = {0}，N 未知。N 存在，只是題目沒有告訴我們。',fmt(q.n))]:[0,_('題目有寫出母體共有多少個嗎？找不到就勾選「題目沒有說」。')];if(u||+N!==q.N)return[0,_('題目有寫出全部的個數，再找找看。')];return[1,q.n===q.N?_('n = N = {0}。全部都測量了，這是普查。',fmt(q.n)):_('n = {0}，N = {1}。',fmt(q.n),fmt(q.N))]},
+ ans:q=>_('n = {0}，N {1}。',fmt(q.n),q.N==null?_('未知'):'= '+fmt(q.N))},
+{h:_('步驟 4　把整欄變成一個數字'),f:q=>(q.how?`<p>${q.how}</p>`:'')+radios('s',_('題目中的 {0} 是什麼？',esc(q.val)),[['xbar',_('樣本平均數 {0}（統計量）',SYM.xbar)],['mu',_('母體平均數 μ（參數）')],['phat',_('樣本比例 p̂（統計量）')],['pi',_('母體比例 π（參數）')]])+radios('u',_('母體的{0}，現在知道是多少嗎？',q.k==='mean'?_('平均數 μ'):_('比例 π')),[['1',_('已經知道')],['0',_('固定但未知，要靠推論')]]),
+ chk:q=>{const s=val('s'),u=val('u'),cen=q.n===q.N,right=q.k==='mean'?(cen?'mu':'xbar'):(cen?'pi':'phat');if(!s||!u)return['?',_('兩題都要選。')];if(['xbar','mu'].includes(s)!==(q.k==='mean'))return[0,_('先看步驟 2：這一欄是數值還是 0 與 1？數值算平均數，0 與 1 算比例。')];if(s!==right)return[0,cen?_('這個數字是用全部個案算出來的，還是只用一部分？'):_('這個數字只用了已測量的個案，它描述的是樣本還是母體？')];if(u!==(cen?'1':'0'))return[0,cen?_('全部的個案都測量了，還需要推論嗎？'):_('還有很多個案沒有測量，母體的數值真的知道了嗎？')];return[1,cen?_('{0} 是參數。因為是普查，參數已知，不需要推論統計。',esc(q.val)):_('{0} 是統計量，用來推論固定但未知的{1}。',esc(q.val),q.k==='mean'?' μ':' π')]},
+ ans:q=>{const cen=q.n===q.N;return _('{0} 是{1}（{2}）；母體的數值{3}。',esc(q.val),cen?_('參數'):_('統計量'),q.k==='mean'?(cen?'μ':SYM.xbar):(cen?'π':'p̂'),cen?_('已經知道'):_('固定但未知'))}}];
+const TERM=[[[_('個案'),_('被測量或訪問的每一個對象。'),_('一位顧客')],[_('變數 X'),_('每個個案的答案會不一樣的項目。'),_('消費金額')]],[[_('觀察值'),_('某一個個案在變數上的答案。'),_('第 1 位顧客花了 55 元')]],[[_('樣本、n'),_('實際測量到的那一部分；n 是樣本有幾個。'),_('抽到的 80 位顧客')],[_('母體、N'),_('想了解的全部對象；N 是母體有幾個。'),_('今天全部 1,200 位顧客')]],[[_('統計量'),_('用樣本算出來的數字，已經知道。'),_('80 位顧客的平均消費金額 {0} = 65 元',SYM.xbar)],[_('參數'),_('描述母體的數字，通常固定但未知。'),_('今天全部顧客的平均消費金額 μ')],[_('推論統計'),_('用統計量去推估或檢定參數。'),_('用 65 元推論 μ')]]];
+const terms=k=>`<div class="terms"><span class="sub">${_('不懂的名詞，點一下看解釋（都用飲料店的例子）：')}</span>${TERM[k].map(t=>`<details><summary>${t[0]}</summary><p>${t[1]}<br><span class="sub">${_('例如：{0}',t[2])}</span></p></details>`).join('')}</div>`;
 let tries=0,log=[];
 function start(i){cur=i;step=0;log=[];at=null;picks();if(i===Q.length)return own();const q=Q[i];$('#qbox').innerHTML=`<p class="q">${esc(q.s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p><p class="sub" style="margin:0">${q.src}</p>`;render()}
 function render(focus){const q=Q[cur];tries=0;draw({...q,v:q.v[0],show:step});
- $('#steps').innerHTML=log.map((l,i)=>`<div class="card done"><h3>${STEP[i].h}</h3><p style="margin:0">${l}</p></div>`).join('')+(step<4?`<form class="card" id="f"><h3 tabindex="-1" id="sh">${STEP[step].h}</h3>${terms(step)}${STEP[step].f(q)}<div class="bar" style="margin:14px 0 0"><button class="main">檢查答案</button><button type="button" id="show" hidden>看答案</button></div><div class="fb" id="fb" aria-live="polite"></div></form>`:`<div class="card" id="fin" tabindex="-1"><h2>完成</h2><p>用自己的話說一次：${q.n===q.N?'這題為什麼不需要推論統計？':'這張表的哪一部分是樣本？要推論的是哪一個數字？'}</p><button class="main" id="next">${cur+1<Q.length?'下一題':'輸入自己的題目'}</button> <button id="redo">重做這一題</button></div>`);
+ $('#steps').innerHTML=log.map((l,i)=>`<div class="card done"><h3>${STEP[i].h}</h3><p style="margin:0">${l}</p></div>`).join('')+(step<4?`<form class="card" id="f"><h3 tabindex="-1" id="sh">${STEP[step].h}</h3>${terms(step)}${STEP[step].f(q)}<div class="bar" style="margin:14px 0 0"><button class="main">${_('檢查答案')}</button><button type="button" id="show" hidden>${_('看答案')}</button></div><div class="fb" id="fb" aria-live="polite"></div></form>`:`<div class="card" id="fin" tabindex="-1"><h2>${_('完成')}</h2><p>${_('用自己的話說一次：{0}',q.n===q.N?_('這題為什麼不需要推論統計？'):_('這張表的哪一部分是樣本？要推論的是哪一個數字？'))}</p><button class="main" id="next">${cur+1<Q.length?_('下一題'):_('輸入自己的題目')}</button> <button id="redo">${_('重做這一題')}</button></div>`);
  if(step<4){$('#f').onsubmit=e=>{e.preventDefault();const pick=picked(),[r,m]=STEP[step].chk(q),b=$('#fb');if(r!=='?')rec1(pick,r,m);b.className='fb '+(r===1?'ok':'no');if(r===1){log.push(m);step++;return render(1)}b.textContent=m;if(r===0&&++tries>=2)$('#show').hidden=false};
-  $('#show').onclick=()=>{rec1('',2,STEP[step].ans(q));log.push('（看過答案）'+STEP[step].ans(q));step++;render(1)};
+  $('#show').onclick=()=>{rec1('',2,STEP[step].ans(q));log.push(_('（看過答案）')+STEP[step].ans(q));step++;render(1)};
   const u=$('#unk');if(u)u.onchange=()=>{$('#N').disabled=u.checked;if(u.checked)$('#N').value=''}}
  else {okd.add(cur);picks();$('#next').onclick=()=>{start(cur+1);scrollTo(0,0)};$('#redo').onclick=()=>{start(cur);scrollTo(0,0)}}
  if(focus)(step<4?$('#sh'):$('#fin')).focus({preventScroll:false})}
-function own(){$('#qbox').innerHTML='<h2>輸入自己的題目</h2><p style="margin:0">把課本或考卷的題目拆成下面幾格，右邊會畫出資料表格。這裡只負責畫圖，不會判斷你拆得對不對。</p>';
- $('#steps').innerHTML=`<form class="card" id="of"><p><label>題目（可不填）<textarea id="ot" rows="3"></textarea></label></p><p><label>變數 X<input type="text" id="ov" value="身高"></label></p>${`<fieldset><legend>每一格會填什麼？</legend><label class="opt"><input type="radio" name="ok" value="mean" checked><span>數值（算平均數）</span></label><label class="opt"><input type="radio" name="ok" value="prop"><span>0 或 1（算比例）</span></label></fieldset>`}<div class="row"><label>n<br><input type="number" id="on" min="1" step="1" value="50"></label><label>N（未知就留白）<br><input type="number" id="oN" min="1" step="1"></label></div><p style="margin-top:12px"><label>算出來的平均數或比例，含單位<input type="text" id="oval" value="165 公分"></label></p><button class="main">畫圖</button><div class="fb" id="ofb" aria-live="polite"></div></form>`;
+function own(){$('#qbox').innerHTML=`<h2>${_('輸入自己的題目')}</h2><p style="margin:0">${_('把課本或考卷的題目拆成下面幾格，右邊會畫出資料表格。這裡只負責畫圖，不會判斷你拆得對不對。')}</p>`;
+ $('#steps').innerHTML=`<form class="card" id="of"><p><label>${_('題目（可不填）')}<textarea id="ot" rows="3"></textarea></label></p><p><label>${_('變數 X')}<input type="text" id="ov" value="${_('身高')}"></label></p>${`<fieldset><legend>${_('每一格會填什麼？')}</legend><label class="opt"><input type="radio" name="ok" value="mean" checked><span>${_('數值（算平均數）')}</span></label><label class="opt"><input type="radio" name="ok" value="prop"><span>${_('0 或 1（算比例）')}</span></label></fieldset>`}<div class="row"><label>n<br><input type="number" id="on" min="1" step="1" value="50"></label><label>${_('N（未知就留白）')}<br><input type="number" id="oN" min="1" step="1"></label></div><p style="margin-top:12px"><label>${_('算出來的平均數或比例，含單位')}<input type="text" id="oval" value="${_('165 公分')}"></label></p><button class="main">${_('畫圖')}</button><div class="fb" id="ofb" aria-live="polite"></div></form>`;
  const go=()=>{const n=+$('#on').value,N=$('#oN').value===''?null:+$('#oN').value,v=$('#ov').value.trim(),x=$('#oval').value.trim(),b=$('#ofb'),k=val('ok');b.className='fb no';
-  if(!v||!x)return b.textContent='變數和算出來的數字都要填。';if(!Number.isInteger(n)||n<3)return b.textContent='n 要填 3 以上的整數。';if(N!==null&&(!Number.isInteger(N)||N<n))return b.textContent='N 要是整數，而且不能比 n 小。';
+  if(!v||!x)return b.textContent=_('變數和算出來的數字都要填。');if(!Number.isInteger(n)||n<3)return b.textContent=_('n 要填 3 以上的整數。');if(N!==null&&(!Number.isInteger(N)||N<n))return b.textContent=_('N 要是整數，而且不能比 n 小。');
   b.textContent='';draw({v,k,n,N,val:x,rows:k==='mean'?['x₁','x₂','xₙ']:[1,0,1],show:4})};
  $('#of').onsubmit=e=>{e.preventDefault();go();if(!$('#ofb').textContent)recOwn()};go()}
 const okd=new Set();
-function picks(){$('#pick').innerHTML=[...Q.map((q,i)=>`${i+1}. ${q.t}`),'輸入自己的題目'].map((t,i)=>`<button data-i="${i}" ${i===cur?'aria-current="true"':''}>${t}${okd.has(i)?' <span aria-label="已完成">✓</span>':''}</button>`).join('')}
+function picks(){$('#pick').innerHTML=[...Q.map((q,i)=>`${i+1}. ${q.t}`),_('輸入自己的題目')].map((t,i)=>`<button data-i="${i}" ${i===cur?'aria-current="true"':''}>${t}${okd.has(i)?` <span aria-label="${_('已完成')}">✓</span>`:''}</button>`).join('')}
 $('#pick').onclick=e=>{const b=e.target.closest('button');if(b){start(+b.dataset.i);$(`#pick [data-i="${cur}"]`).focus({preventScroll:true})}};
 
-const SC={n:'名目尺度',o:'順序尺度',i:'區間尺度',r:'比率尺度'},TY={q:'屬質性變數',d:'屬量性變數（間斷性）',c:'屬量性變數（連續性）'},JA={n:'Nominal',o:'Ordinal',c:'Continuous'};
-const IT=[['性別','女 = 0，男 = 1','n','q','數字只是代號，1 沒有比 0 大。'],['受訪者的國籍','台灣 = 1，日本 = 2，美國 = 3','n','q','國籍只能分類，不能排序。'],['畢業學校','A 大學 = 1，B 大學 = 2','n','q','編碼只用來辨認學校。'],['星座類型','土象 = 1，風象 = 2，水象 = 3，火象 = 4','n','q','四種類型沒有高低順序。'],['產品品質','不良 = 1，平均 = 2，良 = 3','o','q','有高低順序，但相鄰等級的差距不一定相等。'],['迎新宿營的參加意願','並不想 = 1，有點想 = 2，非常想 = 3','o','q','有程度順序，但只有三個等級，無法確定差距相等。'],['大學校園面積的排名','第 1 名、第 2 名、第 3 名','o','q','排名有順序，但第 1 和第 2 名的面積差距，不等於第 2 和第 3 名的差距。'],['大學校園的面積','298 公頃、250 公頃、187 公頃','r','c','0 公頃代表沒有面積，而且可以有小數。'],['各大都市的氣溫','攝氏 28 度、15 度、0 度','i','c','每一度的差距相等，但 0 度不代表沒有溫度。'],['李克特量表題','喝包裝咖啡能提振精神：非常不同意 = 1，到非常同意 = 7','i','c','本課程假設相鄰選項的差距相等，所以視為區間尺度；也有人主張它只是順序尺度。'],['身高','157 公分、168 公分、173 公分','r','c','0 有絕對的意義。紀錄成整數，本質上仍是連續性。'],['每月所得','0 元、20,000 元、40,000 元','r','c','0 元代表沒有所得，40,000 元是 20,000 元的兩倍。'],['每天接到的電話數量','0 通、3 通、7 通','r','d','0 通代表沒有電話，而且只能一通一通地數。'],['一週喝幾瓶包裝咖啡','0 瓶、2 瓶、5 瓶','r','d','0 瓶代表沒有喝，而且用數的。'],['家中的子女人數','0 人、1 人、2 人','r','d','0 人代表沒有子女，不會有 1.5 人。']];
+const SC={n:_('名目尺度'),o:_('順序尺度'),i:_('區間尺度'),r:_('比率尺度')},TY={q:_('屬質性變數'),d:_('屬量性變數（間斷性）'),c:_('屬量性變數（連續性）')},JA={n:'Nominal',o:'Ordinal',c:'Continuous'};
+const ITZ=[['性別','女 = 0，男 = 1','n','q','數字只是代號，1 沒有比 0 大。'],['受訪者的國籍','台灣 = 1，日本 = 2，美國 = 3','n','q','國籍只能分類，不能排序。'],['畢業學校','A 大學 = 1，B 大學 = 2','n','q','編碼只用來辨認學校。'],['星座類型','土象 = 1，風象 = 2，水象 = 3，火象 = 4','n','q','四種類型沒有高低順序。'],['產品品質','不良 = 1，平均 = 2，良 = 3','o','q','有高低順序，但相鄰等級的差距不一定相等。'],['迎新宿營的參加意願','並不想 = 1，有點想 = 2，非常想 = 3','o','q','有程度順序，但只有三個等級，無法確定差距相等。'],['大學校園面積的排名','第 1 名、第 2 名、第 3 名','o','q','排名有順序，但第 1 和第 2 名的面積差距，不等於第 2 和第 3 名的差距。'],['大學校園的面積','298 公頃、250 公頃、187 公頃','r','c','0 公頃代表沒有面積，而且可以有小數。'],['各大都市的氣溫','攝氏 28 度、15 度、0 度','i','c','每一度的差距相等，但 0 度不代表沒有溫度。'],['李克特量表題','喝包裝咖啡能提振精神：非常不同意 = 1，到非常同意 = 7','i','c','本課程假設相鄰選項的差距相等，所以視為區間尺度；也有人主張它只是順序尺度。'],['身高','157 公分、168 公分、173 公分','r','c','0 有絕對的意義。紀錄成整數，本質上仍是連續性。'],['每月所得','0 元、20,000 元、40,000 元','r','c','0 元代表沒有所得，40,000 元是 20,000 元的兩倍。'],['每天接到的電話數量','0 通、3 通、7 通','r','d','0 通代表沒有電話，而且只能一通一通地數。'],['一週喝幾瓶包裝咖啡','0 瓶、2 瓶、5 瓶','r','d','0 瓶代表沒有喝，而且用數的。'],['家中的子女人數','0 人、1 人、2 人','r','d','0 人代表沒有子女，不會有 1.5 人。']];
+const IT=ITZ.map(x=>[_(x[0]),_(x[1]),x[2],x[3],_(x[4]),x[0]]);
 let deck,pos,miss,part,bad;
 function begin(list){deck=list||shuffle(IT).slice(0,10);pos=0;miss=[];run=null;card()}
 function card(){part=0;bad=false;if(pos>=deck.length)return end();body()}
 const need=x=>[x[2],x[3],{n:'n',o:'o',i:'c',r:'c'}[x[2]]];
-function body(msg,ok,focus){const x=deck[pos],a=need(x),L=[['1　哪一種衡量尺度？',SC],['2　哪一種變數？',TY],['3　在 jamovi 要設成什麼？',JA]];
- $('#v2').innerHTML=`<p>判斷變數是名目、順序、區間還是比率尺度，再選 jamovi 的設定。</p><div class="bar"><span>第 ${pos+1} 題，共 ${deck.length} 題</span><span class="prog"><i style="width:${pos/deck.length*100}%"></i></span></div><div class="two"><div><div class="card"><h2>${x[0]}</h2><p class="q" style="margin:0">${x[1]}</p></div>${L.slice(0,part).map((l,i)=>`<div class="card done"><h3>${l[0]}</h3><p style="margin:0">${l[1][a[i]]}</p></div>`).join('')}${part<3?`<form class="card" id="g"><fieldset><legend tabindex="-1" id="lg">${L[part][0]}</legend>${Object.entries(L[part][1]).map(([k,v])=>`<label class="opt"><input type="radio" name="z" value="${k}"><span>${v}</span></label>`).join('')}</fieldset><button class="main">檢查答案</button><div class="fb ${ok?'ok':'no'}" id="gf" aria-live="polite">${msg||''}</div></form>`:`<div class="card" id="exp" tabindex="-1"><h3>為什麼？</h3><p>${x[4]}</p><button class="main" id="nx">${pos+1<deck.length?'下一題':'看結果'}</button></div>`}</div>
- <div class="card draw"><h2>用三個問題判斷</h2><div class="scroll"><table><tr><th scope="col">依序問自己</th><th scope="col">不是</th></tr><tr><td>1. 數字有大小或先後順序嗎？</td><td>名目尺度</td></tr><tr><td>2. 相鄰數字的差距相等嗎？（或假設相等）</td><td>順序尺度</td></tr><tr><td>3. 0 代表「沒有」嗎？</td><td>區間尺度</td></tr><tr><td>三個都是</td><td>比率尺度</td></tr></table></div><p style="margin-top:14px">名目和順序是屬質性變數；區間和比率是屬量性變數。用「數」的是間斷性，用「量」的是連續性。</p><p class="sub" style="margin:0">jamovi 不分區間與比率，兩者都設為 Continuous。</p></div></div>`;
- if(part<3)$('#g').onsubmit=e=>{e.preventDefault();const z=val('z'),b=$('#gf');b.className='fb no';if(!z)return b.textContent='請選一個。';rec2(x,part,z,z===a[part]);if(z===a[part]){part++;return body('',1,1)}bad=true;b.textContent=hint(x,part,z)};
+function body(msg,ok,focus){const x=deck[pos],a=need(x),L=[[_('1　哪一種衡量尺度？'),SC],[_('2　哪一種變數？'),TY],[_('3　在 jamovi 要設成什麼？'),JA]];
+ $('#v2').innerHTML=`<p>${_('判斷變數是名目、順序、區間還是比率尺度，再選 jamovi 的設定。')}</p><div class="bar"><span>${_('第 {0} 題，共 {1} 題',pos+1,deck.length)}</span><span class="prog"><i style="width:${pos/deck.length*100}%"></i></span></div><div class="two"><div><div class="card"><h2>${x[0]}</h2><p class="q" style="margin:0">${x[1]}</p></div>${L.slice(0,part).map((l,i)=>`<div class="card done"><h3>${l[0]}</h3><p style="margin:0">${l[1][a[i]]}</p></div>`).join('')}${part<3?`<form class="card" id="g"><fieldset><legend tabindex="-1" id="lg">${L[part][0]}</legend>${Object.entries(L[part][1]).map(([k,v])=>`<label class="opt"><input type="radio" name="z" value="${k}"><span>${v}</span></label>`).join('')}</fieldset><button class="main">${_('檢查答案')}</button><div class="fb ${ok?'ok':'no'}" id="gf" aria-live="polite">${msg||''}</div></form>`:`<div class="card" id="exp" tabindex="-1"><h3>${_('為什麼？')}</h3><p>${x[4]}</p><button class="main" id="nx">${pos+1<deck.length?_('下一題'):_('看結果')}</button></div>`}</div>
+ <div class="card draw"><h2>${_('用三個問題判斷')}</h2><div class="scroll"><table><tr><th scope="col">${_('依序問自己')}</th><th scope="col">${_('不是')}</th></tr><tr><td>${_('1. 數字有大小或先後順序嗎？')}</td><td>${_('名目尺度')}</td></tr><tr><td>${_('2. 相鄰數字的差距相等嗎？（或假設相等）')}</td><td>${_('順序尺度')}</td></tr><tr><td>${_('3. 0 代表「沒有」嗎？')}</td><td>${_('區間尺度')}</td></tr><tr><td>${_('三個都是')}</td><td>${_('比率尺度')}</td></tr></table></div><p style="margin-top:14px">${_('名目和順序是屬質性變數；區間和比率是屬量性變數。用「數」的是間斷性，用「量」的是連續性。')}</p><p class="sub" style="margin:0">${_('jamovi 不分區間與比率，兩者都設為 Continuous。')}</p></div></div>`;
+ if(part<3)$('#g').onsubmit=e=>{e.preventDefault();const z=val('z'),b=$('#gf');b.className='fb no';if(!z)return b.textContent=_('請選一個。');rec2(x,part,z,z===a[part]);if(z===a[part]){part++;return body('',1,1)}bad=true;b.textContent=hint(x,part,z)};
  else $('#nx').onclick=()=>{if(bad)miss.push(x);pos++;card();scrollTo(0,0)};
  if(focus)(part<3?$('#lg'):$('#exp')).focus()}
-function hint(x,p,z){const s=x[2];if(p===0){const o='noir',a=o.indexOf(s),b=o.indexOf(z);if(b>a)return['這些數字有大小或先後順序嗎？','相鄰數字的差距相等嗎？','0 在這裡代表「沒有」嗎？'][a];return['','它不只能分類，還能不能排順序？','除了順序，相鄰數字的差距相等嗎？','想想看：0 在這裡代表「沒有」嗎？兩倍有意義嗎？'][a]}
- if(p===1)return x[3]==='q'?`它是${SC[s]}，數字代表組別或等級，可以拿來加減乘除嗎？`:z==='q'?`它是${SC[s]}，數字的差距有意義，屬於哪一類？`:'它是一個一個數出來的，還是測量出來、可以有小數的？';
- return'對照尺度：名目、順序各有自己的設定，區間和比率共用同一個。'}
-function end(){const n=deck.length,r=n-miss.length;$('#v2').innerHTML=`<div class="card" id="en" tabindex="-1"><h2>${n} 題中有 ${r} 題一次答對</h2>${miss.length?`<p>這幾題再看一次：</p><div class="scroll"><table><tr><th>變數</th><th>尺度</th><th>理由</th></tr>${miss.map(x=>`<tr><td>${x[0]}</td><td>${SC[x[2]]}</td><td>${x[4]}</td></tr>`).join('')}</table></div>`:'<p>全部一次答對。</p>'}<div class="bar" style="margin:16px 0 0">${miss.length?'<button class="main" id="rm">只練答錯的</button>':''}<button id="ra">換一組題目</button></div></div>`;
+function hint(x,p,z){const s=x[2];if(p===0){const o='noir',a=o.indexOf(s),b=o.indexOf(z);if(b>a)return[_('這些數字有大小或先後順序嗎？'),_('相鄰數字的差距相等嗎？'),_('0 在這裡代表「沒有」嗎？')][a];return['',_('它不只能分類，還能不能排順序？'),_('除了順序，相鄰數字的差距相等嗎？'),_('想想看：0 在這裡代表「沒有」嗎？兩倍有意義嗎？')][a]}
+ if(p===1)return x[3]==='q'?_('它是{0}，數字代表組別或等級，可以拿來加減乘除嗎？',SC[s]):z==='q'?_('它是{0}，數字的差距有意義，屬於哪一類？',SC[s]):_('它是一個一個數出來的，還是測量出來、可以有小數的？');
+ return _('對照尺度：名目、順序各有自己的設定，區間和比率共用同一個。')}
+function end(){const n=deck.length,r=n-miss.length;$('#v2').innerHTML=`<div class="card" id="en" tabindex="-1"><h2>${_('{0} 題中有 {1} 題一次答對',n,r)}</h2>${miss.length?`<p>${_('這幾題再看一次：')}</p><div class="scroll"><table><tr><th>${_('變數')}</th><th>${_('尺度')}</th><th>${_('理由')}</th></tr>${miss.map(x=>`<tr><td>${x[0]}</td><td>${SC[x[2]]}</td><td>${x[4]}</td></tr>`).join('')}</table></div>`:`<p>${_('全部一次答對。')}</p>`}<div class="bar" style="margin:16px 0 0">${miss.length?`<button class="main" id="rm">${_('只練答錯的')}</button>`:''}<button id="ra">${_('換一組題目')}</button></div></div>`;
  const m=miss;if($('#rm'))$('#rm').onclick=()=>begin(shuffle(m));$('#ra').onclick=()=>begin();$('#en').focus()}
-const tab=k=>{for(const i of[1,2,3]){$('#t'+i).setAttribute('aria-selected',i===k);$('#t'+i).tabIndex=i===k?0:-1;$('#v'+i).hidden=i!==k}};
-for(const i of[1,2,3]){$('#t'+i).onclick=()=>tab(i);$('#t'+i).onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const n=(i+(e.key==='ArrowRight'?0:1))%3+1;tab(n);$('#t'+n).focus()}}}
+const tab=k=>{if(k===4)self();for(const i of[1,2,3,4]){$('#t'+i).setAttribute('aria-selected',i===k);$('#t'+i).tabIndex=i===k?0:-1;$('#v'+i).hidden=i!==k}};
+for(const i of[1,2,3,4]){$('#t'+i).onclick=()=>tab(i);$('#t'+i).onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const n=(i+(e.key==='ArrowRight'?0:2))%4+1;tab(n);$('#t'+n).focus()}}}
 /* ===== 用自己的資料練習 ===== */
 /* Excel 讀檔（.xlsx）：只讀儲存格的值，不執行公式 */
 async function readXlsx(buf){
  const z=await JSZip.loadAsync(buf),P=new DOMParser(),X=async n=>{const f=z.file(n);return f?P.parseFromString(await f.async('string'),'application/xml'):null},T=(e,n)=>[...e.getElementsByTagNameNS('*',n)];
- const wb=await X('xl/workbook.xml'),rl=await X('xl/_rels/workbook.xml.rels');if(!wb||!rl)throw new Error('不是有效的 Excel 檔');
+ const wb=await X('xl/workbook.xml'),rl=await X('xl/_rels/workbook.xml.rels');if(!wb||!rl)throw new Error(_('不是有效的 Excel 檔'));
  const rel={};T(rl,'Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/'));
  const ss=await X('xl/sharedStrings.xml'),S=ss?T(ss,'si').map(s=>T(s,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')):[];
  const st=await X('xl/styles.xml'),dt=new Set();
@@ -355,117 +875,132 @@ const ST=(()=>{let dbp,dir=null,ok=false;const HAS=typeof showDirectoryPicker===
   async write(n,b){if(dir&&!ok)await this.ask();if(dir&&ok){const w=await(await dir.getFileHandle(n,{create:true})).createWritable();await w.write(b);await w.close();return dir.name}if(dir)throw new Error('no permission');await tx('files','readwrite',s=>s.put({name:n,blob:b,mtime:Date.now()},n));return''},
   async clear(){await tx('files','readwrite',s=>s.clear());await tx('kv','readwrite',s=>s.clear());dir=null;ok=false}}})();
 const DS={file:'',H:[],R:[],lab:{},code:{},sc:{},jm:{},key:null};let sm=null,ready3=false;
-const isNum=v=>typeof v==='number'||(typeof v==='string'&&v.trim()!==''&&isFinite(Number(v))),blank=v=>v==null||String(v).trim()==='',r2=(x,d=2)=>Number(x.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d}),SN={n:'名目',o:'順序',i:'區間',r:'比率',id:'只用來辨認個案'},JN={n:'Nominal',o:'Ordinal',i:'Continuous',r:'Continuous',id:'ID'};
-const colV=j=>DS.R.map(r=>r[j]).filter(v=>!blank(v)),lb=(j,v)=>{const c=DS.code[DS.H[j]];return c&&c[v]!=null?`${v}（${c[v]}）`:String(v)},vn=j=>DS.H[j]+(DS.lab[DS.H[j]]&&DS.lab[DS.H[j]]!==DS.H[j]?'　'+DS.lab[DS.H[j]]:'');
+const isNum=v=>typeof v==='number'||(typeof v==='string'&&v.trim()!==''&&isFinite(Number(v))),blank=v=>v==null||String(v).trim()==='',r2=(x,d=2)=>Number(x.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d}),SN={n:_('名目'),o:_('順序'),i:_('區間'),r:_('比率'),id:_('只用來辨認個案')},JN={n:'Nominal',o:'Ordinal',i:'Continuous',r:'Continuous',id:'ID'};
+const colV=j=>DS.R.map(r=>r[j]).filter(v=>!blank(v)),lb=(j,v)=>{const c=DS.code[DS.H[j]];return c&&c[v]!=null?_('{0}（{1}）',v,c[v]):String(v)},vn=j=>DS.H[j]+(DS.lab[DS.H[j]]&&DS.lab[DS.H[j]]!==DS.H[j]?_('　')+DS.lab[DS.H[j]]:'');
 const say=(id,m,ok)=>{const e=$(id);e.className='fb '+(ok?'ok':'no');e.textContent=m};
 function codebook(a){const i=a.findIndex(r=>r.some(x=>String(x).trim()==='變數名稱')&&r.some(x=>String(x).trim()==='變數標註'));if(i<0)return;const h=a[i].map(x=>x==null?'':x),n=h.findIndex(x=>String(x).trim()==='變數名稱'),l=h.findIndex(x=>String(x).trim()==='變數標註');
  a.slice(i+1).forEach(r=>{const k=blank(r[n])?'':String(r[n]).trim();if(!k)return;if(!blank(r[l]))DS.lab[k]=String(r[l]).trim();const c={};h.forEach((x,j)=>{if(j>l&&isNum(x)&&!blank(r[j]))c[Number(x)]=String(r[j]).trim()});if(Object.keys(c).length)DS.code[k]=c})}
-function setData(name,aoa,extra={}){aoa=aoa.filter(r=>r.some(v=>!blank(v)));if(aoa.length<4)throw new Error('資料太少：第一列要是變數名稱，下面至少要有 3 個個案。');
- const w=Math.max(...aoa.map(r=>r.length)),seen={},keep=[];const H=Array.from({length:w},(_,j)=>{let h=blank(aoa[0][j])?'':String(aoa[0][j]).trim();if(!h&&aoa.slice(1).every(r=>blank(r[j])))return null;h=h||'未命名'+(j+1);seen[h]=(seen[h]||0)+1;return seen[h]>1?h+'_'+seen[h]:h});H.forEach((h,j)=>h!==null&&keep.push(j));
+function setData(name,aoa,extra={}){aoa=aoa.filter(r=>r.some(v=>!blank(v)));if(aoa.length<4)throw new Error(_('資料太少：第一列要是變數名稱，下面至少要有 3 個個案。'));
+ const w=Math.max(...aoa.map(r=>r.length)),seen={},keep=[];const H=Array.from({length:w},(_,j)=>{let h=blank(aoa[0][j])?'':String(aoa[0][j]).trim();if(!h&&aoa.slice(1).every(r=>blank(r[j])))return null;h=h||_('未命名')+(j+1);seen[h]=(seen[h]||0)+1;return seen[h]>1?h+'_'+seen[h]:h});H.forEach((h,j)=>h!==null&&keep.push(j));
  Object.assign(DS,{file:name,H:keep.map(j=>H[j]),R:aoa.slice(1).map(r=>keep.map(j=>{const v=r[j];return blank(v)?null:isNum(v)?Number(v):String(v).trim()})),lab:{},code:{},sc:{},jm:extra.jm||{},key:extra.key||null});if(extra.lab)DS.lab=extra.lab;if(extra.code)DS.code=extra.code;(extra.books||[]).forEach(codebook)}
-async function openFile(f,keep){const n=f.name;say('#lmsg','讀取中…',1);try{
-  if(/\.xls$/i.test(n))throw new Error('這是舊格式（.xls）。請用 Excel 另存成 .xlsx 再放進來。');if(!/\.(xlsx|csv|omv)$/i.test(n))throw new Error('只能讀 .xlsx、.csv 和 .omv。');
+async function openFile(f,keep){const n=f.name;say('#lmsg',_('讀取中…'),1);try{
+  if(/\.xls$/i.test(n))throw new Error(_('這是舊格式（.xls）。請用 Excel 另存成 .xlsx 再放進來。'));if(!/\.(xlsx|csv|omv)$/i.test(n))throw new Error(_('只能讀 .xlsx、.csv 和 .omv。'));
   const b=await f.arrayBuffer();
   if(/\.omv$/i.test(n)){const o=await OMV.read(b);setData(n,[o.headers,...o.rows],{jm:Object.fromEntries(o.headers.map((h,i)=>[h,o.measures[i]]))})}
   else if(/\.csv$/i.test(n))setData(n,readCsv(b));
-  else{const s=await readXlsx(b);const m=s.find(x=>x.name==='資料')||s.find(x=>x.aoa.length>3);if(!m)throw new Error('找不到有資料的工作表。');setData(n,m.aoa,{books:s.filter(x=>x!==m).map(x=>x.aoa)})}
+  else{const s=await readXlsx(b);const m=s.find(x=>x.name==='資料')||s.find(x=>x.aoa.length>3);if(!m)throw new Error(_('找不到有資料的工作表。'));setData(n,m.aoa,{books:s.filter(x=>x!==m).map(x=>x.aoa)})}
   DS.sc={...(REC.p3[n]?.sc||await ST.get('sc:'+n)||{})};let w='';
-  if(keep){try{const l=await ST.list();if(ST.HAS?ST.dir:true){const d=await ST.write(n,f);w=d?`，並存進資料夾「${d}」`:'，並存在這個瀏覽器裡'}}catch(e){w='；沒有存進資料夾'}}
-  say('#lmsg',`已載入「${n}」${w}。`,1);show3();applySel();if(keep)lg(`放入資料：${DS.R.length} 個個案、${DS.H.length} 個欄位`);fold()}catch(e){say('#lmsg',/zip|central/i.test(e.message)?'無法讀取這個檔案，可能已損壞或不是真正的 .xlsx、.omv 檔。':e.message)}}
-function demo(){let a=20261225;const rnd=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},nor=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.2831853*rnd());
- const H=['編號','買過飲料','性別','杯子大小','滿意度','氣溫','杯數','消費金額'],R=[];for(let i=1;i<=120;i++){const s=1+(rnd()*3|0),c=1+(rnd()<.35)+(rnd()<.12),t=Math.round(27+4*nor());R.push([i,1,rnd()<.45?1:0,s,i===37?null:Math.max(1,Math.min(7,Math.round(4.8+1.3*nor()))),t,c,i===88?null:Math.max(25,c*(25+s*12)+Math.round(rnd()*6)*5)])}
- setData('範例資料（飲料店顧客，假設的資料）',[H,...R],{lab:{買過飲料:'是否買過這家店的飲料',滿意度:'1＝非常不滿意，7＝非常滿意',氣溫:'購買當時的氣溫，攝氏',消費金額:'這次花了多少元'},code:{買過飲料:{0:'否',1:'是'},性別:{0:'女',1:'男'},杯子大小:{1:'小杯',2:'中杯',3:'大杯'}},key:{編號:'id',買過飲料:'n',性別:'n',杯子大小:'o',滿意度:'i',氣溫:'i',杯數:'r',消費金額:'r'}});say('#lmsg','已載入範例資料。這是假設的資料，設定尺度時會告訴你對不對。',1);DS.sc={...(REC.p3[DS.file]?.sc||{})};show3();applySel();lg(`載入範例資料：${DS.R.length} 個個案、${DS.H.length} 個欄位`);fold()}
+  if(keep){try{const l=await ST.list();if(ST.HAS?ST.dir:true){const d=await ST.write(n,f);w=d?_('，並存進資料夾「{0}」',d):_('，並存在這個瀏覽器裡')}}catch(e){w=_('；沒有存進資料夾')}}
+  say('#lmsg',_('已載入「{0}」{1}。',n,w),1);show3();applySel();if(keep)lg(_('放入資料：{0} 個個案、{1} 個欄位',DS.R.length,DS.H.length));fold()}catch(e){say('#lmsg',/zip|central/i.test(e.message)?_('無法讀取這個檔案，可能已損壞或不是真正的 .xlsx、.omv 檔。'):_(e.message))}}
+function demo(quiet){const K=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[_(k),v]));let a=20261225;const rnd=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},nor=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.2831853*rnd());
+ const H=[_('編號'),_('買過飲料'),_('性別'),_('杯子大小'),_('滿意度'),_('氣溫'),_('杯數'),_('消費金額')],R=[];for(let i=1;i<=120;i++){const s=1+(rnd()*3|0),c=1+(rnd()<.35)+(rnd()<.12),t=Math.round(27+4*nor());R.push([i,1,rnd()<.45?1:0,s,i===37?null:Math.max(1,Math.min(7,Math.round(4.8+1.3*nor()))),t,c,i===88?null:Math.max(25,c*(25+s*12)+Math.round(rnd()*6)*5)])}
+ setData(_('範例資料（飲料店顧客，假設的資料）'),[H.map(x=>_(x)),...R],{lab:K({買過飲料:_('是否買過這家店的飲料'),滿意度:_('1＝非常不滿意，7＝非常滿意'),氣溫:_('購買當時的氣溫，攝氏'),消費金額:_('這次花了多少元')}),code:K({買過飲料:{0:_('否'),1:_('是')},性別:{0:_('女'),1:_('男')},杯子大小:{1:_('小杯'),2:_('中杯'),3:_('大杯')}}),key:K({編號:'id',買過飲料:'n',性別:'n',杯子大小:'o',滿意度:'i',氣溫:'i',杯數:'r',消費金額:'r'})});say('#lmsg',_('已載入範例資料。這是假設的資料，設定尺度時會告訴你對不對。'),1);DS.sc={...(REC.p3[DS.file]?.sc||{})};show3();applySel();if(!quiet)lg(_('載入範例資料：{0} 個個案、{1} 個欄位',DS.R.length,DS.H.length));fold()}
 function show3(){sm=null;const n=DS.R.length,miss=DS.R.reduce((s,r)=>s+r.filter(v=>v==null).length,0);
- $('#over').innerHTML=`<div class="stat"><span><b>${fmt(n)}</b>個案（列）</span><span><b>${DS.H.length}</b>欄位</span><span><b>${fmt(miss)}</b>遺漏值（空白格）</span></div><p>前 5 筆：一列是一個個案，一欄是一個變數，每一格是一個觀察值。</p><div class="scroll" tabindex="0" aria-label="前 5 筆資料"><table class="nowrap"><tr>${DS.H.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr>${DS.R.slice(0,5).map(r=>`<tr>${r.map(v=>`<td>${v==null?'（空白）':esc(String(v).slice(0,24))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ $('#over').innerHTML=`<div class="stat"><span><b>${fmt(n)}</b>${_('個案（列）')}</span><span><b>${DS.H.length}</b>${_('欄位')}</span><span><b>${fmt(miss)}</b>${_('遺漏值（空白格）')}</span></div><p>${_('前 5 筆：一列是一個個案，一欄是一個變數，每一格是一個觀察值。')}</p><div class="scroll" tabindex="0" aria-label="${_('前 5 筆資料')}"><table class="nowrap"><tr>${DS.H.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr>${DS.R.slice(0,5).map(r=>`<tr>${r.map(v=>`<td>${v==null?_('（空白）'):esc(String(v).slice(0,24))}</td>`).join('')}</tr>`).join('')}</table></div>`;
  for(const c of['c2','c3','c4'])$('#'+c).hidden=false;
- $('#stab').innerHTML=`<tr><th scope="col">變數</th><th scope="col">內容</th><th scope="col">衡量尺度</th><th scope="col">jamovi</th><th scope="col">提醒</th></tr>`+DS.H.map((h,j)=>{const u=[...new Set(colV(j))];return`<tr><td><strong>${esc(h)}</strong>${DS.lab[h]?`<small>${esc(DS.lab[h])}</small>`:''}</td><td>${u.slice(0,4).map(v=>esc(lb(j,v).slice(0,14))).join('、')}${u.length>4?' …':''}<small>${u.length} 種不同的值${DS.jm[h]?`；jamovi 檔原本設為 ${esc(DS.jm[h])}`:''}</small></td><td><select data-j="${j}" aria-label="${esc(h)} 的衡量尺度"><option value="">請選擇</option>${Object.entries(SN).map(([k,v])=>`<option value="${k}" ${DS.sc[h]===k?'selected':''}>${v}${k==='id'?'':'尺度'}</option>`).join('')}</select></td><td data-m="${j}"></td><td data-w="${j}"></td></tr>`}).join('');
+ $('#stab').innerHTML=`<tr><th scope="col">${_('變數')}</th><th scope="col">${_('內容')}</th><th scope="col">${_('衡量尺度')}</th><th scope="col">jamovi</th><th scope="col">${_('提醒')}</th></tr>`+DS.H.map((h,j)=>{const u=[...new Set(colV(j))];return`<tr><td><strong>${esc(h)}</strong>${DS.lab[h]?`<small>${esc(DS.lab[h])}</small>`:''}</td><td>${u.slice(0,4).map(v=>esc(lb(j,v).slice(0,14))).join(_('、'))}${u.length>4?' …':''}<small>${_('{0} 種不同的值{1}',u.length,DS.jm[h]?_('；jamovi 檔原本設為 {0}',esc(DS.jm[h])):'')}</small></td><td><select data-j="${j}" aria-label="${_('{0} 的衡量尺度',esc(h))}"><option value="">${_('請選擇')}</option>${Object.entries(SN).map(([k,v])=>`<option value="${k}" ${DS.sc[h]===k?'selected':''}>${v}${k==='id'?'':_('尺度')}</option>`).join('')}</select></td><td data-m="${j}"></td><td data-w="${j}"></td></tr>`}).join('');
  DS.H.forEach((_,j)=>mark(j));cnt();tform()}
-function warn(j,s){const v=colV(j),u=new Set(v),num=v.every(x=>typeof x==='number'),h=DS.H[j];if(!s)return'';if(DS.key){const k=DS.key[h];if(k===s)return u.size<2?['good','對。但是每個個案的答案都一樣，在這份資料裡不會變動。']:['good','對。'];return['warn',{id:'這一欄只是用來辨認個案的編號。',n:'這些數字只是代號，能排出大小嗎？',o:'有大小順序，但相鄰的差距相等嗎？',i:h==='氣溫'?'0 度代表沒有溫度嗎？':'本課程假設滿意度的差距相等，但沒有「0＝沒有」。',r:'0 代表「沒有」，而且可以比較倍數。'}[k]]}
- if(u.size<2)return['warn','每個個案的答案都一樣，在這份資料裡不是變數。'];if(!num&&(s==='i'||s==='r'))return['warn','這一欄有文字，不能加減，再想想。'];if(s==='i'||s==='r'){if(u.size===2)return['warn','只有兩種值，確定不是分類的代號嗎？'];if(DS.code[h]&&Object.keys(DS.code[h]).length>=u.size&&s==='r')return['warn','編碼表裡每個數字都對應一個選項，0 真的代表「沒有」嗎？'];if(u.size===v.length&&/^(id|編號|序號|學號)/i.test(h))return['warn','這看起來是編號，不是測量的結果。'];if(s==='r'&&v.some(x=>x<0))return['warn','有負數，0 真的代表「沒有」嗎？']}
- if((s==='n'||s==='o')&&num&&v.some(x=>x%1))return['warn','有小數，通常是測量得到的數值，再想想。'];if(s==='id'&&u.size<v.length)return['warn','有重複的值，不能用來辨認個案。'];return''}
+function warn(j,s){const v=colV(j),u=new Set(v),num=v.every(x=>typeof x==='number'),h=DS.H[j];if(!s)return'';if(DS.key){const k=DS.key[h];if(k===s)return u.size<2?['good',_('對。但是每個個案的答案都一樣，在這份資料裡不會變動。')]:['good',_('對。')];return['warn',{id:_('這一欄只是用來辨認個案的編號。'),n:_('這些數字只是代號，能排出大小嗎？'),o:_('有大小順序，但相鄰的差距相等嗎？'),i:h===_('氣溫')?_('0 度代表沒有溫度嗎？'):_('本課程假設滿意度的差距相等，但沒有「0＝沒有」。'),r:_('0 代表「沒有」，而且可以比較倍數。')}[k]]}
+ if(u.size<2)return['warn',_('每個個案的答案都一樣，在這份資料裡不是變數。')];if(!num&&(s==='i'||s==='r'))return['warn',_('這一欄有文字，不能加減，再想想。')];if(s==='i'||s==='r'){if(u.size===2)return['warn',_('只有兩種值，確定不是分類的代號嗎？')];if(DS.code[h]&&Object.keys(DS.code[h]).length>=u.size&&s==='r')return['warn',_('編碼表裡每個數字都對應一個選項，0 真的代表「沒有」嗎？')];if(u.size===v.length&&/^(id|編號|序號|學號)/i.test(h))return['warn',_('這看起來是編號，不是測量的結果。')];if(s==='r'&&v.some(x=>x<0))return['warn',_('有負數，0 真的代表「沒有」嗎？')]}
+ if((s==='n'||s==='o')&&num&&v.some(x=>x%1))return['warn',_('有小數，通常是測量得到的數值，再想想。')];if(s==='id'&&u.size<v.length)return['warn',_('有重複的值，不能用來辨認個案。')];return''}
 function mark(j){const s=DS.sc[DS.H[j]],w=warn(j,s);$(`[data-m="${j}"]`).textContent=s?JN[s]:'';$(`[data-w="${j}"]`).innerHTML=w?`<span class="${w[0]}">${w[1]}</span>`:''}
-const cnt=()=>$('#scount').textContent=`已設定 ${DS.H.filter(h=>DS.sc[h]).length} 個，共 ${DS.H.length} 個欄位。`;
+const cnt=()=>$('#scount').textContent=_('已設定 {0} 個，共 {1} 個欄位。',DS.H.filter(h=>DS.sc[h]).length,DS.H.length);
 /* 3 畫資料表格 */
 let tv=null;
-function tform(){const L=DS.H.map((h,j)=>[h,j]).filter(([h])=>DS.sc[h]&&DS.sc[h]!=='id');if(!L.length){$('#tform').innerHTML='<p>先在步驟 2 替至少一個變數選好尺度，這裡就可以選變數。</p>';$('#pic3').innerHTML='';$('#cap3').textContent='';$('#samp').innerHTML='<p>先在步驟 3 選一個變數。</p>';tv=null;return}
+function tform(){const L=DS.H.map((h,j)=>[h,j]).filter(([h])=>DS.sc[h]&&DS.sc[h]!=='id');if(!L.length){$('#tform').innerHTML=`<p>${_('先在步驟 2 替至少一個變數選好尺度，這裡就可以選變數。')}</p>`;$('#pic3').innerHTML='';$('#cap3').textContent='';$('#samp').innerHTML=`<p>${_('先在步驟 3 選一個變數。')}</p>`;tv=null;return}
  const old=tv&&L.some(([,j])=>j===tv.j)?tv.j:L[0][1];
- $('#tform').innerHTML=`<p><label>變數 X<br><select id="xv">${L.map(([,j])=>`<option value="${j}" ${j===old?'selected':''}>${esc(vn(j).slice(0,34))}</option>`).join('')}</select></label></p><p id="catp"></p><fieldset><legend>這份資料是樣本還是母體？</legend><label class="opt"><input type="radio" name="role" value="s" checked><span>樣本：只測量了一部分的對象</span></label><label class="opt"><input type="radio" name="role" value="p"><span>母體：想了解的對象全部都在這裡</span></label></fieldset><p id="Np"><label>母體的個數 N（不知道就留白）<br><input type="number" id="xN" min="1"></label></p><div id="calc"></div><fieldset id="qz"></fieldset><div class="fb" id="qf" aria-live="polite"></div>`;
+ $('#tform').innerHTML=`<p><label>${_('變數 X')}<br><select id="xv">${L.map(([,j])=>`<option value="${j}" ${j===old?'selected':''}>${esc(vn(j).slice(0,34))}</option>`).join('')}</select></label></p><p id="catp"></p><fieldset><legend>${_('這份資料是樣本還是母體？')}</legend><label class="opt"><input type="radio" name="role" value="s" checked><span>${_('樣本：只測量了一部分的對象')}</span></label><label class="opt"><input type="radio" name="role" value="p"><span>${_('母體：想了解的對象全部都在這裡')}</span></label></fieldset><p id="Np"><label>${_('母體的個數 N（不知道就留白）')}<br><input type="number" id="xN" min="1"></label></p><div id="calc"></div><fieldset id="qz"></fieldset><div class="fb" id="qf" aria-live="polite"></div>`;
  $('#xv').onchange=cat;document.querySelectorAll('[name=role]').forEach(e=>e.onchange=()=>{$('#Np').hidden=val('role')==='p';calc()});$('#xN').oninput=calc;cat()}
 function cat(){const j=+$('#xv').value,s=DS.sc[DS.H[j]],q=s==='i'||s==='r',u=[...new Set(colV(j))].sort((a,b)=>a>b?1:-1);tv={j,q};
- $('#catp').innerHTML=q?'':`<label>屬質性變數不能算平均數，改算比例。要算哪一類的比例？<br><select id="xc">${u.slice(0,60).map((v,i)=>`<option value="${i}" ${i===u.length-1&&u.length===2?'selected':''}>${esc(lb(j,v))}</option>`).join('')}</select></label>`;tv.u=u;if(!q)$('#xc').onchange=calc;calc()}
-function calc(){const{j,q,u}=tv,v=colV(j),bad=q&&v.some(x=>typeof x!=='number');sm=null;if(bad||!v.length){$('#calc').innerHTML='<p class="warn">這一欄有文字，不能算平均數。請回步驟 2 檢查尺度。</p>';$('#qz').innerHTML='';$('#pic3').innerHTML='';$('#samp').innerHTML='<p>先在步驟 3 選一個可以計算的變數。</p>';tv.x=null;return}
+ $('#catp').innerHTML=q?'':`<label>${_('屬質性變數不能算平均數，改算比例。要算哪一類的比例？')}<br><select id="xc">${u.slice(0,60).map((v,i)=>`<option value="${i}" ${i===u.length-1&&u.length===2?'selected':''}>${esc(lb(j,v))}</option>`).join('')}</select></label>`;tv.u=u;if(!q)$('#xc').onchange=calc;calc()}
+function calc(){const{j,q,u}=tv,v=colV(j),bad=q&&v.some(x=>typeof x!=='number');sm=null;if(bad||!v.length){$('#calc').innerHTML=`<p class="warn">${_('這一欄有文字，不能算平均數。請回步驟 2 檢查尺度。')}</p>`;$('#qz').innerHTML='';$('#pic3').innerHTML='';$('#samp').innerHTML=`<p>${_('先在步驟 3 選一個可以計算的變數。')}</p>`;tv.x=null;return}
  const c=q?null:u[+$('#xc').value],x=q?v:v.map(y=>y===c?1:0),n=x.length,sum=x.reduce((a,b)=>a+b,0),cen=val('role')==='p',Nv=$('#xN').value;let N=cen?n:Nv===''?null:+Nv;const e=N!==null&&!cen&&(!Number.isInteger(N)||N<=n);if(e)N=null;
- const nm=(DS.lab[DS.H[j]]||'').length>0&&DS.lab[DS.H[j]].length<9?DS.lab[DS.H[j]]:DS.H[j],h=q?nm:(DS.code[DS.H[j]]?.[c]==='是')?nm+'（是）':'是否為'+(DS.code[DS.H[j]]?.[c]??c);Object.assign(tv,{x,n,m:sum/n,h,cen,N});tv.txt=q?r2(tv.m):r2(tv.m*100,1)+'%';const sy=q?(cen?'μ':'<span class="ov">x</span>'):(cen?'π':'p̂'),mis=DS.R.length-n;
- $('#calc').innerHTML=`<p>${q?'':`把「${esc(lb(j,c))}」編碼成 1，其他編碼成 0。`}${mis?`有 ${mis} 個個案是空白，不列入計算。`:''}</p><p class="q">${sy} = ${r2(sum)} ÷ ${fmt(n)} = <strong>${tv.txt}</strong></p>${e?'<p class="warn">樣本只是母體的一部分，N 要是比 n 大的整數。</p>':''}`;
- $('#qz').innerHTML=`<legend>${tv.txt} 是統計量還是參數？</legend><label class="opt"><input type="radio" name="sp" value="s"><span>統計量</span></label><label class="opt"><input type="radio" name="sp" value="p"><span>參數</span></label>`;$('#qf').textContent='';pic(3);
- document.querySelectorAll('[name=sp]').forEach(r=>r.onchange=()=>{const k=(val('sp')==='p')===cen;say('#qf',k?(cen?'對。全部的對象都在這裡，這是普查，算出來的是參數。':'對。它是用樣本算出來的，用來推論未知的參數。'):(cen?'再想想：母體的每一個個案都算進來了嗎？':'再想想：這個數字用到了母體的每一個個案嗎？'),k);pic(k?4:3);rec3(k)});sform()}
+ const nm=(DS.lab[DS.H[j]]||'').length>0&&DS.lab[DS.H[j]].length<9?DS.lab[DS.H[j]]:DS.H[j],h=q?nm:(DS.code[DS.H[j]]?.[c]===YES)?nm+_('（是）'):_('是否為')+(DS.code[DS.H[j]]?.[c]??c);Object.assign(tv,{x,n,m:sum/n,h,cen,N});tv.txt=q?r2(tv.m):r2(tv.m*100,1)+'%';const sy=q?(cen?'μ':'<span class="ov">x</span>'):(cen?'π':'p̂'),mis=DS.R.length-n;
+ $('#calc').innerHTML=`<p>${q?'':_('把「{0}」編碼成 1，其他編碼成 0。',esc(lb(j,c)))}${mis?_('有 {0} 個個案是空白，不列入計算。',mis):''}</p><p class="q">${sy} = ${r2(sum)} ÷ ${fmt(n)} = <strong>${tv.txt}</strong></p>${e?`<p class="warn">${_('樣本只是母體的一部分，N 要是比 n 大的整數。')}</p>`:''}`;
+ $('#qz').innerHTML=`<legend>${_('{0} 是統計量還是參數？',tv.txt)}</legend><label class="opt"><input type="radio" name="sp" value="s"><span>${_('統計量')}</span></label><label class="opt"><input type="radio" name="sp" value="p"><span>${_('參數')}</span></label>`;$('#qf').textContent='';pic(3);
+ document.querySelectorAll('[name=sp]').forEach(r=>r.onchange=()=>{const k=(val('sp')==='p')===cen;say('#qf',k?(cen?_('對。全部的對象都在這裡，這是普查，算出來的是參數。'):_('對。它是用樣本算出來的，用來推論未知的參數。')):(cen?_('再想想：母體的每一個個案都算進來了嗎？'):_('再想想：這個數字用到了母體的每一個個案嗎？')),k);pic(k?4:3);rec3(k)});sform()}
 function pic(show){const x=tv.x,t=y=>tv.q?r2(y):y;draw({v:tv.h,k:tv.q?'mean':'prop',n:tv.n,N:tv.N,val:tv.txt,rows:[t(x[0]),t(x[1]),t(x[x.length-1])],show,real:1},'3')}
 /* 4 抽樣體驗 */
 function sform(){const N=tv.n;sm={r:[],first:null};const d=Math.min(10,Math.max(2,Math.floor(N/3)));
- $('#samp').innerHTML=`<p>先假裝這份資料的 ${fmt(N)} 個個案就是<strong>母體</strong>，變數是「${esc(tv.h)}」，母體的${tv.q?'平均數 μ':'比例 π'} = <strong>${tv.txt}</strong>。每次隨機抽出 n 個，看算出來的數字會差多少。</p><div class="row"><label>每次抽幾個 n<br><input type="number" id="sn" min="2" max="${N}" value="${d}"></label><button class="main" data-k="1">抽 1 次</button><button data-k="100">抽 100 次</button><button data-k="f">拿最前面的 n 個</button><button data-k="c">清除重來</button></div><div class="fb" id="sf" aria-live="polite"></div><div id="sres"></div>`;
+ $('#samp').innerHTML=`<p>${_('先假裝這份資料的 {0} 個個案就是',fmt(N))}<strong>${_('母體')}</strong>${_('，變數是「{0}」，母體的{1} =',esc(tv.h),tv.q?_('平均數 μ'):_('比例 π'))} <strong>${tv.txt}</strong>${_('。每次隨機抽出 n 個，看算出來的數字會差多少。')}</p><div class="row"><label>${_('每次抽幾個 n')}<br><input type="number" id="sn" min="2" max="${N}" value="${d}"></label><button class="main" data-k="1">${_('抽 1 次')}</button><button data-k="100">${_('抽 100 次')}</button><button data-k="f">${_('拿最前面的 n 個')}</button><button data-k="c">${_('清除重來')}</button></div><div class="fb" id="sf" aria-live="polite"></div><div id="sres"></div>`;
  $('#samp').onclick=e=>{const b=e.target.closest('button');if(b)go4(b.dataset.k)};$('#sn').oninput=()=>{sm={r:[],first:null};$('#sf').textContent='';res4()}}
 const pt=v=>tv.q?r2(v):r2(v*100,1)+'%',avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-function go4(k){if(k==='c'){sm={r:[],first:null};$('#sf').textContent='';return res4()}const n=+$('#sn').value,N=tv.n,x=tv.x;if(!Number.isInteger(n)||n<2||n>N)return say('#sf',`n 要是 2 到 ${fmt(N)} 的整數。`);$('#sf').textContent='';sm.n=n;
- if(k==='f'){sm.first=avg(x.slice(0,n));sm.last={v:x.slice(0,n),t:`最前面的 ${n} 個`}}else for(let q=0;q<+k;q++){const a=x.slice();for(let i=0;i<n;i++){const j=i+Math.floor(Math.random()*(a.length-i));[a[i],a[j]]=[a[j],a[i]]}const s=a.slice(0,n);sm.r.push(avg(s));sm.last={v:s,t:`第 ${sm.r.length} 次隨機抽出的 ${n} 個`}}res4();rec4(k)}
-function res4(){if(!sm.last){$('#sres').innerHTML='';return}const L=sm.last,m=avg(L.v),df=m-tv.m,unit=tv.q?'':' 個百分點',D=d=>(d>0?'+':d<0?'−':'')+r2(Math.abs(d)*(tv.q?1:100),tv.q?2:1)+unit,sy=tv.q?'<span class="ov">x</span>':'p̂';
- $('#sres').innerHTML=`<p style="margin-top:14px"><strong>${L.t}：</strong>${L.v.slice(0,20).map(v=>r2(v)).join('、')}${L.v.length>20?' …':''}</p><p class="q">${sy} = ${pt(m)}，和母體差 ${D(df)}</p>${sm.first!==null?`<p>最前面的 ${sm.n} 個：${pt(sm.first)}，差 ${D(sm.first-tv.m)}。它們不是隨機抽的，不管重做幾次結果都一樣；如果資料有排序，就容易產生偏誤。</p>`:''}${sm.r.length?dots()+`<p>已經隨機抽了 ${fmt(sm.r.length)} 次，平均差距 ${r2(avg(sm.r.map(v=>Math.abs(v-tv.m)))*(tv.q?1:100),tv.q?2:1)}${unit}。${sm.n===tv.n?'n 等於母體的個數時，每次都抽到全部的人，所以沒有差距。':'把 n 改大再抽 100 次，看差距會怎麼變。'}</p>`:''}`}
+function go4(k){if(k==='c'){sm={r:[],first:null};$('#sf').textContent='';return res4()}const n=+$('#sn').value,N=tv.n,x=tv.x;if(!Number.isInteger(n)||n<2||n>N)return say('#sf',_('n 要是 2 到 {0} 的整數。',fmt(N)));$('#sf').textContent='';sm.n=n;
+ if(k==='f'){sm.first=avg(x.slice(0,n));sm.last={v:x.slice(0,n),t:_('最前面的 {0} 個',n)}}else for(let q=0;q<+k;q++){const a=x.slice();for(let i=0;i<n;i++){const j=i+Math.floor(Math.random()*(a.length-i));[a[i],a[j]]=[a[j],a[i]]}const s=a.slice(0,n);sm.r.push(avg(s));sm.last={v:s,t:_('第 {0} 次隨機抽出的 {1} 個',sm.r.length,n)}}res4();rec4(k)}
+function res4(){if(!sm.last){$('#sres').innerHTML='';return}const L=sm.last,m=avg(L.v),df=m-tv.m,unit=tv.q?'':_(' 個百分點'),D=d=>(d>0?'+':d<0?'−':'')+r2(Math.abs(d)*(tv.q?1:100),tv.q?2:1)+unit,sy=tv.q?'<span class="ov">x</span>':'p̂';
+ $('#sres').innerHTML=`<p style="margin-top:14px"><strong>${_('{0}：',L.t)}</strong>${L.v.slice(0,20).map(v=>r2(v)).join(_('、'))}${L.v.length>20?' …':''}</p><p class="q">${_('{0} = {1}，和母體差 {2}',sy,pt(m),D(df))}</p>${sm.first!==null?`<p>${_('最前面的 {0} 個：{1}，差 {2}。它們不是隨機抽的，不管重做幾次結果都一樣；如果資料有排序，就容易產生偏誤。',sm.n,pt(sm.first),D(sm.first-tv.m))}</p>`:''}${sm.r.length?dots()+`<p>${_('已經隨機抽了 {0} 次，平均差距 {1}{2}。{3}',fmt(sm.r.length),r2(avg(sm.r.map(v=>Math.abs(v-tv.m)))*(tv.q?1:100),tv.q?2:1),unit,sm.n===tv.n?_('n 等於母體的個數時，每次都抽到全部的人，所以沒有差距。'):_('把 n 改大再抽 100 次，看差距會怎麼變。'))}</p>`:''}`}
 function dots(){const v=[...sm.r,...(sm.first!==null?[sm.first]:[])],sd=Math.sqrt(avg(tv.x.map(x=>(x-tv.m)**2)))/Math.sqrt(sm.n)||.01,w=Math.max(3.2*sd,...v.map(x=>Math.abs(x-tv.m)))*1.03,X=x=>330+(x-tv.m)/w*290,B=48,cn=Array(B).fill(0),P=sm.r.map(x=>{const b=Math.min(B-1,Math.max(0,Math.floor((x-tv.m+w)/(2*w)*B)));return[b,cn[b]++]}),mx=Math.max(...cn),dy=Math.min(11,170/mx),r=Math.min(5,Math.max(1.6,dy/2));
- return`<div class="scroll"><svg viewBox="0 0 660 260" style="min-width:480px;max-width:760px" font-size="15" role="img" aria-label="${sm.r.length} 次抽樣結果的點狀圖，中間的線是母體的數值"><line x1="30" y1="212" x2="630" y2="212" stroke="var(--gl)"/><line x1="330" y1="22" x2="330" y2="212" stroke="var(--p)" stroke-width="2" stroke-dasharray="5 4"/><text x="330" y="16" text-anchor="middle" fill="var(--p)" font-weight="700">母體 ${tv.txt}</text>${P.map(([b,k])=>`<circle cx="${(40+(b+.5)/B*580).toFixed(1)}" cy="${(206-k*dy).toFixed(1)}" r="${r}" fill="var(--s)"/>`).join('')}${sm.first!==null?`<path d="M${X(sm.first)} 214l-7 13h14z" fill="var(--ink)"/>`:''}${[-1,-.5,0,.5,1].map(t=>`<text x="${330+t*280}" y="${246}" text-anchor="middle" fill="var(--ink)">${pt(tv.m+t*w*280/290)}</text>`).join('')}</svg></div><p class="sub">每一個點是一次抽樣的結果，不是一個人。${sm.first!==null?'黑色三角形是最前面的 n 個。':''}</p>`}
+ return`<div class="scroll"><svg viewBox="0 0 660 260" style="min-width:480px;max-width:760px" font-size="15" role="img" aria-label="${_('{0} 次抽樣結果的點狀圖，中間的線是母體的數值',sm.r.length)}"><line x1="30" y1="212" x2="630" y2="212" stroke="var(--gl)"/><line x1="330" y1="22" x2="330" y2="212" stroke="var(--p)" stroke-width="2" stroke-dasharray="5 4"/><text x="330" y="16" text-anchor="middle" fill="var(--p)" font-weight="700">${_('母體 {0}',tv.txt)}</text>${P.map(([b,k])=>`<circle cx="${(40+(b+.5)/B*580).toFixed(1)}" cy="${(206-k*dy).toFixed(1)}" r="${r}" fill="var(--s)"/>`).join('')}${sm.first!==null?`<path d="M${X(sm.first)} 214l-7 13h14z" fill="var(--ink)"/>`:''}${[-1,-.5,0,.5,1].map(t=>`<text x="${330+t*280}" y="${246}" text-anchor="middle" fill="var(--ink)">${pt(tv.m+t*w*280/290)}</text>`).join('')}</svg></div><p class="sub">${_('每一個點是一次抽樣的結果，不是一個人。{0}',sm.first!==null?_('黑色三角形是最前面的 n 個。'):'')}</p>`}
 /* 學習紀錄：每做一步就更新「學習紀錄_統計學.md」。各章一節，檔尾資料區塊供工具箱帶回。 */
-const RF='學習紀錄_統計學.md',CH='ch1';let REC={p1:{},own:[],p2:[],p3:{}},at=null,run=null,rt=null,busy=Promise.resolve(),dirty=false;
-const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<span class="ov">x<\/span>/g,'x̄');return d.textContent},tm=t=>new Date(t).toLocaleString('zh-TW',{hour12:false}),cel=s=>String(s).replace(/\|/g,'｜').replace(/\s*\n\s*/g,' ');
+const RF='學習紀錄_統計學.md',CH='ch1';let REC={p1:{},own:[],p2:[],p3:{},sv:null},at=null,run=null,rt=null,busy=Promise.resolve(),dirty=false;
+const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<span class="ov">x<\/span>/g,'x̄');return d.textContent},tm=t=>new Date(t).toLocaleString('zh-TW',{hour12:false}),cel=s=>String(s).replace(/\|/g,_('｜')).replace(/\s*\n\s*/g,' ');
 const touch=()=>{dirty=true;clearTimeout(rt);if(ST.can)rt=setTimeout(()=>saveRec(),1500);else rstat()};
-const picked=()=>[...document.querySelectorAll('#f input:checked,#f input[type=number]')].map(e=>e.type==='number'?(e.value?`${e.id} = ${e.value}`:''):plain(e.parentElement.querySelector('span').innerHTML)).filter(Boolean).join('；');
+const picked=()=>[...document.querySelectorAll('#f input:checked,#f input[type=number]')].map(e=>e.type==='number'?(e.value?`${e.id} = ${e.value}`:''):plain(e.parentElement.querySelector('span').innerHTML)).filter(Boolean).join(_('；'));
 function rec1(p,r,m){if(!at){at={t:Date.now(),st:[]};(REC.p1[cur]=REC.p1[cur]||[]).push(at)}const s=at.st[step]=at.st[step]||{w:[]};if(r===0)s.w.push(p);else{s.a=plain(m);if(r===2)s.sh=1;if(step===3)at.d=1}touch()}
 function recOwn(){const g=k=>$(k).value.trim();REC.own.push({t:Date.now(),q:g('#ot'),v:g('#ov'),k:val('ok'),n:g('#on'),N:g('#oN'),x:g('#oval')});touch()}
-function rec2(x,p,z,ok){if(!run){run={t:Date.now(),n:deck.length,it:[]};REC.p2.push(run)}let i=run.it.find(y=>y.x===x[0]);if(!i)run.it.push(i={x:x[0],w:[[],[],[]]});if(ok){if(p===2)i.d=1}else i.w[p].push(z);touch()}
+function rec2(x,p,z,ok){if(!run){run={t:Date.now(),n:deck.length,it:[]};REC.p2.push(run)}let i=run.it.find(y=>y.x===x[5]);if(!i)run.it.push(i={x:x[5],w:[[],[],[]]});if(ok){if(p===2)i.d=1}else i.w[p].push(z);touch()}
 const p3=()=>REC.p3[DS.file]=REC.p3[DS.file]||{log:[]};
 function lg(s){const p=p3();Object.assign(p,{r:DS.R.length,c:DS.H.length,sc:{...DS.sc},tb:DS.H.map(h=>[h,DS.lab[h]||'',DS.sc[h]||''])});p.log.push([Date.now(),s]);if(p.log.length>400)p.log.splice(0,p.log.length-400);touch()}
 const sy3=()=>tv.q?(tv.cen?'μ':'x̄'):(tv.cen?'π':'p̂');
-function rec3(k){p3().sel={h:DS.H[tv.j],c:tv.q?null:tv.u[+$('#xc').value],role:val('role'),N:$('#xN').value};lg(`資料表格「${tv.h}」：當成${tv.cen?'母體':'樣本'}，n = ${fmt(tv.n)}，N ${tv.N==null?'未知':'= '+fmt(tv.N)}，${sy3()} = ${r2(tv.x.reduce((a,b)=>a+b,0))} ÷ ${fmt(tv.n)} = ${tv.txt}；判斷為${val('sp')==='p'?'參數':'統計量'}（${k?'對':'不對'}）`)}
-function rec4(k){if(k==='c')return;const u=d=>r2(Math.abs(d)*(tv.q?1:100),tv.q?2:1)+(tv.q?'':' 個百分點'),m=avg(sm.last.v),h=`抽樣體驗「${tv.h}」，母體 ${tv.txt}，n = ${sm.n}：`;lg(h+(k==='100'?`再隨機抽 100 次，累計 ${fmt(sm.r.length)} 次，平均差距 ${u(avg(sm.r.map(v=>Math.abs(v-tv.m))))}`:`${k==='f'?'拿最前面的 '+sm.n+' 個':`第 ${fmt(sm.r.length)} 次隨機抽樣`}，得到 ${pt(m)}，差距 ${u(m-tv.m)}`))}
+function rec3(k){p3().sel={h:DS.H[tv.j],c:tv.q?null:tv.u[+$('#xc').value],role:val('role'),N:$('#xN').value};lg(_('資料表格「{0}」：當成{1}，n = {2}，N {3}，{4} = {5} ÷ {6} = {7}；判斷為{8}（{9}）',tv.h,tv.cen?_('母體'):_('樣本'),fmt(tv.n),tv.N==null?_('未知'):'= '+fmt(tv.N),sy3(),r2(tv.x.reduce((a,b)=>a+b,0)),fmt(tv.n),tv.txt,val('sp')==='p'?_('參數'):_('統計量'),k?_('對'):_('不對')))}
+function rec4(k){if(k==='c')return;const u=d=>r2(Math.abs(d)*(tv.q?1:100),tv.q?2:1)+(tv.q?'':_(' 個百分點')),m=avg(sm.last.v),h=_('抽樣體驗「{0}」，母體 {1}，n = {2}：',tv.h,tv.txt,sm.n);lg(h+(k==='100'?_('再隨機抽 100 次，累計 {0} 次，平均差距 {1}',fmt(sm.r.length),u(avg(sm.r.map(v=>Math.abs(v-tv.m))))):_('{0}，得到 {1}，差距 {2}',k==='f'?_('拿最前面的 ')+sm.n+_(' 個'):_('第 {0} 次隨機抽樣',fmt(sm.r.length)),pt(m),u(m-tv.m))))}
 function applySel(){const s=REC.p3[DS.file]?.sel,j=s?DS.H.indexOf(s.h):-1;if(j<0||!$('#xv')||![...$('#xv').options].some(o=>+o.value===j))return;$('#xv').value=j;cat();const c=$('#xc'),i=tv.u.indexOf(s.c);if(c&&i>=0)c.value=i;const e=$(`[name=role][value=${s.role==='p'?'p':'s'}]`);e.checked=true;$('#Np').hidden=s.role==='p';$('#xN').value=s.N||'';calc()}
-function md(){const L=['<!-- stat-ch1 -->','## 第 1 章 統計概論','',`更新：${tm(Date.now())}`],bad=w=>w.length?`答錯 ${w.length} 次`:'一次答對';
- const q1=Object.keys(REC.p1).filter(i=>Q[i]&&REC.p1[i].length);if(q1.length||REC.own.length){L.push('','### 專有名詞練習');
-  for(const i of q1){L.push('',`#### ${+i+1}. ${Q[i].t}`,'',plain(esc(Q[i].s)).replace(/\*\*/g,''));REC.p1[i].forEach((a,k)=>{L.push('',`第 ${k+1} 次作答（${tm(a.t)}）${a.d?'':'：沒有做完'}`,'','| 步驟 | 選錯過的答案 | 結果 | 最後的答案 |','| --- | --- | --- | --- |');a.st.forEach((s,x)=>L.push(`| ${STEP[x].h} | ${s.w.map(cel).join('<br>')||'無'} | ${s.sh?`看過答案（答錯 ${s.w.length} 次）`:s.a?bad(s.w):'還沒答對'} | ${cel(s.a||'')} |`))})}
-  if(REC.own.length){L.push('','#### 自己輸入的題目','');REC.own.forEach(o=>L.push(`- ${tm(o.t)}：${o.q?cel(o.q)+'。':''}變數 X：${cel(o.v)}；n = ${o.n}；N ${o.N?'= '+o.N:'未知'}；${o.k==='mean'?'平均數':'比例'} = ${cel(o.x)}`))}}
- if(REC.p2.length){L.push('','### 衡量尺度練習');REC.p2.forEach((u,k)=>{const d=u.it.filter(i=>i.d),g=d.filter(i=>!i.w.some(w=>w.length));L.push('',`第 ${k+1} 回（${tm(u.t)}）：共 ${u.n} 題，做完 ${d.length} 題，${g.length} 題一次答對`,'','| 變數 | 選錯過的答案 | 正確答案 |','| --- | --- | --- |');u.it.forEach(i=>{const x=IT.find(y=>y[0]===i.x);if(x){const M=[SC,TY,JA];L.push(`| ${x[0]} | ${i.w.flatMap((w,p)=>w.map(z=>M[p][z])).join('<br>')||'無'} | ${i.d?need(x).map((z,p)=>M[p][z]).join('；'):'還沒做完'} |`)}})})}
- const f3=Object.keys(REC.p3).filter(f=>REC.p3[f].log.length);if(f3.length){L.push('','### 用自己的資料練習');for(const f of f3){const p=REC.p3[f];L.push('',`#### ${cel(f)}`,'',`個案 ${p.r} 個，欄位 ${p.c} 個。`,'','| 變數 | 說明 | 衡量尺度 | jamovi |','| --- | --- | --- | --- |',...(p.tb||[]).map(([h,l,s])=>`| ${cel(h)} | ${cel(l)} | ${SN[s]||'未設定'} | ${JN[s]||''} |`),'','執行過程：','',...p.log.map(([t,s])=>`- ${tm(t)}　${cel(s)}`))}}
+function md(){const L=['<!-- stat-ch1 -->',b('## 第 1 章 統計概論'),'',b('更新：{0}',tm(Date.now()))],bad=w=>w.length?b('答錯 {0} 次',w.length):b('一次答對');
+ const q1=Object.keys(REC.p1).filter(i=>Q[i]&&REC.p1[i].length);if(q1.length||REC.own.length){L.push('',b('### 專有名詞練習'));
+  for(const i of q1){L.push('',`#### ${+i+1}. ${b(QZ[i].t)}`,'',String(b(QZ[i].s)).replace(/\*\*/g,''));REC.p1[i].forEach((a,k)=>{L.push('',b('第 {0} 次作答（{1}）{2}',k+1,tm(a.t),a.d?'':b('：沒有做完')),'',b('| 步驟 | 選錯過的答案 | 結果 | 最後的答案 |'),'| --- | --- | --- | --- |');a.st.forEach((s,x)=>L.push(`| ${STEP[x].h} | ${s.w.map(cel).join('<br>')||b('無')} | ${s.sh?b('看過答案（答錯 {0} 次）',s.w.length):s.a?bad(s.w):b('還沒答對')} | ${cel(s.a||'')} |`))})}
+  if(REC.own.length){L.push('',b('#### 自己輸入的題目'),'');REC.own.forEach(o=>L.push(b('- {0}：{1}變數 X：{2}；n = {3}；N {4}；{5} = {6}',tm(o.t),o.q?cel(o.q)+b('。'):'',cel(o.v),o.n,o.N?'= '+o.N:b('未知'),o.k==='mean'?b('平均數'):b('比例'),cel(o.x))))}}
+ if(REC.p2.length){L.push('',b('### 衡量尺度練習'));REC.p2.forEach((u,k)=>{const d=u.it.filter(i=>i.d),g=d.filter(i=>!i.w.some(w=>w.length));L.push('',b('第 {0} 回（{1}）：共 {2} 題，做完 {3} 題，{4} 題一次答對',k+1,tm(u.t),u.n,d.length,g.length),'',b('| 變數 | 選錯過的答案 | 正確答案 |'),'| --- | --- | --- |');u.it.forEach(i=>{const x=IT.find(y=>y[5]===i.x);if(x){const M=[SC,TY,JA];L.push(`| ${b(x[5])} | ${i.w.flatMap((w,p)=>w.map(z=>M[p][z])).join('<br>')||b('無')} | ${i.d?need(x).map((z,p)=>M[p][z]).join(b('；')):b('還沒做完')} |`)}})})}
+ const f3=Object.keys(REC.p3).filter(f=>REC.p3[f].log.length);if(f3.length){L.push('',b('### 用自己的資料練習'));for(const f of f3){const p=REC.p3[f];L.push('',`#### ${cel(f)}`,'',b('個案 {0} 個，欄位 {1} 個。',p.r,p.c),'',b('| 變數 | 說明 | 衡量尺度 | jamovi |'),'| --- | --- | --- | --- |',...(p.tb||[]).map(([h,l,s])=>`| ${cel(h)} | ${cel(l)} | ${SN[s]||b('未設定')} | ${JN[s]||''} |`),'',b('執行過程：'),'',...p.log.map(([t,s])=>b('- {0}　{1}',tm(t),cel(s))))}}
+ if(REC.sv){const v=REC.sv;if(v.id)L.splice(4,0,'',b('學號：{0}',cel(v.id)));L.push('',b('### 學習自評'),'',b('填寫時間：{0}',tm(v.t)),'',b('| 項目 | 自評（1 到 5 分） |'),'| --- | --- |',...SV.map((x,i)=>`| ${b(x)} | ${v.a[i]||b('沒有填')} |`),'',b('練習狀況：{0}',doing()),'',b('還有哪裡不懂：{0}',v.q?cel(v.q):b('沒有填')))}
  return[...L,'<!-- /stat-ch1 -->'].join('\n')}
 const DRE=/\n*<!-- stat-data\n([\s\S]*?)\n-->\s*$/,uni=(a,b,k)=>{const m=new Map();for(const x of[...a,...b])m.set(k(x),x);return[...m.values()].sort((x,y)=>(x.t??x[0])-(y.t??y[0]))};
 function mergeIn(o){if(!o)return;for(const i in o.p1||{})REC.p1[i]=uni(o.p1[i],REC.p1[i]||[],x=>x.t);REC.own=uni(o.own||[],REC.own,x=>x.t);REC.p2=uni(o.p2||[],REC.p2,x=>x.t);for(const f in o.p3||{}){const a=o.p3[f],b=REC.p3[f];REC.p3[f]=b?{...a,...b,log:uni(a.log,b.log,x=>x[0]+x[1])}:a}
- for(const i in REC.p1)if(REC.p1[i].some(a=>a.d))okd.add(+i);picks()}
-function split(o){const m=DRE.exec(o||'');let d={};if(m)try{d=JSON.parse(m[1])}catch(e){throw new Error('學習紀錄檔尾的資料區塊壞了')}return{body:m?o.slice(0,m.index):o||'',d}}
-function compose(o){const{body,d}=split(o);mergeIn(d[CH]);const s=md(),re=/<!-- stat-ch1 -->[\s\S]*?<!-- \/stat-ch1 -->/,h='# 統計學學習紀錄\n\n由統計學工具箱自動更新，各章一節。檔尾的資料區塊供工具箱帶回練習內容，請不要修改。';d[CH]=REC;
+ if(o.sv&&(!REC.sv||o.sv.t>REC.sv.t))REC.sv=o.sv;for(const i in REC.p1)if(REC.p1[i].some(a=>a.d))okd.add(+i);picks();self()}
+function split(o){const m=DRE.exec(o||'');let d={};if(m)try{d=JSON.parse(m[1])}catch(e){throw new Error(_('學習紀錄檔尾的資料區塊壞了'))}return{body:m?o.slice(0,m.index):o||'',d}}
+function compose(o){const{body,d}=split(o);mergeIn(d[CH]);const s=md(),re=/<!-- stat-ch1 -->[\s\S]*?<!-- \/stat-ch1 -->/,h=[b('# 統計學學習紀錄'),b('由統計學工具箱自動更新，各章一節。檔尾的資料區塊供工具箱帶回練習內容，請不要修改。')].join('\n\n');d[CH]=REC;
  return(!body.trim()?h+'\n\n'+s:re.test(body)?body.replace(re,()=>s).trimEnd():body.trimEnd()+'\n\n'+s)+'\n\n<!-- stat-data\n'+JSON.stringify(d).replace(/-->/g,'--\\u003e')+'\n-->\n'}
-const has=()=>REC.own.length||REC.p2.length||Object.keys(REC.p1).length||Object.values(REC.p3).some(p=>p.log.length);
-const rstat=(m,ok=1)=>{const e=$('#rmsg');if(!e)return;e.className=ok?'sub':'warn';e.textContent=m||(ST.can?'每做一步，學習紀錄會自動存檔。':has()?'學習紀錄還沒有存檔。請設定資料夾，或在離開前按「下載學習紀錄」。':'')};
-function saveRec(){clearTimeout(rt);rt=null;return busy=busy.then(async()=>{if(!ST.can||!has()||!dirty)return;dirty=false;try{const w=await ST.write(RF,new Blob([compose(await ST.read(RF))],{type:'text/markdown'}));rstat(`${new Date().toLocaleTimeString('zh-TW',{hour12:false})} 已自動存${w?`進「${w}」`:'在這個瀏覽器裡'}：${RF}`)}catch(e){dirty=true;rstat(`學習紀錄沒有存成功（${e.message}）。請按「下載學習紀錄」保留。`,0)}})}
-async function dlRec(){if(!has())return rstat('還沒有練習紀錄。先做一題再下載。',0);let o=null;try{if(ST.can)o=await ST.read(RF);o=compose(o)}catch(e){o=compose('')}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/markdown'}));a.download=RF;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);rstat(`已下載 ${RF}。`)}
-async function restore(){if(!ST.can)return;try{const o=await ST.read(RF);if(o)mergeIn(split(o).d[CH])}catch(e){rstat(`讀不到學習紀錄（${e.message}）。`,0)}if(dirty)await saveRec()}
+const has=()=>REC.sv||REC.own.length||REC.p2.length||Object.keys(REC.p1).length||Object.values(REC.p3).some(p=>p.log.length);
+const rstat=(m,ok=1)=>{const e=$('#rmsg');if(!e)return;e.className=ok?'sub':'warn';e.textContent=m||(ST.can?_('每做一步，學習紀錄會自動存檔。'):has()?_('學習紀錄還沒有存檔。請設定資料夾，或在離開前按「下載學習紀錄」。'):'')};
+function saveRec(){clearTimeout(rt);rt=null;return busy=busy.then(async()=>{if(!ST.can||!has()||!dirty)return;dirty=false;try{const w=await ST.write(RF,new Blob([compose(await ST.read(RF))],{type:'text/markdown'}));rstat(_('{0} 已自動存{1}：{2}',new Date().toLocaleTimeString('zh-TW',{hour12:false}),w?_('進「{0}」',w):_('在這個瀏覽器裡'),RF))}catch(e){dirty=true;rstat(_('學習紀錄沒有存成功（{0}）。請按「下載學習紀錄」保留。',_(e.message)),0)}})}
+async function dlRec(){if(!has())return rstat(_('還沒有練習紀錄。先做一題再下載。'),0);let o=null;try{if(ST.can)o=await ST.read(RF);o=compose(o)}catch(e){o=compose('')}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/markdown'}));const id=(REC.sv?.id||'').replace(/[^\w-]/g,'');a.download=id?RF.replace('.md',`_${id}.md`):RF;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);rstat(_('已下載 {0}。',a.download))}
+async function restore(){if(!ST.can)return;try{const o=await ST.read(RF);if(o)mergeIn(split(o).d[CH])}catch(e){rstat(_('讀不到學習紀錄（{0}）。',_(e.message)),0)}if(dirty)await saveRec()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&rt)saveRec()});addEventListener('pagehide',()=>{if(rt)saveRec()});
 /* 資料夾 */
 async function fold(){let L=[],bad=0;try{L=await ST.list()}catch(e){bad=1}const f=$('#fold'),h=$('#hint'),old=$('#rmsg')?.textContent;let t;
- if(ST.HAS)t=ST.dir?(ST.ok?`<span>資料夾：<strong>${esc(ST.dir.name)}</strong></span><button data-a="pick">更換資料夾</button>`:`<span>資料夾「${esc(ST.dir.name)}」還沒有連線。</span><button class="main" data-a="ask">連線資料夾</button><button data-a="pick">更換資料夾</button>`):`<span>選一個自己的資料夾，學習紀錄和放進來的檔案會自動存進去，下次自動帶入。</span><button data-a="pick">選擇資料夾</button>`;
- else t='<span>這個瀏覽器不能連電腦的資料夾，檔案和學習紀錄會存在瀏覽器裡。用電腦教室或別人的電腦時，離開前請先下載紀錄，再按「清除」。</span>';
- t+='<button data-a="dl">下載學習紀錄</button>';if(ST.dir||!ST.HAS)t+=`<button data-a="clear">${ST.dir?'取消連結':'清除'}</button>`;
- f.innerHTML=`<div class="bar">${t}</div><p id="rmsg" aria-live="polite" style="margin:6px 0 0"></p>`;rstat(old&&/存|下載/.test(old)&&ST.can&&/^\d/.test(old)?old:'');
- h.innerHTML=bad?'<p class="warn">現在讀不到這個資料夾。請確認資料夾還在，再按「更換資料夾」。</p>':L.length?`<div class="bar"><label>${ST.dir?'資料夾中的檔案':'已存的檔案'} <select id="fl">${L.map((x,i)=>`<option value="${i}" ${x.name===DS.file?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><button data-a="load">載入</button></div>`
-  :`<p class="sub">${ST.HAS&&!ST.dir?'按上方「選擇資料夾」設定後，放進來的檔案會自動存進資料夾，下次直接帶入。不設定也可以直接選檔案。':ST.dir&&!ST.ok?'資料夾還沒有連線。按上方「連線資料夾」，就會自動帶入裡面的檔案。':ST.dir?'資料夾中還沒有可以用的資料檔，請在下方放入檔案；放入的檔案會自動存進資料夾，下次直接帶入。':'還沒有資料檔，請在下方放入檔案。'}</p>`;
- h.onclick=async e=>{if(e.target.closest('[data-a=load]'))try{await openFile(await L[+$('#fl').value].get())}catch(x){say('#lmsg','讀不到這個檔案，請重新選擇。')}};
+ if(ST.HAS)t=ST.dir?(ST.ok?`<span>${_('資料夾：')}<strong>${esc(ST.dir.name)}</strong></span><button data-a="pick">${_('更換資料夾')}</button>`:`<span>${_('資料夾「{0}」還沒有連線。',esc(ST.dir.name))}</span><button class="main" data-a="ask">${_('連線資料夾')}</button><button data-a="pick">${_('更換資料夾')}</button>`):`<span>${_('選一個自己的資料夾，學習紀錄和放進來的檔案會自動存進去，下次自動帶入。')}</span><button data-a="pick">${_('選擇資料夾')}</button>`;
+ else t=`<span>${_('這個瀏覽器不能連電腦的資料夾，檔案和學習紀錄會存在瀏覽器裡。用電腦教室或別人的電腦時，離開前請先下載紀錄，再按「清除」。')}</span>`;
+ t+=`<button data-a="dl">${_('下載學習紀錄')}</button>`;if(ST.dir||!ST.HAS)t+=`<button data-a="clear">${ST.dir?_('取消連結'):_('清除')}</button>`;
+ f.innerHTML=`<div class="bar">${t}</div><p id="rmsg" aria-live="polite" style="margin:6px 0 0"></p>`;rstat(old&&ST.can&&/^\d/.test(old)?old:'');
+ h.innerHTML=bad?`<p class="warn">${_('現在讀不到這個資料夾。請確認資料夾還在，再按「更換資料夾」。')}</p>`:L.length?`<div class="bar"><label>${ST.dir?_('資料夾中的檔案'):_('已存的檔案')} <select id="fl">${L.map((x,i)=>`<option value="${i}" ${x.name===DS.file?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><button data-a="load">${_('載入')}</button></div>`
+  :`<p class="sub">${ST.HAS&&!ST.dir?_('按上方「選擇資料夾」設定後，放進來的檔案會自動存進資料夾，下次直接帶入。不設定也可以直接選檔案。'):ST.dir&&!ST.ok?_('資料夾還沒有連線。按上方「連線資料夾」，就會自動帶入裡面的檔案。'):ST.dir?_('資料夾中還沒有可以用的資料檔，請在下方放入檔案；放入的檔案會自動存進資料夾，下次直接帶入。'):_('還沒有資料檔，請在下方放入檔案。')}</p>`;
+ h.onclick=async e=>{if(e.target.closest('[data-a=load]'))try{await openFile(await L[+$('#fl').value].get())}catch(x){say('#lmsg',_('讀不到這個檔案，請重新選擇。'))}};
  f.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-  try{if(a==='pick'){await saveRec();const was=ST.can&&!dirty;await ST.pick();if(was)wipe();dirty=!!has();await link()}else if(a==='ask'){if(await ST.ask())await link()}else if(a==='dl')await dlRec();else if(a==='clear'){await saveRec();const d=ST.dir;await ST.clear();if(!dirty||!d)wipe();await fold();rstat(d?'已取消連結。資料夾裡的檔案都還在。':'已清除存在這個瀏覽器裡的檔案和學習紀錄。')}}
-  catch(x){if(x.name!=='AbortError')rstat('這裡不能開啟資料夾。請下載這個網頁，用電腦的 Chrome 或 Edge 開啟；現在仍可以直接選擇檔案。',0)}}}
-const wipe=()=>{REC={p1:{},own:[],p2:[],p3:{}};at=run=null;dirty=false;okd.clear();picks()};
+  try{if(a==='pick'){await saveRec();const was=ST.can&&!dirty;await ST.pick();if(was)wipe();dirty=!!has();await link()}else if(a==='ask'){if(await ST.ask())await link()}else if(a==='dl')await dlRec();else if(a==='clear'){await saveRec();const d=ST.dir;await ST.clear();if(!dirty||!d)wipe();await fold();rstat(d?_('已取消連結。資料夾裡的檔案都還在。'):_('已清除存在這個瀏覽器裡的檔案和學習紀錄。'))}}
+  catch(x){if(x.name!=='AbortError')rstat(_('這裡不能開啟資料夾。請下載這個網頁，用電腦的 Chrome 或 Edge 開啟；現在仍可以直接選擇檔案。'),0)}}}
+const wipe=()=>{REC={p1:{},own:[],p2:[],p3:{},sv:null};at=run=null;dirty=false;okd.clear();picks();self()};
 async function link(){await restore();await fold();await auto()}
 const auto=async()=>{let L=[];try{L=await ST.list()}catch(e){}if(L.length&&!DS.H.length)await openFile(await L[0].get())};
-async function init3(){if(ready3)return;ready3=true;try{await ST.init()}catch(e){}await link()}
-$('#choose').onclick=()=>$('#file').click();$('#file').onchange=e=>{const f=e.target.files[0];if(f)openFile(f,1);e.target.value=''};$('#demo').onclick=demo;
+/* 學習自評（每章最後） */
+const SV=['我能從題目中找出個案和變數','我能分清楚樣本與母體、統計量與參數','我能判斷變數的衡量尺度，並在 jamovi 設定','這一章的練習對我有幫助'];
+function doing(){const d=Object.values(REC.p1).filter(a=>a.some(x=>x.d)).length,w=Object.values(REC.p1).flat().reduce((s,a)=>s+a.st.reduce((t,x)=>t+(x?x.w.length:0),0),0),it=REC.p2.flatMap(u=>u.it).filter(i=>i.d),g=it.filter(i=>!i.w.some(x=>x.length)).length,f=Object.values(REC.p3).filter(p=>p.log.length).length;
+ return b('專有名詞練習做完 {0} 題（共 {1} 題），答錯 {2} 次；衡量尺度練習做完 {3} 題，{4} 題一次答對；用自己的資料練習用過 {5} 份資料。',d,Q.length,w,it.length,g,f)}
+function self(){const v=REC.sv||{a:{},q:'',id:''},e=$('#v4');if(e.contains(document.activeElement)&&/TEXT|INPUT/.test(document.activeElement.tagName)&&REC.sv)return;
+ e.innerHTML=`<p>${_('做完練習後，想一想這一章學會了沒有。請照實填，才知道要複習哪裡。')}</p><div class="card"><h2>${_('這一章學會了嗎？')}</h2><p class="sub">${_('1 分是非常不同意，5 分是非常同意。')}</p>${SV.map((x,i)=>`<fieldset class="rate"><legend>${i+1}. ${_(x)}</legend><div class="five">${[1,2,3,4,5].map(n=>`<label class="opt"><input type="radio" name="sv${i}" value="${n}" ${+v.a[i]===n?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>`).join('')}<p><label>${_('還有哪裡不懂？（可以不填）')}<textarea id="svq" rows="3">${esc(v.q)}</textarea></label></p><p><label>${_('學號（老師要你交紀錄時再填）')}<br><input type="text" id="svid" maxlength="20" autocomplete="off" value="${esc(v.id)}"></label></p><div class="fb" id="svm" aria-live="polite"></div></div><div class="card"><h2>${_('你的練習狀況')}</h2><p style="margin:0">${one(doing())}</p></div>`;
+ const msg=()=>{const n=REC.sv?Object.keys(REC.sv.a).length:0;if(n)say('#svm',n<SV.length?_('已填 {0} 題，還有 {1} 題。',n,SV.length-n):_('四題都填好了，已經加進學習紀錄。要交給老師時，按最上方的「下載學習紀錄」，再把檔案交出去。'),1)};
+ e.oninput=()=>{const a={};SV.forEach((_x,i)=>{const z=val('sv'+i);if(z)a[i]=+z});REC.sv={t:Date.now(),a,q:$('#svq').value.trim(),id:$('#svid').value.trim()};touch();msg()};msg()}
+/* 換語言：先存檔，重新載入後接回來 */
+async function flip(){await saveRec();const s={rec:REC,dirty,sc:DS.H.map(h=>DS.sc[h]||'')};if(DS.key)s.demo=1;else if(DS.H.length)s.ds={file:DS.file,H:DS.H,R:DS.R,lab:DS.lab,code:DS.code,jm:DS.jm};
+ try{sessionStorage.setItem('stat-flip',JSON.stringify(s))}catch(e){delete s.ds;try{sessionStorage.setItem('stat-flip',JSON.stringify(s))}catch(x){if(dirty)return rstat(_('現在不能切換語言，請先下載學習紀錄。'),0)}}
+ try{localStorage.setItem('stat-lang',EN?'zh':'en')}catch(e){}const u=new URL(location.href);u.searchParams.set('lang',EN?'zh':'en');u.hash='p'+[1,2,3,4].find(i=>!$('#v'+i).hidden);history.replaceState(null,'',u);location.reload()}
+function back(){let s=null;try{s=JSON.parse(sessionStorage.getItem('stat-flip'));sessionStorage.removeItem('stat-flip')}catch(e){}if(!s)return;mergeIn(s.rec);dirty=s.dirty;if(s.demo)demo(1);else if(s.ds){Object.assign(DS,s.ds,{key:null});say('#lmsg',_('已載入「{0}」。',DS.file),1)}else return;DS.sc={};s.sc.forEach((k,j)=>{if(k)DS.sc[DS.H[j]]=k});show3();applySel()}
+$('#lang').textContent=EN?'中文':'English';$('#lang').lang=EN?'zh-Hant':'en';$('#lang').onclick=flip;
+async function init3(){if(ready3)return;ready3=true;try{await ST.init()}catch(e){}back();await link();self()}
+$('#choose').onclick=()=>$('#file').click();$('#file').onchange=e=>{const f=e.target.files[0];if(f)openFile(f,1);e.target.value=''};$('#demo').onclick=()=>demo();
 {const d=$('#drop');d.ondragover=e=>{e.preventDefault();d.classList.add('on')};d.ondragleave=()=>d.classList.remove('on');d.ondrop=e=>{e.preventDefault();d.classList.remove('on');const f=e.dataTransfer.files[0];if(f)openFile(f,1)}}
-$('#stab').onchange=e=>{const j=+e.target.dataset.j,h=DS.H[j],k=e.target.value;if(k)DS.sc[h]=k;else delete DS.sc[h];mark(j);cnt();if(!DS.key)ST.set('sc:'+DS.file,{...DS.sc});tform();const w=warn(j,k);lg(k?`${vn(j)}：設為${SN[k]}（jamovi：${JN[k]}）${w?'。提醒：'+w[1]:''}`:`${vn(j)}：取消設定`)};
-start(0);begin();init3();{const k=/^#p([123])$/.exec(location.hash);if(k){tab(+k[1]);scrollTo(0,0)}}
+$('#stab').onchange=e=>{const j=+e.target.dataset.j,h=DS.H[j],k=e.target.value;if(k)DS.sc[h]=k;else delete DS.sc[h];mark(j);cnt();if(!DS.key)ST.set('sc:'+DS.file,{...DS.sc});tform();const w=warn(j,k);lg(k?_('{0}：設為{1}（jamovi：{2}）{3}',vn(j),SN[k],JN[k],w?_('。提醒：')+w[1]:''):_('{0}：取消設定',vn(j)))};
+start(0);begin();init3();{const k=/^#p([1234])$/.exec(location.hash);if(k){tab(+k[1]);scrollTo(0,0)}}
 </script>
 <script>try{localStorage.setItem('stat-last','1')}catch(e){}</script>
-<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）"></script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
 </body>
 </html>

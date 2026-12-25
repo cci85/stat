@@ -39,11 +39,13 @@
   a.tool{display:flex;justify-content:space-between;gap:12px;padding:9px 12px 9px 8px;border-top:1px solid var(--border);color:var(--accent-strong);font-weight:700;text-decoration:none}
   a.tool:hover{background:var(--accent-soft)}
   a.tool em{font-weight:400}
+  #lang{float:right;font:inherit;font-size:14px;color:var(--accent-strong);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 14px;min-height:36px;cursor:pointer}
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:13px}
 </style>
 </head>
 <body>
 <main>
+  <button id="lang" lang="en">English</button>
   <p class="eyebrow">統計學</p>
   <h1>統計學工具箱</h1>
   <p class="lede">依講義的章次排列，點章名就會列出練習。所有計算都在你的瀏覽器裡完成，不會上傳資料。</p>
@@ -54,16 +56,24 @@
       <a class="tool" href="./ch01/#p1">專有名詞練習<em>7 題</em></a>
       <a class="tool" href="./ch01/#p2">衡量尺度練習<em>每回 10 題</em></a>
       <a class="tool" href="./ch01/#p3">用自己的資料練習<em>讀資料</em></a>
+      <a class="tool" href="./ch01/#p4">學習自評<em>做完再填</em></a>
     </div>
   </details>
   <footer>每做一步，學習紀錄會存成「學習紀錄_統計學.md」，放在你自己選的資料夾，或由你下載。</footer>
 </main>
 <script>
+/* 中文／English：和各章共用 stat-lang；新增一章時，把新的文字加進 D */
+(()=>{const D={'統計學工具箱':'Statistics Toolbox','統計學':'Statistics','依講義的章次排列，點章名就會列出練習。所有計算都在你的瀏覽器裡完成，不會上傳資料。':'Follows the chapters of the handout. Click a chapter to see its exercises. All calculations are done in your browser. No data are uploaded.',
+'統計概論':'Introduction to Statistics','3 項練習':'3 exercises','專有名詞練習':'Terms','7 題':'7 questions','衡量尺度練習':'Scales of measurement','每回 10 題':'10 questions per round','用自己的資料練習':'Practice with your own data','讀資料':'Load a file','學習自評':'Self-assessment','做完再填':'After the exercises',
+'每做一步，學習紀錄會存成「學習紀錄_統計學.md」，放在你自己選的資料夾，或由你下載。':'After every step, your learning record is saved as “學習紀錄_統計學.md” in the folder you choose, or you can download it.'};
+let l=new URLSearchParams(location.search).get('lang');try{if(l==='en'||l==='zh')localStorage.setItem('stat-lang',l);else l=localStorage.getItem('stat-lang')}catch(e){}
+const en=l==='en',B=document.getElementById('lang');if(en){document.documentElement.lang='en';document.title=D[document.title]||document.title;const w=document.createTreeWalker(document.querySelector('main'),4);while(w.nextNode()){const n=w.currentNode,t=n.data.trim();if(D[t])n.data=n.data.replace(t,()=>D[t])}document.querySelectorAll('a.tool').forEach(a=>a.href=a.getAttribute('href').replace('/#','/?lang=en#'));B.textContent='中文';B.lang='zh-Hant'}
+B.onclick=()=>{const u=new URL(location.href);u.searchParams.set('lang',en?'zh':'en');location.href=u.href}})();
 /* 一次只展開一章；預設展開上次練習的那一章 */
 (()=>{const D=[...document.querySelectorAll('details')];let k=null;try{k=localStorage.getItem('stat-last')}catch(e){}
 const d=D.find(x=>x.dataset.ch===k);if(d)D.forEach(x=>x.open=x===d);
 D.forEach(x=>x.addEventListener('toggle',()=>{if(x.open)D.forEach(y=>{if(y!==x)y.open=false})}))})();
 </script>
-<script src="newver.js" data-note="（這一頁沒有需要保存的內容）"></script>
+<script src="newver.js" data-note="（這一頁沒有需要保存的內容）" data-note-en="(Nothing on this page needs to be saved)"></script>
 </body>
 </html>
