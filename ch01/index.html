@@ -465,6 +465,7 @@ $('#choose').onclick=()=>$('#file').click();$('#file').onchange=e=>{const f=e.ta
 $('#stab').onchange=e=>{const j=+e.target.dataset.j,h=DS.H[j],k=e.target.value;if(k)DS.sc[h]=k;else delete DS.sc[h];mark(j);cnt();if(!DS.key)ST.set('sc:'+DS.file,{...DS.sc});tform();const w=warn(j,k);lg(k?`${vn(j)}：設為${SN[k]}（jamovi：${JN[k]}）${w?'。提醒：'+w[1]:''}`:`${vn(j)}：取消設定`)};
 start(0);begin();init3();{const k=/^#p([123])$/.exec(location.hash);if(k){tab(+k[1]);scrollTo(0,0)}}
 </script>
+<script>try{localStorage.setItem('stat-last','1')}catch(e){}</script>
 <script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）"></script>
 </body>
 </html>

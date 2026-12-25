@@ -25,31 +25,20 @@
   .eyebrow{margin:0 0 8px;font-size:12.5px;letter-spacing:.12em;color:var(--accent);font-weight:700}
   h1{font-family:"Noto Serif TC",serif;font-size:clamp(26px,4vw,34px);margin:0 0 10px}
   .lede{margin:0 0 28px;color:var(--ink-soft);max-width:62ch}
-  .timeline{margin-top:8px}
-  section{position:relative;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:0 28px;padding-bottom:30px}
-  section::before{content:"";position:absolute;left:14px;top:34px;bottom:0;width:2px;background:var(--border)}
-  section.last{padding-bottom:0}
-  section.last::before{display:none}
-  .sec-head{grid-column:1;grid-row:1;display:flex;align-items:center;gap:12px;position:relative}
-  .no{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:15px;box-shadow:0 0 0 5px var(--bg)}
-  h2{font-family:"Noto Serif TC",serif;font-size:21px;margin:0}
-  .sec-desc{grid-column:1;grid-row:2;margin:6px 0 0 42px;color:var(--ink-soft);font-size:14px}
-  .cards{grid-column:2;grid-row:1 / span 3;display:grid;gap:10px;align-content:start}
-  .sub-h{margin:6px 0 -2px;font-size:14px;font-weight:700;color:var(--accent-strong,var(--accent));letter-spacing:.04em}
-  .cards .sub-h ~ .sub-h{margin-top:14px}
-  .gap-note{position:relative;margin:-14px 0 16px;padding:4px 0 4px 42px;font-size:13px;color:var(--ink-faint)}
-  .gap-note::before{content:"";position:absolute;left:14px;top:-16px;bottom:-16px;border-left:2px dashed var(--border-strong,var(--border))}
-  a.tool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
-  a.tool:hover{border-color:var(--accent);transform:translateX(2px)}
-  a.tool strong{grid-column:1;font-size:16.5px;color:var(--accent-strong)}
-  a.tool span{grid-column:1;font-size:13.5px;color:var(--ink-soft)}
-  a.tool em{grid-column:2;grid-row:1 / span 2;font-style:normal;font-size:12px;color:var(--ink-faint);background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:0 9px;white-space:nowrap}
-  @media (max-width:720px){
-    section{grid-template-columns:minmax(0,1fr)}
-    .cards{grid-column:1;grid-row:auto;margin:12px 0 0 42px}
-    a.tool{grid-template-columns:minmax(0,1fr)}
-    a.tool em{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
-  }
+  details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+  summary{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;list-style:none;border-radius:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px;border:solid var(--ink-soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  details[open] summary::after{transform:rotate(-135deg)}
+  summary:hover h2{color:var(--accent)}
+  summary:focus-visible,a.tool:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .no{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:15px}
+  h2{font-family:"Noto Serif TC",serif;font-size:19px;margin:0;flex:1;min-width:0}
+  .cnt,a.tool em{font-style:normal;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+  .tools{padding:0 8px 8px 50px}
+  a.tool{display:flex;justify-content:space-between;gap:12px;padding:9px 12px 9px 8px;border-top:1px solid var(--border);color:var(--accent-strong);font-weight:700;text-decoration:none}
+  a.tool:hover{background:var(--accent-soft)}
+  a.tool em{font-weight:400}
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--ink-faint);font-size:13px}
 </style>
 </head>
@@ -57,20 +46,24 @@
 <main>
   <p class="eyebrow">統計學</p>
   <h1>統計學工具箱</h1>
-  <p class="lede">依講義的章次排列。所有計算都在你的瀏覽器裡完成，不會上傳資料。</p>
-  <div class="timeline">
-  <section class="last">
-    <div class="sec-head"><span class="no">1</span><h2>統計概論</h2></div>
-    <p class="sec-desc">讀懂題目，分清楚樣本與母體。</p>
-    <div class="cards">
-      <a class="tool" href="./ch01/#p1"><strong>專有名詞練習</strong><span>找出個案、變數、樣本、母體、統計量和參數，邊答邊畫資料表格。</span><em>7 題</em></a>
-      <a class="tool" href="./ch01/#p2"><strong>衡量尺度練習</strong><span>判斷名目、順序、區間、比率尺度，以及 jamovi 的設定。</span><em>每回 10 題</em></a>
-      <a class="tool" href="./ch01/#p3"><strong>用自己的資料練習</strong><span>放入 Excel、CSV 或 jamovi 檔，設定尺度、畫資料表格、體驗抽樣。</span><em>讀資料</em></a>
+  <p class="lede">依講義的章次排列，點章名就會列出練習。所有計算都在你的瀏覽器裡完成，不會上傳資料。</p>
+  <!-- 新增一章：複製一個 details，改章次、章名、練習與連結；只列已完成的章 -->
+  <details name="ch" data-ch="1" open>
+    <summary><span class="no">1</span><h2>統計概論</h2><span class="cnt">3 項練習</span></summary>
+    <div class="tools">
+      <a class="tool" href="./ch01/#p1">專有名詞練習<em>7 題</em></a>
+      <a class="tool" href="./ch01/#p2">衡量尺度練習<em>每回 10 題</em></a>
+      <a class="tool" href="./ch01/#p3">用自己的資料練習<em>讀資料</em></a>
     </div>
-  </section>
-  </div>
+  </details>
   <footer>每做一步，學習紀錄會存成「學習紀錄_統計學.md」，放在你自己選的資料夾，或由你下載。</footer>
 </main>
+<script>
+/* 一次只展開一章；預設展開上次練習的那一章 */
+(()=>{const D=[...document.querySelectorAll('details')];let k=null;try{k=localStorage.getItem('stat-last')}catch(e){}
+const d=D.find(x=>x.dataset.ch===k);if(d)D.forEach(x=>x.open=x===d);
+D.forEach(x=>x.addEventListener('toggle',()=>{if(x.open)D.forEach(y=>{if(y!==x)y.open=false})}))})();
+</script>
 <script src="newver.js" data-note="（這一頁沒有需要保存的內容）"></script>
 </body>
 </html>
