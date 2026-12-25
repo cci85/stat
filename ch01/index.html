@@ -668,7 +668,6 @@ const DICT={
 "未設定":"not set",
 "執行過程：":"Steps taken:",
 "- {0}　{1}":"- {0}　{1}",
-"學號：{0}":"Student ID: {0}",
 "### 學習自評":"### Self-assessment",
 "填寫時間：{0}":"Completed: {0}",
 "| 項目 | 自評（1 到 5 分） |":"| Statement | Rating (1 to 5) |",
@@ -718,10 +717,9 @@ const DICT={
 "這一章學會了嗎？":"How well did you learn this chapter?",
 "1 分是非常不同意，5 分是非常同意。":"1 means strongly disagree, and 5 means strongly agree.",
 "還有哪裡不懂？（可以不填）":"What is still unclear? (optional)",
-"學號（老師要你交紀錄時再填）":"Student ID (fill in only when your teacher asks for your record)",
 "你的練習狀況":"Your practice so far",
 "已填 {0} 題，還有 {1} 題。":"{0} answered, {1} to go.",
-"四題都填好了，已經加進學習紀錄。要交給老師時，按最上方的「下載學習紀錄」，再把檔案交出去。":"All four are answered and added to your learning record. To hand it in, click “Download learning record” at the top and submit the file.",
+"四題都填好了，已經加進學習紀錄。":"All four are answered and added to your learning record.",
 "現在不能切換語言，請先下載學習紀錄。":"The language cannot be changed now. Please download your learning record first.",
 "已載入「{0}」。":"Loaded “{0}”.",
 "。提醒：":". Reminder: ",
@@ -951,7 +949,7 @@ function md(){const L=['<!-- stat-ch1 -->',b('## 第 1 章 統計概論'),'',b('
   if(REC.own.length){L.push('',b('#### 自己輸入的題目'),'');REC.own.forEach(o=>L.push(b('- {0}：{1}變數 X：{2}；n = {3}；N {4}；{5} = {6}',tm(o.t),o.q?cel(o.q)+b('。'):'',cel(o.v),o.n,o.N?'= '+o.N:b('未知'),o.k==='mean'?b('平均數'):b('比例'),cel(o.x))))}}
  if(REC.p2.length){L.push('',b('### 衡量尺度練習'));REC.p2.forEach((u,k)=>{const d=u.it.filter(i=>i.d),g=d.filter(i=>!i.w.some(w=>w.length));L.push('',b('第 {0} 回（{1}）：共 {2} 題，做完 {3} 題，{4} 題一次答對',k+1,tm(u.t),u.n,d.length,g.length),'',b('| 變數 | 選錯過的答案 | 正確答案 |'),'| --- | --- | --- |');u.it.forEach(i=>{const x=IT.find(y=>y[5]===i.x);if(x){const M=[SC,TY,JA];L.push(`| ${b(x[5])} | ${i.w.flatMap((w,p)=>w.map(z=>M[p][z])).join('<br>')||b('無')} | ${i.d?need(x).map((z,p)=>M[p][z]).join(b('；')):b('還沒做完')} |`)}})})}
  const f3=Object.keys(REC.p3).filter(f=>REC.p3[f].log.length);if(f3.length){L.push('',b('### 用自己的資料練習'));for(const f of f3){const p=REC.p3[f];L.push('',`#### ${cel(f)}`,'',b('個案 {0} 個，欄位 {1} 個。',p.r,p.c),'',b('| 變數 | 說明 | 衡量尺度 | jamovi |'),'| --- | --- | --- | --- |',...(p.tb||[]).map(([h,l,s])=>`| ${cel(h)} | ${cel(l)} | ${SN[s]||b('未設定')} | ${JN[s]||''} |`),'',b('執行過程：'),'',...p.log.map(([t,s])=>b('- {0}　{1}',tm(t),cel(s))))}}
- if(REC.sv){const v=REC.sv;if(v.id)L.splice(4,0,'',b('學號：{0}',cel(v.id)));L.push('',b('### 學習自評'),'',b('填寫時間：{0}',tm(v.t)),'',b('| 項目 | 自評（1 到 5 分） |'),'| --- | --- |',...SV.map((x,i)=>`| ${b(x)} | ${v.a[i]||b('沒有填')} |`),'',b('練習狀況：{0}',doing()),'',b('還有哪裡不懂：{0}',v.q?cel(v.q):b('沒有填')))}
+ if(REC.sv){const v=REC.sv;L.push('',b('### 學習自評'),'',b('填寫時間：{0}',tm(v.t)),'',b('| 項目 | 自評（1 到 5 分） |'),'| --- | --- |',...SV.map((x,i)=>`| ${b(x)} | ${v.a[i]||b('沒有填')} |`),'',b('練習狀況：{0}',doing()),'',b('還有哪裡不懂：{0}',v.q?cel(v.q):b('沒有填')))}
  return[...L,'<!-- /stat-ch1 -->'].join('\n')}
 const DRE=/\n*<!-- stat-data\n([\s\S]*?)\n-->\s*$/,uni=(a,b,k)=>{const m=new Map();for(const x of[...a,...b])m.set(k(x),x);return[...m.values()].sort((x,y)=>(x.t??x[0])-(y.t??y[0]))};
 function mergeIn(o){if(!o)return;for(const i in o.p1||{})REC.p1[i]=uni(o.p1[i],REC.p1[i]||[],x=>x.t);REC.own=uni(o.own||[],REC.own,x=>x.t);REC.p2=uni(o.p2||[],REC.p2,x=>x.t);for(const f in o.p3||{}){const a=o.p3[f],b=REC.p3[f];REC.p3[f]=b?{...a,...b,log:uni(a.log,b.log,x=>x[0]+x[1])}:a}
@@ -962,7 +960,7 @@ function compose(o){const{body,d}=split(o);mergeIn(d[CH]);const s=md(),re=/<!-- 
 const has=()=>REC.sv||REC.own.length||REC.p2.length||Object.keys(REC.p1).length||Object.values(REC.p3).some(p=>p.log.length);
 const rstat=(m,ok=1)=>{const e=$('#rmsg');if(!e)return;e.className=ok?'sub':'warn';e.textContent=m||(ST.can?_('每做一步，學習紀錄會自動存檔。'):has()?_('學習紀錄還沒有存檔。請設定資料夾，或在離開前按「下載學習紀錄」。'):'')};
 function saveRec(){clearTimeout(rt);rt=null;return busy=busy.then(async()=>{if(!ST.can||!has()||!dirty)return;dirty=false;try{const w=await ST.write(RF,new Blob([compose(await ST.read(RF))],{type:'text/markdown'}));rstat(_('{0} 已自動存{1}：{2}',new Date().toLocaleTimeString('zh-TW',{hour12:false}),w?_('進「{0}」',w):_('在這個瀏覽器裡'),RF))}catch(e){dirty=true;rstat(_('學習紀錄沒有存成功（{0}）。請按「下載學習紀錄」保留。',_(e.message)),0)}})}
-async function dlRec(){if(!has())return rstat(_('還沒有練習紀錄。先做一題再下載。'),0);let o=null;try{if(ST.can)o=await ST.read(RF);o=compose(o)}catch(e){o=compose('')}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/markdown'}));const id=(REC.sv?.id||'').replace(/[^\w-]/g,'');a.download=id?RF.replace('.md',`_${id}.md`):RF;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);rstat(_('已下載 {0}。',a.download))}
+async function dlRec(){if(!has())return rstat(_('還沒有練習紀錄。先做一題再下載。'),0);let o=null;try{if(ST.can)o=await ST.read(RF);o=compose(o)}catch(e){o=compose('')}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/markdown'}));a.download=RF;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);rstat(_('已下載 {0}。',RF))}
 async function restore(){if(!ST.can)return;try{const o=await ST.read(RF);if(o)mergeIn(split(o).d[CH])}catch(e){rstat(_('讀不到學習紀錄（{0}）。',_(e.message)),0)}if(dirty)await saveRec()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&rt)saveRec()});addEventListener('pagehide',()=>{if(rt)saveRec()});
 /* 資料夾 */
@@ -984,10 +982,10 @@ const auto=async()=>{let L=[];try{L=await ST.list()}catch(e){}if(L.length&&!DS.H
 const SV=['我能從題目中找出個案和變數','我能分清楚樣本與母體、統計量與參數','我能判斷變數的衡量尺度，並在 jamovi 設定','這一章的練習對我有幫助'];
 function doing(){const d=Object.values(REC.p1).filter(a=>a.some(x=>x.d)).length,w=Object.values(REC.p1).flat().reduce((s,a)=>s+a.st.reduce((t,x)=>t+(x?x.w.length:0),0),0),it=REC.p2.flatMap(u=>u.it).filter(i=>i.d),g=it.filter(i=>!i.w.some(x=>x.length)).length,f=Object.values(REC.p3).filter(p=>p.log.length).length;
  return b('專有名詞練習做完 {0} 題（共 {1} 題），答錯 {2} 次；衡量尺度練習做完 {3} 題，{4} 題一次答對；用自己的資料練習用過 {5} 份資料。',d,Q.length,w,it.length,g,f)}
-function self(){const v=REC.sv||{a:{},q:'',id:''},e=$('#v4');if(e.contains(document.activeElement)&&/TEXT|INPUT/.test(document.activeElement.tagName)&&REC.sv)return;
- e.innerHTML=`<p>${_('做完練習後，想一想這一章學會了沒有。請照實填，才知道要複習哪裡。')}</p><div class="card"><h2>${_('這一章學會了嗎？')}</h2><p class="sub">${_('1 分是非常不同意，5 分是非常同意。')}</p>${SV.map((x,i)=>`<fieldset class="rate"><legend>${i+1}. ${_(x)}</legend><div class="five">${[1,2,3,4,5].map(n=>`<label class="opt"><input type="radio" name="sv${i}" value="${n}" ${+v.a[i]===n?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>`).join('')}<p><label>${_('還有哪裡不懂？（可以不填）')}<textarea id="svq" rows="3">${esc(v.q)}</textarea></label></p><p><label>${_('學號（老師要你交紀錄時再填）')}<br><input type="text" id="svid" maxlength="20" autocomplete="off" value="${esc(v.id)}"></label></p><div class="fb" id="svm" aria-live="polite"></div></div><div class="card"><h2>${_('你的練習狀況')}</h2><p style="margin:0">${one(doing())}</p></div>`;
- const msg=()=>{const n=REC.sv?Object.keys(REC.sv.a).length:0;if(n)say('#svm',n<SV.length?_('已填 {0} 題，還有 {1} 題。',n,SV.length-n):_('四題都填好了，已經加進學習紀錄。要交給老師時，按最上方的「下載學習紀錄」，再把檔案交出去。'),1)};
- e.oninput=()=>{const a={};SV.forEach((_x,i)=>{const z=val('sv'+i);if(z)a[i]=+z});REC.sv={t:Date.now(),a,q:$('#svq').value.trim(),id:$('#svid').value.trim()};touch();msg()};msg()}
+function self(){const v=REC.sv||{a:{},q:''},e=$('#v4');if(e.contains(document.activeElement)&&/TEXT|INPUT/.test(document.activeElement.tagName)&&REC.sv)return;
+ e.innerHTML=`<p>${_('做完練習後，想一想這一章學會了沒有。請照實填，才知道要複習哪裡。')}</p><div class="card"><h2>${_('這一章學會了嗎？')}</h2><p class="sub">${_('1 分是非常不同意，5 分是非常同意。')}</p>${SV.map((x,i)=>`<fieldset class="rate"><legend>${i+1}. ${_(x)}</legend><div class="five">${[1,2,3,4,5].map(n=>`<label class="opt"><input type="radio" name="sv${i}" value="${n}" ${+v.a[i]===n?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>`).join('')}<p><label>${_('還有哪裡不懂？（可以不填）')}<textarea id="svq" rows="3">${esc(v.q)}</textarea></label></p><div class="fb" id="svm" aria-live="polite"></div></div><div class="card"><h2>${_('你的練習狀況')}</h2><p style="margin:0">${one(doing())}</p></div>`;
+ const msg=()=>{const n=REC.sv?Object.keys(REC.sv.a).length:0;if(n)say('#svm',n<SV.length?_('已填 {0} 題，還有 {1} 題。',n,SV.length-n):_('四題都填好了，已經加進學習紀錄。'),1)};
+ e.oninput=()=>{const a={};SV.forEach((_x,i)=>{const z=val('sv'+i);if(z)a[i]=+z});REC.sv={t:Date.now(),a,q:$('#svq').value.trim()};touch();msg()};msg()}
 /* 換語言：先存檔，重新載入後接回來 */
 async function flip(){await saveRec();const s={rec:REC,dirty,sc:DS.H.map(h=>DS.sc[h]||'')};if(DS.key)s.demo=1;else if(DS.H.length)s.ds={file:DS.file,H:DS.H,R:DS.R,lab:DS.lab,code:DS.code,jm:DS.jm};
  try{sessionStorage.setItem('stat-flip',JSON.stringify(s))}catch(e){delete s.ds;try{sessionStorage.setItem('stat-flip',JSON.stringify(s))}catch(x){if(dirty)return rstat(_('現在不能切換語言，請先下載學習紀錄。'),0)}}
