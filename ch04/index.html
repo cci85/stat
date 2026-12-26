@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 4 章 機率論</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"機率論":"Probability",
+"我能從列聯表算出聯合機率和邊際機率":"I can find joint and marginal probabilities from a contingency table",
+"我能算出條件機率，並說清楚已知的是什麼":"I can calculate a conditional probability and say what is given",
+"我能判斷兩個事件是不是獨立":"I can tell whether two events are independent",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"用自己的資料":"Your own data",
+"性別和品牌":"Gender and brand",
+"哪一種機率":"Which probability?",
+"聯合機率":"Joint probability",
+"邊際機率":"Marginal probability",
+"條件機率":"Conditional probability",
+"隨機抽一人，是**女性而且買過**這個品牌的機率":"Pick one person at random: the probability that she is **female and has bought** this brand",
+"兩件事同時發生，用全部的人數當分母。":"Two things happen together, and the denominator is everyone.",
+"邊際機率只看一件事。這裡有兩件事。":"A marginal probability looks at one thing only. Here there are two.",
+"題目沒有說「已知」是女性。":"The question does not say she is “already known” to be female.",
+"**已經知道是女性**，她買過這個品牌的機率":"**Given that the person is female**, the probability that she has bought this brand",
+"已知是女性，分母只剩下女性的人數。":"It is known that she is female, so the denominator is only the women.",
+"已經知道是女性了，分母還是全部的人嗎？":"She is already known to be female. Is the denominator still everyone?",
+"這裡有一個已知的條件。":"There is a given condition here.",
+"隨機抽一人，**買過**這個品牌的機率":"Pick one person at random: the probability that the person **has bought** this brand",
+"只看一件事，用合計那一欄的人數除以總人數。":"Only one thing matters. Divide the total for that column by everyone.",
+"這裡只問一件事。":"This question asks about one thing only.",
+"題目沒有給已知的條件。":"The question gives no condition.",
+"**買過的人裡面**，男性占多少":"**Among those who have bought it**, the share of men",
+"分母是買過的人，已知的條件是「買過」。":"The denominator is the buyers. The given condition is “has bought”.",
+"分母是全部的人，還是買過的人？":"Is the denominator everyone, or the buyers?",
+"「買過的人裡面」就是條件。":"“Among those who have bought it” is a condition.",
+"買過":"Bought",
+"沒買過":"Not bought",
+"合計":"Total",
+"選兩個分組的變數，算出聯合、邊際和條件機率。資料只留在你的電腦。":"Choose two grouping variables to get joint, marginal and conditional probabilities. The data stay on your computer.",
+"哪一組的條件機率比較高？兩個變數看起來有關係嗎？對店家有什麼用？":"Which group has the higher conditional probability? Do the two variables look related? How can the shop use this?",
+"A：哪一個變數":"A: which variable",
+"A 是哪一組":"A is which group",
+"B：哪一個變數":"B: which variable",
+"B 是哪一組":"B is which group",
+"沒有同時填這兩題的人。":"Nobody answered both questions.",
+"P(A) = {0}，P(B) = {1}，P(A∩B) = {2}，P(B|A) = {3}":"P(A) = {0}, P(B) = {1}, P(A∩B) = {2}, P(B|A) = {3}",
+"機率（每一格除以總人數）":"Probabilities (each cell divided by the total)",
+"A = {0}，B = {1}":"A = {0}, B = {1}",
+"機率":"Probability",
+"意思":"Meaning",
+"計算":"Calculation",
+"聯合機率：A 和 B 都發生":"Joint: both A and B happen",
+"至少一個發生":"At least one happens",
+"條件機率：已知 A，B 發生":"Conditional: B happens, given A",
+"條件機率：已知不是 A，B 發生":"Conditional: B happens, given not A",
+"已知是「{0}」，「{1}」的機率是 {2}；不是「{3}」時，機率是 {4}。":"Given “{0}”, the probability of “{1}” is {2}. When it is not “{3}”, the probability is {4}.",
+"兩個條件機率很接近，A 和 B 可能是獨立的。":"The two conditional probabilities are close, so A and B may be independent.",
+"兩個條件機率差了 {0} 個百分點，A 和 B 可能有關係。":"The two conditional probabilities differ by {0} percentage points, so A and B may be related.",
+"獨立的檢查：P(A) × P(B) = {0}，P(A∩B) = {1}。兩個數字愈接近，愈像獨立。":"Check for independence: P(A) × P(B) = {0} and P(A∩B) = {1}. The closer they are, the more it looks like independence.",
+"抽樣也會造成一點差異。是不是真的有關係，用第 15 章的卡方檢定判斷。":"Sampling alone can cause a small difference. Use the chi-square test in Chapter 15 to decide whether they are really related.",
+"用 260 位受訪者的列聯表，分清楚三種機率。":"Use the contingency table of 260 respondents to tell the three probabilities apart.",
+"A = 女性，B = 買過味全貝納頌。":"A = female, B = has bought Brand 1.",
+"把 260 人當成母體，隨機抽一人。{0}{1}":"Treat the 260 people as the population and pick one at random. {0}{1}",
+"三種機率的差別在分母。聯合機率和邊際機率的分母是全部的人，條件機率的分母是已知的那一組。":"The three probabilities differ in the denominator. Joint and marginal probabilities use everyone. A conditional probability uses only the given group.",
+"聯合機率 P(A∩B)":"Joint probability P(A∩B)",
+"女性而且買過的機率（三位小數）":"Probability of being female and a buyer (three decimals)",
+"0.655 的分母是女性 177 人。聯合機率的分母是全部的人。":"0.655 uses the 177 women as the denominator. A joint probability uses everyone.",
+"女性而且買過的有 116 人，除以總人數 260。":"116 people are female and have bought it. Divide by the total of 260.",
+"邊際機率 P(B)":"Marginal probability P(B)",
+"買過的機率（三位小數）":"Probability of being a buyer (three decimals)",
+"0.446 只算到女性。男性也有人買過。":"0.446 counts women only. Men have bought it too.",
+"買過的合計有 158 人，除以 260。":"158 people have bought it in total. Divide by 260.",
+"條件機率 P(B|A)":"Conditional probability P(B|A)",
+"已知是女性，買過的機率（三位小數）":"Probability of being a buyer, given female (three decimals)",
+"已經知道是女性，分母要改成 177。":"She is known to be female, so change the denominator to 177.",
+"116 ÷ 158 是已知買過，她是女性的機率。條件反了。":"116 ÷ 158 is the probability of being female, given a buyer. The condition is the wrong way round.",
+"分母是女性的人數 177。":"The denominator is the 177 women.",
+"聯集機率 P(A∪B)":"Probability of the union P(A∪B)",
+"女性或買過的機率（三位小數）":"Probability of being female or a buyer (three decimals)",
+"機率不會大於 1。女性而且買過的 116 人算了兩次。":"A probability is never above 1. The 116 female buyers were counted twice.",
+"177 + 158，再減掉重複的 116，最後除以 260。":"177 + 158, take away the 116 counted twice, then divide by 260.",
+"A 和 B 獨立嗎？":"Are A and B independent?",
+"P(B) = 0.608，P(B|A) = 0.655":"P(B) = 0.608, P(B|A) = 0.655",
+"獨立":"Independent",
+"不獨立":"Not independent",
+"不獨立。知道是女性之後，買過的機率從 0.608 變成 0.655":"Not independent. Once we know she is female, the probability changes from 0.608 to 0.655",
+"獨立的意思是：知道 A 之後，B 的機率不變。這裡有沒有改變？":"Independent means that knowing A does not change the probability of B. Did it change here?",
+"先找分母是誰，再判斷是哪一種機率。":"Find the denominator first, then decide which probability it is.",
+"統計學工具箱｜第 4 章 機率論":"Statistics toolbox | Chapter 4 Probability"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=4,NAMEZ='機率論',SV=['我能從列聯表算出聯合機率和邊際機率','我能算出條件機率，並說清楚已知的是什麼','我能判斷兩個事件是不是獨立','這一章的練習對我有幫助'],TZ=['用自己的資料','性別和品牌','哪一種機率'];
+const OQ=[['j',_('聯合機率')],['m',_('邊際機率')],['c',_('條件機率')]];
+const SCZ=[
+{s:'隨機抽一人，是**女性而且買過**這個品牌的機率',o:OQ,a:'j',e:'兩件事同時發生，用全部的人數當分母。',k:{m:'邊際機率只看一件事。這裡有兩件事。',c:'題目沒有說「已知」是女性。'}},
+{s:'**已經知道是女性**，她買過這個品牌的機率',o:OQ,a:'c',e:'已知是女性，分母只剩下女性的人數。',k:{j:'已經知道是女性了，分母還是全部的人嗎？',m:'這裡有一個已知的條件。'}},
+{s:'隨機抽一人，**買過**這個品牌的機率',o:OQ,a:'m',e:'只看一件事，用合計那一欄的人數除以總人數。',k:{j:'這裡只問一件事。',c:'題目沒有給已知的條件。'}},
+{s:'**買過的人裡面**，男性占多少',o:OQ,a:'c',e:'分母是買過的人，已知的條件是「買過」。',k:{j:'分母是全部的人，還是買過的人？',m:'「買過的人裡面」就是條件。'}}];
+const ct4=(a,z)=>{const D=rows([a,z]),A=uq(a),B=uq(z);return{D,A,B,n:D.length,M:A.map(x=>B.map(y=>D.filter(r=>r[a]===x&&r[z]===y).length))}};
+const tb4=s=>table([_('人數'),_('買過'),_('沒買過'),_('合計')],[[_('女'),'116','61','177'],[_('男'),'42','41','83'],[_('合計'),'158','102','260']]);
+const TB=[
+{k:'data',wd:1,i:_('選兩個分組的變數，算出聯合、邊際和條件機率。資料只留在你的電腦。'),a:_('哪一組的條件機率比較高？兩個變數看起來有關係嗎？對店家有什麼用？'),
+ opts:v=>[{y:'var',id:'a',l:_('A：哪一個變數'),f:'q'},...(v.a!=null?[{y:'sel',id:'al',l:_('A 是哪一組'),o:uq(v.a).map(x=>[x,lbl(v.a,x)])}]:[]),{y:'var',id:'b',l:_('B：哪一個變數'),f:'q',x:['a'],d:L=>L.find(j=>/加購|snack/i.test(DS.H[j]))},...(v.b!=null?[{y:'sel',id:'bl',l:_('B 是哪一組'),o:uq(v.b).map(x=>[x,lbl(v.b,x)]),d:uq(v.b)[1]}]:[])],
+ ch:(k,v)=>{if(k==='a')delete v.al;if(k==='b')delete v.bl},
+ run(v){const{A,B,n,M}=ct4(v.a,v.b);if(!n)return _('沒有同時填這兩題的人。');const i=Math.max(0,A.findIndex(x=>String(x)===v.al)),j=Math.max(0,B.findIndex(x=>String(x)===v.bl)),ra=M.map(sum),cb=B.map((_x,q)=>sum(M.map(r=>r[q]))),la=esc(lbl(v.a,A[i])),lz=esc(lbl(v.b,B[j])),pa=ra[i]/n,pb=cb[j]/n,pj=M[i][j]/n,na=n-ra[i],pc=M[i][j]/ra[i],pn=na?(cb[j]-M[i][j])/na:NaN,H=[E1(v.a),...B.map(x=>esc(lbl(v.b,x))),_('合計')],p=x=>F2(x,3),q=(a,z)=>`${a}/${z} = ${p(a/z)}`;
+  return{h:`${full(v.a)} × ${full(v.b)}`,s:_('P(A) = {0}，P(B) = {1}，P(A∩B) = {2}，P(B|A) = {3}',p(pa),p(pb),p(pj),p(pc)),
+  a:H3(_('人數'))+table(H,[...A.map((x,r)=>[esc(lbl(v.a,x)),...M[r],ra[r]]),[_('合計'),...cb,n]])+H3(_('機率（每一格除以總人數）'))+table(H,[...A.map((x,r)=>[esc(lbl(v.a,x)),...M[r].map(c=>p(c/n)),p(ra[r]/n)]),[_('合計'),...cb.map(c=>p(c/n)),'1.000']])+H3(_('A = {0}，B = {1}',la,lz))+table([_('機率'),_('意思'),_('計算')],[['P(A)',_('邊際機率'),q(ra[i],n)],['P(B)',_('邊際機率'),q(cb[j],n)],['P(A∩B)',_('聯合機率：A 和 B 都發生'),q(M[i][j],n)],['P(A∪B)',_('至少一個發生'),`(${ra[i]} + ${cb[j]} − ${M[i][j]})/${n} = ${p(pa+pb-pj)}`],['P(B|A)',_('條件機率：已知 A，B 發生'),q(M[i][j],ra[i])],['P(B|Aᶜ)',_('條件機率：已知不是 A，B 發生'),na?q(cb[j]-M[i][j],na):'—']]),
+  d:stack(A.map((x,r)=>({n:lbl(v.a,x),v:M[r]})),B.map(x=>lbl(v.b,x))),
+  j:[_('已知是「{0}」，「{1}」的機率是 {2}；不是「{3}」時，機率是 {4}。',la,lz,p(pc),la,p(pn)),Math.abs(pc-pn)<.03?_('兩個條件機率很接近，A 和 B 可能是獨立的。'):_('兩個條件機率差了 {0} 個百分點，A 和 B 可能有關係。',F2(Math.abs(pc-pn)*100,1)),_('獨立的檢查：P(A) × P(B) = {0}，P(A∩B) = {1}。兩個數字愈接近，愈像獨立。',p(pa*pb),p(pj)),_('抽樣也會造成一點差異。是不是真的有關係，用第 15 章的卡方檢定判斷。')]}}},
+{k:'steps',i:_('用 260 位受訪者的列聯表，分清楚三種機率。'),q:_('把 260 人當成母體，隨機抽一人。{0}{1}',_('A = 女性，B = 買過味全貝納頌。'),tb4()),end:_('三種機率的差別在分母。聯合機率和邊際機率的分母是全部的人，條件機率的分母是已知的那一組。'),g:()=>stack([{n:_('女'),v:[116,61]},{n:_('男'),v:[42,41]}],[_('買過'),_('沒買過')]),
+ S:[nst(_('聯合機率 P(A∩B)'),_('女性而且買過的機率（三位小數）'),.446,.0011,'P(A∩B) = 116 ÷ 260 = 0.446',x=>near(x,.655,.002)?_('0.655 的分母是女性 177 人。聯合機率的分母是全部的人。'):_('女性而且買過的有 116 人，除以總人數 260。')),
+ nst(_('邊際機率 P(B)'),_('買過的機率（三位小數）'),.608,.0011,'P(B) = 158 ÷ 260 = 0.608',x=>near(x,.446,.002)?_('0.446 只算到女性。男性也有人買過。'):_('買過的合計有 158 人，除以 260。')),
+ nst(_('條件機率 P(B|A)'),_('已知是女性，買過的機率（三位小數）'),.655,.0011,'P(B|A) = 116 ÷ 177 = 0.655',x=>near(x,.446,.002)?_('已經知道是女性，分母要改成 177。'):near(x,.734,.002)?_('116 ÷ 158 是已知買過，她是女性的機率。條件反了。'):_('分母是女性的人數 177。')),
+ nst(_('聯集機率 P(A∪B)'),_('女性或買過的機率（三位小數）'),.842,.0011,'P(A∪B) = (177 + 158 − 116) ÷ 260 = 0.842',x=>x>1?_('機率不會大於 1。女性而且買過的 116 人算了兩次。'):_('177 + 158，再減掉重複的 116，最後除以 260。')),
+ rst(_('A 和 B 獨立嗎？'),_('P(B) = 0.608，P(B|A) = 0.655'),[['y',_('獨立')],['n',_('不獨立')]],'n',_('不獨立。知道是女性之後，買過的機率從 0.608 變成 0.655'),{y:_('獨立的意思是：知道 A 之後，B 的機率不變。這裡有沒有改變？')})]},
+{k:'quiz',i:_('先找分母是誰，再判斷是哪一種機率。')}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

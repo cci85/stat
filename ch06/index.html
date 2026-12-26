@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 6 章 間斷型機率分配</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}#o1 .row label{flex:1 1 130px}#o1 input,#o1 select{width:100%;box-sizing:border-box}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><a href="../" class="sub">← 統計學工具箱首頁</a><button id="lang" lang="en">English</button></div>
+<h1>統計學工具箱｜第 6 章 間斷型機率分配</h1>
+<p class="sub">所有計算都在你的瀏覽器裡完成，不會上傳資料。</p>
+<div class="card fold" id="fold"></div>
+<nav role="tablist" aria-label="練習">
+<button role="tab" id="t1" aria-controls="v1" aria-selected="true">算機率</button>
+<button role="tab" id="t2" aria-controls="v2" aria-selected="false">該用哪一種分配</button>
+<button role="tab" id="t3" aria-controls="v3" aria-selected="false">射擊</button>
+<button role="tab" id="t4" aria-controls="v4" aria-selected="false">提款機</button>
+<button role="tab" id="t5" aria-controls="v5" aria-selected="false">學習自評</button>
+</nav>
+</header>
+<main>
+<section id="v1" role="tabpanel" aria-labelledby="t1"><p>輸入題目的數字，就會算出機率、列出算式並畫圖。講義和考古題都可以用這裡檢查。</p>
+<div class="two"><div><div class="card"><h2>1　輸入題目</h2><div id="o1"></div><div id="m1" aria-live="polite"></div></div><div class="card"><h2>2　算式和結果</h2><div id="a1" aria-live="polite"></div></div></div><div><div class="card draw"><h2>圖</h2><p class="sub">深色是題目要的部分。</p><div id="d1" class="scroll" tabindex="0" aria-label="機率分配圖"></div></div><details class="card"><summary><strong>機率分配表</strong></summary><div id="t1b" class="scroll" tabindex="0" aria-label="機率分配表" style="margin-top:12px"></div></details></div></div>
+<div class="card"><h2>3　寫下你的解讀</h2><p>這是哪一件事的機率？常不常發生？平均會發生幾次？</p><div id="r1"></div><label class="sub" for="x1">你的解讀</label><textarea id="x1" rows="4"></textarea><div class="bar" style="margin:12px 0 0"><button class="main" id="s1">存下這段解讀</button></div><div class="fb" id="e1" aria-live="polite"></div><div id="nt1" style="margin-top:14px"></div></div>
+<div hidden><div id="hint"></div><div id="drop"></div><button id="choose"></button><button id="demo"></button><input type="file" id="file"><div id="lmsg"></div></div>
+</section>
+<section id="v2" role="tabpanel" aria-labelledby="t2" hidden><p>先問三件事：做幾次？次數固定嗎？還是只知道一段時間內的平均？</p><div id="q2"></div></section>
+<section id="v3" role="tabpanel" aria-labelledby="t3" hidden><p>用二項分配，從參數一步一步算到機率。可以用計算機。</p><div class="two"><div><div class="card"><p class="q" style="margin:0">某人射擊的命中率是 0.4，射擊 10 次。</p></div><div id="sp3"></div></div><div class="card draw"><h2>圖</h2><div id="dp3" class="scroll" tabindex="0" aria-label="射擊的機率分配圖"></div></div></div></section>
+<section id="v4" role="tabpanel" aria-labelledby="t4" hidden><p>用波松分配。時間變長時，先換算 λ。可以用計算機。</p><div class="two"><div><div class="card"><p class="q" style="margin:0">某銀行的提款機，10 分鐘內平均有 4 個人來提款。</p></div><div id="sp4"></div></div><div class="card draw"><h2>圖</h2><div id="dp4" class="scroll" tabindex="0" aria-label="提款機的機率分配圖"></div></div></div></section>
+<section id="v5" role="tabpanel" aria-labelledby="t5" hidden></section>
+</main>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"間斷型機率分配":"Discrete probability distributions",
+"我能分辨什麼時候用二項分配，什麼時候用波松分配":"I can tell when to use the binomial distribution and when to use the Poisson distribution",
+"我能算出剛好、最多、至少幾次的機率":"I can calculate the probability of exactly, at most and at least a number of times",
+"我能說明期望值和標準差的意思":"I can explain what the expected value and the standard deviation mean",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"剛好":"exactly",
+"最多":"at most",
+"少於":"fewer than",
+"至少":"at least",
+"超過":"more than",
+"二項分配":"Binomial distribution",
+"波松分配":"Poisson distribution",
+"做固定的 n 次，每次只有成功或失敗，成功的機率都相同，而且彼此獨立。":"You do it a fixed n times. Each time is a success or a failure, the chance of success stays the same, and the trials are independent.",
+"在一段時間或區域內，數一數事件發生幾次。平均的次數和區間的長度成正比。":"You count how many times something happens in a period or an area. The average number is proportional to the length of the interval.",
+"次數 n":"Number of trials n",
+"成功的機率 π（0 到 1）":"Chance of success π (0 to 1)",
+"平均發生幾次":"Average number of times",
+"這是多長的區間":"Length of that interval",
+"題目問多長的區間":"Length of the interval in the question",
+"幾次":"How many times",
+"分配":"Distribution",
+"次數 X":"Number of times X",
+"每一格都要填。":"Fill in every box.",
+"n 要填 1 到 1000 的整數。":"n must be a whole number from 1 to 1000.",
+"π 是機率，要在 0 到 1 之間。40% 請填 0.4。":"π is a probability, so it is between 0 and 1. For 40%, type 0.4.",
+"平均次數和區間長度都要大於 0。":"The average number and the interval lengths must be greater than 0.",
+"λ 太大了（超過 500），請把區間縮短。":"λ is too large (over 500). Use a shorter interval.",
+"題目的區間和平均次數的區間一樣長，λ = {0}。":"The interval in the question is the same length as the one for the average, so λ = {0}.",
+"先換算 λ：{0} × {1} ÷ {2} =":"Convert λ first: {0} × {1} ÷ {2} =",
+"次數要填 0 以上的整數。":"The number of times must be a whole number, 0 or more.",
+"只做 {0} 次，不可能成功 {1} 次。":"With only {0} trials, {1} successes are impossible.",
+"二項分配，n = {0}，π = {1}":"Binomial distribution, n = {0}, π = {1}",
+"波松分配，λ = {0}":"Poisson distribution, λ = {0}",
+"n 很大、π 很小，也可以用波松分配（λ = nπ = {0}）得到很接近的答案。":"n is large and π is small, so the Poisson distribution (λ = nπ = {0}) gives a very close answer.",
+"nπ 和 n(1 − π) 都大於 5，圖形接近鐘形，可以用常態分配近似。":"nπ and n(1 − π) are both greater than 5, so the shape is close to a bell and the normal distribution is a good approximation.",
+"機率小於 0.1%，幾乎不會發生。":"The probability is below 0.1%. It almost never happens.",
+"重複很多次，大約 100 次中有 {0} 次會發生。":"If you repeat this many times, it happens about {0} times in every 100.",
+"量數":"Measure",
+"公式":"Formula",
+"結果":"Result",
+"期望值":"Expected value",
+"標準差":"Standard deviation",
+"{0}，P({1})":"{0}, P({1})",
+"P({0}) {1}，期望值 {2}，標準差 {3}":"P({0}) {1}, expected value {2}, standard deviation {3}",
+"算出來的數字：{0}。":"Numbers you calculated: {0}.",
+"虛線是期望值":"The dashed line is the expected value",
+"機率":"Probability",
+"已存下的解讀":"Readings you have saved",
+"先算出機率，再寫解讀。":"Calculate a probability first, then write your reading.",
+"再多寫一點：這是哪一件事的機率？常不常發生？":"Write a little more: what is this the probability of? Does it happen often?",
+"已加進學習紀錄。":"Added to your learning record.",
+"伯努力分配":"Bernoulli distribution",
+"丟**一次**硬幣，是不是正面":"Toss a coin **once**: is it heads?",
+"只做一次，結果只有是或不是。π = 0.5。":"It is done only once, and the result is yes or no. π = 0.5.",
+"二項分配是做很多次，這裡做幾次？":"The binomial distribution is for many trials. How many are there here?",
+"這裡有沒有一段時間或區域？":"Is there a period of time or an area here?",
+"30 題選擇題，每題 4 個選項，全部用猜的，**答對幾題**":"30 multiple-choice questions with 4 options each, all guessed: **how many are correct?**",
+"固定做 30 次，每次猜對的機率都是 0.25。n = 30，π = 0.25。":"There are 30 fixed trials, and each guess is correct with probability 0.25. n = 30, π = 0.25.",
+"只有一題嗎？":"Is there only one question?",
+"題數是固定的 30 題，每題猜對的機率也知道。":"The number of questions is fixed at 30, and the chance of guessing right is known.",
+"一小時平均接到 6 通電話，某一小時**接到幾通**":"There are 6 phone calls per hour on average: **how many calls** come in one hour?",
+"只知道一段時間內平均幾次，沒有固定的次數。λ = 6。":"Only the average in a period is known. There is no fixed number of trials. λ = 6.",
+"電話可能不只一通。":"There may be more than one call.",
+"一共「試」了幾次？題目有寫 n 嗎？":"How many trials are there? Does the question give n?",
+"20 位顧客中，有幾位會**加購點心**（每位的機率是 0.3）":"Out of 20 customers, how many **add a snack** (the probability is 0.3 for each)?",
+"固定 20 位，每位只有加購或不加購。n = 20，π = 0.3。":"There are 20 fixed customers, and each one adds a snack or does not. n = 20, π = 0.3.",
+"只有一位顧客嗎？":"Is there only one customer?",
+"人數固定是 20 位，每位的機率也知道。":"The number of customers is fixed at 20, and the probability for each is known.",
+"一頁文章平均有 0.5 個錯字，**10 頁共有幾個錯字**":"A page has 0.5 typing errors on average: **how many errors are there in 10 pages?**",
+"只知道平均每頁幾個。10 頁的 λ = 0.5 × 10 = 5。":"Only the average per page is known. For 10 pages, λ = 0.5 × 10 = 5.",
+"錯字可能不只一個。":"There may be more than one error.",
+"10 是頁數，不是「試驗 10 次」。一頁可能有好幾個錯字。":"10 is the number of pages, not 10 trials. One page may have several errors.",
+"看答案":"Show answer",
+"檢查答案":"Check answer",
+"五題都完成了。":"All five questions are finished.",
+"重做一次":"Start again",
+"請先選答案。":"Choose an answer first.",
+"還有 {0} 題。":"{0} more to go.",
+"請填答案。":"Fill in the answer.",
+"步驟 1　寫出參數":"Step 1: Write down the parameters",
+"射擊 10 次，命中率 0.4。π 是多少？":"10 shots, with a hit rate of 0.4. What is π?",
+"n = 10，π = 0.4，X 是命中的次數":"n = 10, π = 0.4, and X is the number of hits",
+"10 是次數 n。π 是每一次命中的機率。":"10 is the number of trials n. π is the chance of a hit on each shot.",
+"機率要在 0 到 1 之間，40% 寫成 0.4。":"A probability is between 0 and 1. Write 40% as 0.4.",
+"π 是每一次命中的機率。":"π is the chance of a hit on each shot.",
+"步驟 2　10 次中命中 3 次，有幾種排列？":"Step 2: In how many orders can 3 of the 10 shots hit?",
+"C(10, 3) = (10 × 9 × 8) ÷ (3 × 2 × 1) = 120 種":"C(10, 3) = (10 × 9 × 8) ÷ (3 × 2 × 1) = 120 orders",
+"720 是 10 × 9 × 8，還要除以 3 × 2 × 1。":"720 is 10 × 9 × 8. Divide it by 3 × 2 × 1.",
+"C(10, 3) = (10 × 9 × 8) ÷ (3 × 2 × 1)。":"C(10, 3) = (10 × 9 × 8) ÷ (3 × 2 × 1).",
+"步驟 3　剛好命中 3 次的機率（四位小數）":"Step 3: Probability of exactly 3 hits (four decimals)",
+"0.0018 只是其中一種排列的機率，還要乘 120。":"0.0018 is the probability of just one order. Multiply it by 120.",
+"命中 3 次就有 7 次沒命中，次方不要對調。":"With 3 hits there are 7 misses. Do not swap the powers.",
+"0.4³ = 0.064，0.6⁷ = 0.02799，三個數字相乘。":"0.4³ = 0.064 and 0.6⁷ = 0.02799. Multiply the three numbers.",
+"步驟 4　命中至少 3 次，怎麼算比較快？":"Step 4: What is the quick way to get at least 3 hits?",
+"至少 3 次包含 3、4、5、…、10 次":"At least 3 means 3, 4, 5, …, 10 hits",
+"請選一個。":"Choose one answer.",
+"P(X ≥ 3) = 1 − P(X ≤ 2)，只要扣掉 0、1、2 次":"P(X ≥ 3) = 1 − P(X ≤ 2). Only 0, 1 and 2 hits are taken away",
+"這樣會把 3 次也扣掉。至少 3 次包含 3 次。":"This takes away 3 hits as well. At least 3 includes 3.",
+"這只是剛好 3 次，沒有包含 4 次以上。":"This is exactly 3 only. It leaves out 4 and more.",
+"步驟 5　算出至少 3 次的機率（四位小數）":"Step 5: Probability of at least 3 hits (four decimals)",
+"已知 P(X ≤ 2) = 0.1673，P(X ≥ 3)":"P(X ≤ 2) = 0.1673 is given. P(X ≥ 3)",
+"0.1673 是最多 2 次的機率，用 1 減掉它。":"0.1673 is the probability of at most 2 hits. Subtract it from 1.",
+"用 1 減掉 0.1673。":"Subtract 0.1673 from 1.",
+"步驟 6　平均會命中幾次？":"Step 6: How many hits are there on average?",
+"期望值 E(X)":"Expected value E(X)",
+"E(X) = nπ = 10 × 0.4 = 4 次":"E(X) = nπ = 10 × 0.4 = 4 hits",
+"2.4 是變異數 nπ(1 − π)。":"2.4 is the variance nπ(1 − π).",
+"期望值 = n × π。":"Expected value = n × π.",
+"步驟 1　10 分鐘內的 λ":"Step 1: λ for 10 minutes",
+"10 分鐘平均 4 個人來提款。λ 是多少？":"On average 4 people come in 10 minutes. What is λ?",
+"10 分鐘的 λ = 4":"λ = 4 for 10 minutes",
+"0.4 是每 1 分鐘的平均。題目問的是 10 分鐘。":"0.4 is the average per minute. The question is about 10 minutes.",
+"λ 就是那段時間內的平均次數。":"λ is the average number in that period.",
+"步驟 2　10 分鐘內剛好 5 個人（四位小數）":"Step 2: Exactly 5 people in 10 minutes (four decimals)",
+"還要除以 5! = 120。":"Now divide by 5! = 120.",
+"機率不會大於 1，檢查有沒有乘上 e⁻⁴。":"A probability is never above 1. Check that you multiplied by e⁻⁴.",
+"e⁻⁴ = 0.018316，4⁵ = 1024，5! = 120。":"e⁻⁴ = 0.018316, 4⁵ = 1024, 5! = 120.",
+"步驟 3　半小時內的 λ":"Step 3: λ for half an hour",
+"時間變成 30 分鐘，λ 是多少？":"The period is now 30 minutes. What is λ?",
+"半小時是 10 分鐘的 3 倍，λ = 4 × 3 = 12":"Half an hour is 3 times 10 minutes, so λ = 4 × 3 = 12",
+"時間變成 3 倍，平均人數也要跟著變。":"The period is 3 times as long, so the average number changes too.",
+"30 分鐘是 10 分鐘的幾倍？":"How many times 10 minutes is 30 minutes?",
+"步驟 4　半小時內剛好 6 個人（四位小數）":"Step 4: Exactly 6 people in half an hour (four decimals)",
+"P(X = 6) = 0.0255，平均會來 12 個人，只來 6 個人很少見":"P(X = 6) = 0.0255. On average 12 people come, so only 6 is rare",
+"0.1042 用的是 λ = 4，半小時要用 12。":"0.1042 uses λ = 4. For half an hour, use 12.",
+"e⁻¹² = 0.000006144，12⁶ = 2985984，6! = 720。":"e⁻¹² = 0.000006144, 12⁶ = 2985984, 6! = 720.",
+"步驟 5　10 分鐘內至少 3 個人（四位小數）":"Step 5: At least 3 people in 10 minutes (four decimals)",
+"已知 λ = 4 時 P(X ≤ 2) = 0.2381，P(X ≥ 3)":"With λ = 4, P(X ≤ 2) = 0.2381 is given. P(X ≥ 3)",
+"0.2381 是最多 2 個人的機率，用 1 減掉它。":"0.2381 is the probability of at most 2 people. Subtract it from 1.",
+"至少 3 個人，要扣掉 0、1、2 個人。":"For at least 3 people, take away 0, 1 and 2 people.",
+"做完第一步，就會畫出分配圖。":"The distribution appears after the first step.",
+"二項分配，n = 10，π = 0.4":"Binomial distribution, n = 10, π = 0.4",
+"看到「至少」，先想要扣掉哪幾次。圖上的深色部分，就是至少命中 3 次的機率。":"When you see \"at least\", first think about which numbers to take away. The dark part of the chart is the probability of at least 3 hits.",
+"區間變長，λ 要先換算，再代入公式。這是最容易忘記的一步。":"When the interval gets longer, convert λ before using the formula. This step is the easiest one to forget.",
+"完成":"Finished",
+"無":"none",
+"### 算機率":"### Calculate a probability",
+"**{0}**（{1}）":"**{0}** ({1})",
+"- 算出來的數字：{0}":"- Numbers calculated: {0}",
+"- 自己寫的解讀：{0}":"- Own reading: {0}",
+"執行過程：":"Steps taken:",
+"- {0}　{1}":"- {0}　{1}",
+"### 該用哪一種分配":"### Which distribution fits?",
+"：沒有做完":": not finished",
+"第 {0} 次作答（{1}）{2}":"Attempt {0} ({1}){2}",
+"| 題目 | 選錯過的答案 | 適合的分配 |":"| Question | Wrong answers chosen | Suitable distribution |",
+"看過答案。":"Looked at the answers.",
+"### 射擊（二項分配）":"### Shooting (binomial distribution)",
+"### 提款機（波松分配）":"### Cash machine (Poisson distribution)",
+"| 步驟 | 答錯過的答案 | 結果 | 最後的答案 |":"| Step | Wrong answers given | Result | Final answer |",
+"看過答案（答錯 {0} 次）":"looked at the answer (wrong {0} time(s))",
+"答錯 {0} 次":"wrong {0} time(s)",
+"一次答對":"correct on the first try",
+"還沒答對":"not answered correctly yet",
+"做完了":"finished",
+"還沒做完":"not finished",
+"算機率寫了 {0} 段解讀；該用哪一種分配：{1}；射擊：{2}；提款機：{3}。":"Calculate a probability: {0} readings written; which distribution fits: {1}; shooting: {2}; cash machine: {3}.",
+"← 統計學工具箱首頁":"← Statistics Toolbox home",
+"統計學工具箱｜第 6 章 間斷型機率分配":"Statistics toolbox | Chapter 6 Discrete probability distributions",
+"所有計算都在你的瀏覽器裡完成，不會上傳資料。":"All calculations are done in your browser. No data are uploaded.",
+"算機率":"Calculate a probability",
+"該用哪一種分配":"Which distribution fits?",
+"射擊":"Shooting",
+"提款機":"Cash machine",
+"學習自評":"Self-assessment",
+"輸入題目的數字，就會算出機率、列出算式並畫圖。講義和考古題都可以用這裡檢查。":"Type the numbers from the question to get the probability, the working and a chart. Use it to check the handout and past exam questions.",
+"1　輸入題目":"1 Enter the question",
+"2　算式和結果":"2 Working and result",
+"圖":"Chart",
+"深色是題目要的部分。":"The dark part is what the question asks for.",
+"機率分配表":"Table of probabilities",
+"3　寫下你的解讀":"3. Write your reading",
+"這是哪一件事的機率？常不常發生？平均會發生幾次？":"What is this the probability of? Does it happen often? How many times does it happen on average?",
+"你的解讀":"Your reading",
+"存下這段解讀":"Save this reading",
+"先問三件事：做幾次？次數固定嗎？還是只知道一段時間內的平均？":"Ask three things first: How many times? Is the number fixed? Or is only the average in a period known?",
+"用二項分配，從參數一步一步算到機率。可以用計算機。":"Use the binomial distribution and go from the parameters to the probability step by step. You may use a calculator.",
+"某人射擊的命中率是 0.4，射擊 10 次。":"Someone hits the target with probability 0.4 and shoots 10 times.",
+"用波松分配。時間變長時，先換算 λ。可以用計算機。":"Use the Poisson distribution. When the period gets longer, convert λ first. You may use a calculator.",
+"某銀行的提款機，10 分鐘內平均有 4 個人來提款。":"At a bank's cash machine, 4 people come in 10 minutes on average.",
+"練習":"Exercises",
+"機率分配圖":"Probability distribution chart",
+"射擊的機率分配圖":"Probability distribution for shooting",
+"提款機的機率分配圖":"Probability distribution for the cash machine"};
+</script>
+<script src="../stat-core.js"></script>
+<script>
+/* ===== 第 6 章 間斷型機率分配 ===== */
+const NAMEZ='間斷型機率分配',SV=['我能分辨什麼時候用二項分配，什麼時候用波松分配','我能算出剛好、最多、至少幾次的機率','我能說明期望值和標準差的意思','這一章的練習對我有幫助'];
+const num=k=>{const v=$(k).value.trim();return v===''?null:Number(v)},near=(a,c,e=.00051)=>Math.abs(a-c)<=e,p4=x=>x>0&&x<.00005?'< 0.0001':x<1&&x>.99995?'> 0.9999':x.toFixed(4),eq=s=>/^[<>]/.test(s)?s:'= '+s,g6=x=>String(+x.toPrecision(6));
+const LF=[0];const lf=n=>{for(let i=LF.length;i<=n;i++)LF[i]=LF[i-1]+Math.log(i);return LF[n]};
+const pB=(k,n,p)=>k<0||k>n?0:p===0?+(k===0):p===1?+(k===n):Math.exp(lf(n)-lf(k)-lf(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p)),pP=(k,l)=>k<0?0:Math.exp(-l+k*Math.log(l)-lf(k));
+
+/* ===== 算機率 ===== */
+const OPS=[['eq',_('剛好')],['le',_('最多')],['lt',_('少於')],['ge',_('至少')],['gt',_('超過')]],SG={eq:'=',le:'≤',lt:'<',ge:'≥',gt:'>'},hit=(o,x,k)=>o==='eq'?x===k:o==='le'?x<=k:o==='lt'?x<k:o==='ge'?x>=k:x>k;
+let D1='b',R1=null,lt=null,moved=0;
+/* 停下來 1.2 秒，才把這次計算寫進執行過程 */
+function lg1(){clearTimeout(lt);if(!moved||!R1)return;const x=R1.h.split('P(')[0]+R1.s;lt=setTimeout(()=>{const l=REC.p1.log;if(l.length&&l[l.length-1][1]===x)return;l.push([Date.now(),x]);if(l.length>300)l.splice(0,l.length-300);touch()},1200)}
+function form1(){$('#o1').innerHTML=`<fieldset><legend>${_('分配')}</legend><div class="pick" style="margin:0" id="dk">${[['b',_('二項分配')],['p',_('波松分配')]].map(([k,t])=>`<button type="button" data-d="${k}" ${k===D1?'aria-current="true"':''}>${t}</button>`).join('')}</div></fieldset><p class="sub">${D1==='b'?_('做固定的 n 次，每次只有成功或失敗，成功的機率都相同，而且彼此獨立。'):_('在一段時間或區域內，數一數事件發生幾次。平均的次數和區間的長度成正比。')}</p><div class="row">${D1==='b'?inp('bn',_('次數 n'),10)+inp('bp',_('成功的機率 π（0 到 1）'),.4):inp('pm',_('平均發生幾次'),4)+inp('pa',_('這是多長的區間'),10)+inp('pt',_('題目問多長的區間'),10)}</div><div class="row" style="margin-top:12px"><label>${_('次數 X')}<br><select id="op">${OPS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>${inp('kx',_('幾次'),3)}</div>`;
+ $('#dk').onclick=e=>{const x=e.target.closest('button');if(x&&x.dataset.d!==D1){D1=x.dataset.d;moved=1;form1()}};$('#o1').oninput=()=>{moved=1;calc()};calc()}
+const inp=(i,l,v='')=>`<label>${l}<br><input type="number" step="any" id="${i}" value="${v}"></label>`,int=x=>Number.isInteger(x)&&x>=0;
+function calc(){const bad=m=>{R1=null;$('#m1').innerHTML=`<p class="warn">${m}</p>`;$('#a1').innerHTML=$('#d1').innerHTML=$('#t1b').innerHTML=$('#r1').innerHTML=''};$('#m1').innerHTML='';
+ const o=$('#op').value,k=num('#kx');let n,p,l,T='',f,mu,va;
+ if(D1==='b'){n=num('#bn');p=num('#bp');if(n===null||p===null||k===null)return bad(_('每一格都要填。'));if(!int(n)||n<1||n>1000)return bad(_('n 要填 1 到 1000 的整數。'));if(!(p>=0&&p<=1))return bad(_('π 是機率，要在 0 到 1 之間。40% 請填 0.4。'));f=x=>pB(x,n,p);mu=n*p;va=mu*(1-p)}
+ else{const m=num('#pm'),a=num('#pa'),t=num('#pt');if([m,a,t,k].includes(null))return bad(_('每一格都要填。'));if(!(m>0&&a>0&&t>0))return bad(_('平均次數和區間長度都要大於 0。'));l=m*t/a;if(l>500)return bad(_('λ 太大了（超過 500），請把區間縮短。'));T=a===t?`<p>${_('題目的區間和平均次數的區間一樣長，λ = {0}。',g6(l))}</p>`:`<p>${_('先換算 λ：{0} × {1} ÷ {2} =',g6(m),g6(t),g6(a))} <strong>${g6(l)}</strong></p>`;f=x=>pP(x,l);mu=va=l}
+ if(!int(k))return bad(_('次數要填 0 以上的整數。'));if(D1==='b'&&k>n)return bad(_('只做 {0} 次，不可能成功 {1} 次。',n,k));
+ const top=D1==='b'?n:Math.max(k+1,Math.ceil(l+12*Math.sqrt(l)+20));lf(top+1);const F=x=>{let s=0;for(let i=0;i<=x;i++)s+=f(i);return Math.min(1,s)},E=`X ${SG[o]} ${k}`,sum=(a,z)=>z<a?'0':z-a<4?Array.from({length:z-a+1},(_x,i)=>`P(X = ${a+i})`).join(' + '):`P(X = ${a}) + P(X = ${a+1}) + … + P(X = ${z})`;
+ let P,L=[];const one=x=>D1==='b'?`C(${n}, ${x}) × ${g6(p)}<sup>${x}</sup> × ${g6(1-p)}<sup>${n-x}</sup>`:`e<sup>−${g6(l)}</sup> × ${g6(l)}<sup>${x}</sup> ÷ ${x}!`;
+ if(o==='eq'){P=f(k);L=[`P(X = ${k}) = ${one(k)}`]}
+ else if(o==='le'||o==='lt'){const z=o==='le'?k:k-1;P=z<0?0:F(z);L=o==='lt'?[`P(X < ${k}) = P(X ≤ ${z})`,`= ${sum(0,z)}`]:[`P(X ≤ ${k}) = ${sum(0,z)}`]}
+ else{const z=o==='ge'?k-1:k,q=z<0?0:F(z);P=Math.max(0,1-q);if(P<1e-9&&q<1.0001){let s=0;for(let i=z+1;i<=top;i++)s+=f(i);P=s}L=[`P(X ${SG[o]} ${k}) = 1 − P(X ≤ ${z})`,`= 1 − ${p4(q).replace(/^[<>] /,'')}`]}
+ const res=eq(p4(P)),sd=Math.sqrt(va),dn=D1==='b'?_('二項分配，n = {0}，π = {1}',n,g6(p)):_('波松分配，λ = {0}',g6(l)),W=[];
+ if(D1==='b'&&p>0&&p<=.05&&n>=20)W.push(_('n 很大、π 很小，也可以用波松分配（λ = nπ = {0}）得到很接近的答案。',g6(mu)));if(D1==='b'&&p>.05&&p<.95&&n*p>5&&n*(1-p)>5)W.push(_('nπ 和 n(1 − π) 都大於 5，圖形接近鐘形，可以用常態分配近似。'));
+ $('#a1').innerHTML=`${T}<p class="calc">${L.join('<br>')}<br><strong>${res}</strong></p><p>${(P*100<.1&&P>0)?_('機率小於 0.1%，幾乎不會發生。'):_('重複很多次，大約 100 次中有 {0} 次會發生。',r2(P*100,1))}</p><table class="nowrap"><tr><th scope="col">${_('量數')}</th><th scope="col">${_('公式')}</th><th scope="col">${_('結果')}</th></tr><tr><td>${_('期望值')}</td><td>${D1==='b'?'nπ':'λ'}</td><td>${r2(mu,4)}</td></tr><tr><td>${_('標準差')}</td><td>${D1==='b'?'√(nπ(1 − π))':'√λ'}</td><td>${r2(sd,4)}</td></tr></table>${W.map(x=>`<p class="sub" style="margin:10px 0 0">${x}</p>`).join('')}`;
+ const all=D1==='b'&&n<=25,a0=all?0:Math.max(0,Math.floor(Math.min(mu-4*sd,k))),z0=all?n:Math.min(D1==='b'?n:1e9,Math.max(6,Math.ceil(Math.max(mu+4*sd,k)))),xs=Array.from({length:z0-a0+1},(_x,i)=>a0+i);
+ $('#d1').innerHTML=pmf(xs,xs.map(f),x=>hit(o,x,k),mu,`P(${E}) ${res}`);
+ const nm=xs.length>40?xs.filter(x=>Math.abs(x-k)<=15||Math.abs(x-mu)<=5):xs;let pv=null;$('#t1b').innerHTML=`<table class="nowrap"><tr><th scope="col">x</th><th scope="col">P(X = x)</th><th scope="col">P(X ≤ x)</th></tr>${nm.map(x=>{const gap=pv!==null&&x!==pv+1?'<tr><td>…</td><td>…</td><td>…</td></tr>':'';pv=x;const h=hit(o,x,k);return gap+`<tr${h?' class="hit"':''}><td>${x}</td><td>${p4(f(x))}</td><td>${p4(F(x))}</td></tr>`}).join('')}</table>`;
+ R1={h:_('{0}，P({1})',dn,E),s:_('P({0}) {1}，期望值 {2}，標準差 {3}',E,res,r2(mu,4),r2(sd,4))};$('#r1').innerHTML=`<p class="sub">${_('算出來的數字：{0}。',esc(R1.s))}</p>`;lg1()}
+/* 分配圖：刻度到小數 4 位 */
+function pmf(xs,v,on,mu,lab){const hi=Math.max(...v)*1.12,w=560,h=330,L=62,B=h-56,T=ticks(0,hi,5),Y=y=>B-y/hi*(B-40),n=xs.length,X=i=>L+(i+.5)/n*(w-L-20),W=Math.min(46,(w-L-20)/n*.72),sk=Math.ceil(n/14),mx=L+(mu-xs[0]+.5)/n*(w-L-20);
+ return sv(w,h,T.map(t=>`<line x1="${L}" x2="${w-20}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/>`+tx(L-7,Y(t)+5,+t.toFixed(5),END)).join('')+`<line x1="${L}" x2="${w-20}" y1="${B}" y2="${B}" stroke="var(--gl)" stroke-width="1.5"/>`+v.map((y,i)=>`<rect x="${X(i)-W/2}" y="${Y(y)}" width="${W}" height="${Math.max(0,B-Y(y))}" fill="${on(xs[i])?'var(--s)':'var(--sbg)'}" stroke="var(--s)" stroke-width="1"/>`+(n<=11&&y>=.0005?tx(X(i),Y(y)-5,y.toFixed(3),MID+' font-size="13" '+HALO):'')+(i%sk?'':tx(X(i),B+20,xs[i],MID))).join('')+`<line x1="${mx}" x2="${mx}" y1="34" y2="${B}" stroke="var(--p)" stroke-width="2" stroke-dasharray="6 4"/>`+tx(w-20,18,_('虛線是期望值'),END)+tx(10,18,_('機率'))+tx((L+w-20)/2,h-8,_('次數 X'),MID),lab)}
+function draft1(){const L=REC.p1.nt;$('#nt1').innerHTML=L.length?`<h3>${_('已存下的解讀')}</h3>${L.map(x=>`<p><strong>${esc(x.h)}</strong><br>${esc(x.s)}<br>${esc(x.x)}</p>`).join('')}`:''}
+function save1(){const x=$('#x1').value.trim();if(!R1)return say('#e1',_('先算出機率，再寫解讀。'));if(x.length<8)return say('#e1',_('再多寫一點：這是哪一件事的機率？常不常發生？'));REC.p1.nt.push({t:Date.now(),h:R1.h,s:R1.s,x});$('#x1').value='';say('#e1',_('已加進學習紀錄。'),1);draft1();touch()}
+
+/* ===== 該用哪一種分配 ===== */
+const MN={e:_('伯努力分配'),b:_('二項分配'),p:_('波松分配')},SCZ=[
+{s:'丟**一次**硬幣，是不是正面',a:'e',e:'只做一次，結果只有是或不是。π = 0.5。',k:{b:'二項分配是做很多次，這裡做幾次？',p:'這裡有沒有一段時間或區域？'}},
+{s:'30 題選擇題，每題 4 個選項，全部用猜的，**答對幾題**',a:'b',e:'固定做 30 次，每次猜對的機率都是 0.25。n = 30，π = 0.25。',k:{e:'只有一題嗎？',p:'題數是固定的 30 題，每題猜對的機率也知道。'}},
+{s:'一小時平均接到 6 通電話，某一小時**接到幾通**',a:'p',e:'只知道一段時間內平均幾次，沒有固定的次數。λ = 6。',k:{e:'電話可能不只一通。',b:'一共「試」了幾次？題目有寫 n 嗎？'}},
+{s:'20 位顧客中，有幾位會**加購點心**（每位的機率是 0.3）',a:'b',e:'固定 20 位，每位只有加購或不加購。n = 20，π = 0.3。',k:{e:'只有一位顧客嗎？',p:'人數固定是 20 位，每位的機率也知道。'}},
+{s:'一頁文章平均有 0.5 個錯字，**10 頁共有幾個錯字**',a:'p',e:'只知道平均每頁幾個。10 頁的 λ = 0.5 × 10 = 5。',k:{e:'錯字可能不只一個。',b:'10 是頁數，不是「試驗 10 次」。一頁可能有好幾個錯字。'}}];
+const SC=SCZ.map(x=>({s:_(x.s),e:_(x.e),a:x.a,k:Object.fromEntries(Object.entries(x.k).map(([k,v])=>[k,_(v)]))})),bold=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'),rad=(n,L)=>L.map(([k,v])=>`<label class="opt"><input type="radio" name="${n}" value="${k}"><span>${v}</span></label>`).join('');
+let q2=[],at2=null,tr2=0;
+function start2(){q2=SC.map(()=>null);at2=null;tr2=0;draw2()}
+function draw2(msg){const done=q2.every((z,i)=>z===SC[i].a);$('#q2').innerHTML=`<form class="card" id="f2">${SC.map((x,i)=>{const ok=q2[i]===x.a;return`<fieldset class="jd"><legend>${i+1}. ${bold(x.s)}</legend>${ok?`<p class="okl" style="margin:0"><strong>${MN[x.a]}</strong><br>${x.e}</p>`:`<div class="five">${rad('m'+i,Object.entries(MN))}</div>${q2[i]?`<div class="fb no">${x.k[q2[i]]}</div>`:''}`}</fieldset>`}).join('')}${done?'':`<div class="bar" style="margin:14px 0 0"><button class="main">${_('檢查答案')}</button>${tr2>1?`<button type="button" id="z2">${_('看答案')}</button>`:''}</div>`}<div class="${done?'fb ok':'fb no'}" id="e2" aria-live="polite">${done?_('五題都完成了。'):msg||''}</div>${done?`<button type="button" id="r2b">${_('重做一次')}</button>`:''}</form>`;
+ SC.forEach((x,i)=>{if(q2[i]&&q2[i]!==x.a){const e=$(`input[name="m${i}"][value="${q2[i]}"]`);if(e)e.checked=true}});
+ const rec=()=>{if(!at2){at2={t:Date.now(),w:SC.map(()=>[])};REC.p2.push(at2)}};
+ $('#f2').onsubmit=e=>{e.preventDefault();const z=SC.map((x,i)=>q2[i]===x.a?x.a:val('m'+i));if(!z.some((v,i)=>v&&q2[i]!==SC[i].a))return $('#e2').textContent=_('請先選答案。');rec();z.forEach((v,i)=>{if(v&&v!==SC[i].a&&!at2.w[i].includes(v))at2.w[i].push(v)});q2=z;tr2++;at2.d=q2.every((v,i)=>v===SC[i].a)?1:0;touch();const n=q2.filter((v,i)=>v!==SC[i].a).length;draw2(n?_('還有 {0} 題。',n):'');$('#e2').scrollIntoView({block:'nearest'})};
+ if($('#z2'))$('#z2').onclick=()=>{rec();at2.sh=1;at2.d=1;q2=SC.map(x=>x.a);touch();draw2()};if($('#r2b'))$('#r2b').onclick=()=>{start2();scrollTo(0,0)}}
+
+/* ===== 一步一步：射擊、提款機 ===== */
+const st1=(id,l,ok,m,hint)=>({f:()=>`<div class="row">${inp(id,l)}</div>`,c:()=>{const x=num('#'+id);if(x===null)return['?',_('請填答案。')];const h=hint(x);return near(x,ok)?[1,m]:[0,h]},p:()=>$('#'+id).value,z:()=>m});
+const RQ=[['a','1 − P(X ≤ 3)'],['b','1 − P(X ≤ 2)'],['c','P(X = 3)']];
+const STP={
+p3:[
+ {h:_('步驟 1　寫出參數'),...st1('i1',_('射擊 10 次，命中率 0.4。π 是多少？'),.4,_('n = 10，π = 0.4，X 是命中的次數'),x=>x===10?_('10 是次數 n。π 是每一次命中的機率。'):x===40?_('機率要在 0 到 1 之間，40% 寫成 0.4。'):_('π 是每一次命中的機率。'))},
+ {h:_('步驟 2　10 次中命中 3 次，有幾種排列？'),...st1('i1','C(10, 3)',120,_('C(10, 3) = (10 × 9 × 8) ÷ (3 × 2 × 1) = 120 種'),x=>x===720?_('720 是 10 × 9 × 8，還要除以 3 × 2 × 1。'):_('C(10, 3) = (10 × 9 × 8) ÷ (3 × 2 × 1)。'))},
+ {h:_('步驟 3　剛好命中 3 次的機率（四位小數）'),...st1('i1','P(X = 3) = 120 × 0.4³ × 0.6⁷',.215,'P(X = 3) = 120 × 0.064 × 0.02799 = 0.2150',x=>near(x,.0018,.0001)?_('0.0018 只是其中一種排列的機率，還要乘 120。'):near(x,.0425,.0006)?_('命中 3 次就有 7 次沒命中，次方不要對調。'):_('0.4³ = 0.064，0.6⁷ = 0.02799，三個數字相乘。'))},
+ {h:_('步驟 4　命中至少 3 次，怎麼算比較快？'),f:()=>`<fieldset><legend class="sub">${_('至少 3 次包含 3、4、5、…、10 次')}</legend>${rad('rp',RQ)}</fieldset>`,c:()=>{const z=val('rp');if(!z)return['?',_('請選一個。')];return z==='b'?[1,_('P(X ≥ 3) = 1 − P(X ≤ 2)，只要扣掉 0、1、2 次')]:[0,z==='a'?_('這樣會把 3 次也扣掉。至少 3 次包含 3 次。'):_('這只是剛好 3 次，沒有包含 4 次以上。')]},p:()=>RQ.find(x=>x[0]===val('rp'))[1],z:()=>_('P(X ≥ 3) = 1 − P(X ≤ 2)，只要扣掉 0、1、2 次')},
+ {h:_('步驟 5　算出至少 3 次的機率（四位小數）'),...st1('i1',_('已知 P(X ≤ 2) = 0.1673，P(X ≥ 3)'),.8327,'P(X ≥ 3) = 1 − 0.1673 = 0.8327',x=>near(x,.1673)?_('0.1673 是最多 2 次的機率，用 1 減掉它。'):_('用 1 減掉 0.1673。'))},
+ {h:_('步驟 6　平均會命中幾次？'),...st1('i1',_('期望值 E(X)'),4,_('E(X) = nπ = 10 × 0.4 = 4 次'),x=>near(x,2.4,.001)?_('2.4 是變異數 nπ(1 − π)。'):_('期望值 = n × π。'))}],
+p4:[
+ {h:_('步驟 1　10 分鐘內的 λ'),...st1('j1',_('10 分鐘平均 4 個人來提款。λ 是多少？'),4,_('10 分鐘的 λ = 4'),x=>x===.4?_('0.4 是每 1 分鐘的平均。題目問的是 10 分鐘。'):_('λ 就是那段時間內的平均次數。'))},
+ {h:_('步驟 2　10 分鐘內剛好 5 個人（四位小數）'),...st1('j1','P(X = 5) = e⁻⁴ × 4⁵ ÷ 5!',.1563,'P(X = 5) = 0.018316 × 1024 ÷ 120 = 0.1563',x=>near(x,18.755,.05)?_('還要除以 5! = 120。'):x>1?_('機率不會大於 1，檢查有沒有乘上 e⁻⁴。'):_('e⁻⁴ = 0.018316，4⁵ = 1024，5! = 120。'))},
+ {h:_('步驟 3　半小時內的 λ'),...st1('j1',_('時間變成 30 分鐘，λ 是多少？'),12,_('半小時是 10 分鐘的 3 倍，λ = 4 × 3 = 12'),x=>x===4?_('時間變成 3 倍，平均人數也要跟著變。'):_('30 分鐘是 10 分鐘的幾倍？'))},
+ {h:_('步驟 4　半小時內剛好 6 個人（四位小數）'),...st1('j1','P(X = 6) = e⁻¹² × 12⁶ ÷ 6!',.0255,_('P(X = 6) = 0.0255，平均會來 12 個人，只來 6 個人很少見'),x=>near(x,.1042)?_('0.1042 用的是 λ = 4，半小時要用 12。'):_('e⁻¹² = 0.000006144，12⁶ = 2985984，6! = 720。'))},
+ {h:_('步驟 5　10 分鐘內至少 3 個人（四位小數）'),...st1('j1',_('已知 λ = 4 時 P(X ≤ 2) = 0.2381，P(X ≥ 3)'),.7619,'P(X ≥ 3) = 1 − 0.2381 = 0.7619',x=>near(x,.2381)?_('0.2381 是最多 2 個人的機率，用 1 減掉它。'):_('至少 3 個人，要扣掉 0、1、2 個人。'))}]};
+const W0=()=>({s:0,lg:[],at:null,tr:0}),WK={p3:W0(),p4:W0()},R=(a,z)=>Array.from({length:z-a+1},(_x,i)=>a+i);
+function rcs(k,p,r,m){const w=WK[k];if(!w.at){w.at={t:Date.now(),st:[]};REC[k].push(w.at)}const s=w.at.st[w.s]=w.at.st[w.s]||{w:[]};if(r===0)s.w.push(p);else{s.a=m;if(r===2)s.sh=1;if(w.s===STP[k].length-1)w.at.d=1}touch()}
+function side(k){const s=WK[k].s,e=$('#d'+k),B=x=>pB(x,10,.4),Q=l=>x=>pP(x,l),n0=`<p class="sub" style="margin:0">${_('做完第一步，就會畫出分配圖。')}</p>`;if(!s)return e.innerHTML=n0;
+ if(k==='p3'){const x=R(0,10);e.innerHTML=pmf(x,x.map(B),s<3?()=>0:s<5?v=>v===3:v=>v>=3,4,_('二項分配，n = 10，π = 0.4'))}
+ else{const l=s===3||s===4?12:4,x=R(0,l===12?24:12);e.innerHTML=`<p class="sub" style="margin:0 0 8px">λ = ${l}</p>`+pmf(x,x.map(Q(l)),s===2?v=>v===5:s===4?v=>v===6:s===5?v=>v>=3:()=>0,l,_('波松分配，λ = {0}',l))}}
+function steps(k,focus){const w=WK[k],S=STP[k],e=$('#s'+k);w.tr=0;e.innerHTML=w.lg.map((l,i)=>`<div class="card done"><h3>${S[i].h}</h3><p style="margin:0">${esc(l)}</p></div>`).join('')+(w.s<S.length?`<form class="card"><h3 tabindex="-1">${S[w.s].h}</h3>${S[w.s].f()}<div class="bar" style="margin:14px 0 0"><button class="main">${_('檢查答案')}</button><button type="button" class="zz" hidden>${_('看答案')}</button></div><div class="fb" aria-live="polite"></div></form>`:`<div class="card" tabindex="-1" id="e${k}"><h2>${_('完成')}</h2><p>${k==='p3'?_('看到「至少」，先想要扣掉哪幾次。圖上的深色部分，就是至少命中 3 次的機率。'):_('區間變長，λ 要先換算，再代入公式。這是最容易忘記的一步。')}</p><button id="r${k}">${_('重做一次')}</button></div>`);
+ if(w.s<S.length){const f=e.querySelector('form'),fb=f.querySelector('.fb'),nx=m=>{w.lg.push(m);w.s++;steps(k,1)};f.onsubmit=v=>{v.preventDefault();const[r,m]=S[w.s].c();fb.className='fb no';if(r==='?')return fb.textContent=m;rcs(k,S[w.s].p(),r,m);if(r)return nx(m);fb.textContent=m;if(++w.tr>1)f.querySelector('.zz').hidden=false};f.querySelector('.zz').onclick=()=>{const m=S[w.s].z();rcs(k,'',2,m);nx(m)}}
+ else $('#r'+k).onclick=()=>{WK[k]=W0();steps(k);scrollTo(0,0)};side(k);if(focus)(w.s<S.length?e.querySelector('form h3'):$('#e'+k)).focus()}
+
+/* ===== 學習紀錄 ===== */
+function md(){const L=[],ms=w=>w.length?w.map(cel).join('<br>'):b('無');
+ if(REC.p1.nt.length||REC.p1.log.length){L.push('',b('### 算機率'));REC.p1.nt.forEach(x=>L.push('',b('**{0}**（{1}）',cel(x.h),tm(x.t)),'',b('- 算出來的數字：{0}',cel(x.s)),b('- 自己寫的解讀：{0}',cel(x.x))));if(REC.p1.log.length)L.push('',b('執行過程：'),'',...REC.p1.log.map(([t,s])=>b('- {0}　{1}',tm(t),cel(s))))}
+ if(REC.p2.length){L.push('',b('### 該用哪一種分配'));REC.p2.forEach((a,n)=>{L.push('',b('第 {0} 次作答（{1}）{2}',n+1,tm(a.t),a.d?'':b('：沒有做完')),'',b('| 題目 | 選錯過的答案 | 適合的分配 |'),'| --- | --- | --- |');SCZ.forEach((x,i)=>L.push(`| ${b(x.s)} | ${ms(a.w[i].map(z=>MN[z]))} | ${MN[x.a]} |`));if(a.sh)L.push('',b('看過答案。'))})}
+ for(const k of['p3','p4'])if(REC[k].length){L.push('',k==='p3'?b('### 射擊（二項分配）'):b('### 提款機（波松分配）'));REC[k].forEach((a,n)=>{L.push('',b('第 {0} 次作答（{1}）{2}',n+1,tm(a.t),a.d?'':b('：沒有做完')),'',b('| 步驟 | 答錯過的答案 | 結果 | 最後的答案 |'),'| --- | --- | --- | --- |');a.st.forEach((s,x)=>s&&STP[k][x]&&L.push(`| ${STP[k][x].h} | ${ms(s.w)} | ${s.sh?b('看過答案（答錯 {0} 次）',s.w.length):s.a?s.w.length?b('答錯 {0} 次',s.w.length):b('一次答對'):b('還沒答對')} | ${cel(s.a||'')} |`))})}
+ return L}
+function doing(){const d=k=>REC[k].some(a=>a.d)?b('做完了'):b('還沒做完');return b('算機率寫了 {0} 段解讀；該用哪一種分配：{1}；射擊：{2}；提款機：{3}。',REC.p1.nt.length,d('p2'),d('p3'),d('p4'))}
+const CHP={key:'ch6',no:6,name:NAMEZ,tab:5,SV,doing,md,blank:()=>({f:1,p1:{nt:[],log:[]},p2:[],p3:[],p4:[]}),has:()=>REC.p2.length||REC.p3.length||REC.p4.length||REC.p1.nt.length||REC.p1.log.length,
+ merge(o){for(const k of['p2','p3','p4'])REC[k]=uni(o[k],REC[k],x=>x.t);REC.p1.nt=uni(o.p1?.nt,REC.p1.nt,x=>x.t);REC.p1.log=uni(o.p1?.log,REC.p1.log,x=>x[0]+x[1])},
+ redraw(){draft1();if(!CHP.has()){WK.p3.at=WK.p4.at=null;at2=null}},data(){},
+ stash:()=>({x:$('#x1').value,d:D1,v:[...document.querySelectorAll('#o1 input,#o1 select')].map(e=>e.value)}),unstash(s){if(!s)return;$('#x1').value=s.x||'';if(s.d){D1=s.d;form1();document.querySelectorAll('#o1 input,#o1 select').forEach((e,i)=>{if(s.v[i]!=null)e.value=s.v[i]});calc()}}};
+$('#s1').onclick=save1;form1();start2();steps('p3');steps('p4');boot();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

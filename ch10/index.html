@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 10 章 假說檢定</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"假說檢定":"Hypothesis testing",
+"我能寫出虛無假說和對立假說":"I can write the null and alternative hypotheses",
+"我能算出檢定統計量，並找到拒絕域":"I can calculate a test statistic and find the rejection region",
+"我能用 p 值做結論":"I can draw a conclusion from a p-value",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"算檢定":"Run a test",
+"螺絲的直徑":"Screw diameter",
+"假說和錯誤":"Hypotheses and errors",
+"店長懷疑平均等待時間**超過** 5 分鐘。對立假說是？":"The manager suspects that the average waiting time is **more than** 5 minutes. What is the alternative hypothesis?",
+"想要證明的事放在 H₁，而且等號放在 H₀。":"What you want to show goes in H₁, and the equals sign goes in H₀.",
+"等號要放在 H₀。":"The equals sign belongs in H₀.",
+"假說講的是母體 μ，不是樣本 x̄。":"A hypothesis is about the population μ, not the sample x̄.",
+"p 值 = 0.03，α = 0.05。結論是？":"p-value = 0.03, α = 0.05. What is the conclusion?",
+"接受 H₀":"Accept H₀",
+"p 值小於 α，資料在 H₀ 之下很少見，所以拒絕 H₀。":"The p-value is below α. Such data would be rare under H₀, so reject H₀.",
+"比較 0.03 和 0.05，哪一個小？":"Compare 0.03 and 0.05. Which is smaller?",
+"檢定不會「接受」H₀，只會說證據夠不夠。":"A test never “accepts” H₀. It only says whether the evidence is strong enough.",
+"新包裝其實**沒有**比較好賣，檢定卻說有。這是？":"The new package does **not** really sell better, but the test says it does. What is this?",
+"型 I 錯誤":"Type I error",
+"型 II 錯誤":"Type II error",
+"正確的決定":"A correct decision",
+"H₀ 是真的，卻拒絕了 H₀，機率是 α。":"H₀ is true but was rejected. The probability of this is α.",
+"型 II 錯誤是真的有差，卻沒有發現。":"A Type II error means there is a real difference that was missed.",
+"事實是沒有比較好賣，結論說有，對嗎？":"In fact it does not sell better, but the conclusion says it does. Is that right?",
+"p 值 = 0.03 的意思是？":"What does a p-value of 0.03 mean?",
+"H₀ 是真的，機率只有 3%":"H₀ has only a 3% chance of being true",
+"如果 H₀ 是真的，得到這樣或更極端的資料，機率是 3%":"If H₀ is true, data this extreme or more extreme have a 3% chance",
+"兩邊的差異是 3%":"The two sides differ by 3%",
+"p 值是先假設 H₀ 為真，再算資料有多少見。":"The p-value first assumes H₀ is true, then asks how rare the data are.",
+"p 值是資料的機率，不是 H₀ 的機率。":"A p-value is a probability about the data, not about H₀.",
+"p 值不表示差異的大小，差多少要看平均數和信賴區間。":"A p-value does not tell you the size of a difference. Look at the means and the confidence interval.",
+"輸入題目的數字，就會寫出假說，算出檢定統計量、臨界值和 p 值，並畫出拒絕域。講義和考古題都可以用這裡檢查。":"Enter the numbers from the question to get the hypotheses, the test statistic, the critical value, the p-value and the rejection region. You can check handout and past exam questions here.",
+"用自己的話寫結論：母體平均數（或比例）和假設的數值有沒有不同？對店家有什麼用？":"Write the conclusion in your own words: does the population mean (or proportion) differ from the assumed value? How can the shop use this?",
+"哪一種檢定":"Which test",
+"平均數，σ 已知（z 檢定）":"Mean, σ known (z test)",
+"平均數，σ 未知（t 檢定）":"Mean, σ unknown (t test)",
+"比例（z 檢定）":"Proportion (z test)",
+"樣本比例 p̂（0 到 1）":"Sample proportion p̂ (0 to 1)",
+"樣本平均數 x̄":"Sample mean x̄",
+"樣本標準差 s":"Sample standard deviation s",
+"母體標準差 σ":"Population standard deviation σ",
+"樣本數 n":"Sample size n",
+"H₀ 的數值":"Value in H₀",
+"對立假說 H₁":"Alternative hypothesis H₁",
+"顯著水準 α":"Significance level α",
+"每一格都要填。":"Fill in every box.",
+"比例要在 0 到 1 之間。60% 請填 0.6。":"A proportion is between 0 and 1. For 60%, type 0.6.",
+"n 要填 2 以上的整數。":"n must be a whole number of 2 or more.",
+"標準差要大於 0。":"The standard deviation must be greater than 0.",
+"H₀：{0} {1} {2}，H₁：{3} {4} {5}":"H₀: {0} {1} {2}, H₁: {3} {4} {5}",
+"{0} = {1}，臨界值 {2}，{3}，{4}":"{0} = {1}, critical value {2}, {3}, {4}",
+"標準誤 = √({0} × {1} ÷ {2}) = {3}":"Standard error = √({0} × {1} ÷ {2}) = {3}",
+"標準誤 = {0} ÷ √{1} = {2}":"Standard error = {0} ÷ √{1} = {2}",
+"H₀：{0} {1} {2}　　H₁：{3} {4} {5}":"H₀: {0} {1} {2}  H₁: {3} {4} {5}",
+"方法":"Method",
+"比較":"Comparison",
+"結論":"Conclusion",
+"臨界值":"Critical value",
+"p 值":"p-value",
+"t 分配，自由度 {0}；深色是拒絕域":"t distribution with {0} degrees of freedom; the dark area is the rejection region",
+"標準常態分配；深色是拒絕域":"Standard normal distribution; the dark area is the rejection region",
+"nπ₀ 或 n(1 − π₀) 沒有大於 5，常態分配的近似不準。":"nπ₀ or n(1 − π₀) is not above 5, so the normal approximation is not accurate.",
+"n 小於 30：母體要接近常態分配，才能這樣檢定。":"n is below 30: the population should be close to normal for this test.",
+"虛線落在深色的拒絕域，{0}。":"The dashed line falls in the dark rejection region: {0}.",
+"虛線沒有落在深色的拒絕域，{0}。":"The dashed line does not fall in the dark rejection region: {0}.",
+"高":"higher",
+"低":"lower",
+"有足夠的證據說母體的數值不等於 {0}，樣本比較{1}。":"There is enough evidence that the population value is not {0}. The sample is {1}.",
+"有足夠的證據說母體的數值大於 {0}。":"There is enough evidence that the population value is greater than {0}.",
+"有足夠的證據說母體的數值小於 {0}。":"There is enough evidence that the population value is less than {0}.",
+"不等於":"not equal to",
+"大於":"greater than",
+"小於":"less than",
+"沒有足夠的證據，不能說母體的數值{0} {1}。這不表示 H₀ 一定是對的。":"There is not enough evidence that the population value is {0} {1}. This does not mean H₀ is true.",
+"臨界值和 p 值兩種方法，結論一定相同。":"The critical value method and the p-value method always give the same conclusion.",
+"照著步驟做一次 z 檢定。可以用計算機。":"Follow the steps of a z test. You may use a calculator.",
+"螺絲的直徑應該是 30 mm。隨機抽 100 支，平均 29.84 mm。已知 σ = 0.8 mm，α = 0.05。":"Screws should have a diameter of 30 mm. A random sample of 100 has a mean of 29.84 mm. σ = 0.8 mm is known and α = 0.05.",
+"假說、標準誤、統計量、臨界值、結論，每一種檢定都是這五步。":"Hypotheses, standard error, statistic, critical value, conclusion: every test has these five steps.",
+"標準常態分配":"Standard normal distribution",
+"寫出假說":"Write the hypotheses",
+"想知道直徑是不是 30 mm":"We want to know whether the diameter is 30 mm",
+"H₀：μ = 30，H₁：μ ≠ 30":"H₀: μ = 30, H₁: μ ≠ 30",
+"H₀：μ ≠ 30，H₁：μ = 30":"H₀: μ ≠ 30, H₁: μ = 30",
+"H₀：x̄ = 30，H₁：x̄ ≠ 30":"H₀: x̄ = 30, H₁: x̄ ≠ 30",
+"H₀：μ = 30，H₁：μ ≠ 30，雙尾檢定":"H₀: μ = 30, H₁: μ ≠ 30, a two-tailed test",
+"假說講的是母體 μ。x̄ 已經知道是 29.84 了。":"A hypothesis is about the population μ. We already know x̄ is 29.84.",
+"標準誤":"Standard error",
+"標準誤 = 0.8 ÷ √100 = 0.08":"Standard error = 0.8 ÷ √100 = 0.08",
+"要除以 √100 = 10，不是 100。":"Divide by √100 = 10, not 100.",
+"0.8 ÷ 10。":"0.8 ÷ 10.",
+"檢定統計量 z":"Test statistic z",
+"z = (29.84 − 30) ÷ 標準誤":"z = (29.84 − 30) ÷ standard error",
+"29.84 比 30 小，z 是負的。":"29.84 is less than 30, so z is negative.",
+"−0.16 ÷ 0.08。":"−0.16 ÷ 0.08.",
+"和臨界值比較":"Compare with the critical value",
+"臨界值是 ±1.96":"The critical values are ±1.96",
+"−2.00 小於 −1.96，落在拒絕域，拒絕 H₀。p 值 = 0.046，也小於 0.05":"−2.00 is less than −1.96, so it is in the rejection region. Reject H₀. The p-value of 0.046 is also below 0.05",
+"雙尾檢定的左邊也有拒絕域。−2.00 在 −1.96 的左邊。":"A two-tailed test also has a rejection region on the left. −2.00 is to the left of −1.96.",
+"四個最容易弄錯的地方。":"Four places where mistakes are most common.",
+"統計學工具箱｜第 10 章 假說檢定":"Statistics toolbox | Chapter 10 Hypothesis testing"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=10,NAMEZ='假說檢定',SV=['我能寫出虛無假說和對立假說','我能算出檢定統計量，並找到拒絕域','我能用 p 值做結論','這一章的練習對我有幫助'],TZ=['算檢定','螺絲的直徑','假說和錯誤'];
+const SCZ=[
+{s:'店長懷疑平均等待時間**超過** 5 分鐘。對立假說是？',o:[['a','μ > 5'],['b','μ ≥ 5'],['c','x̄ > 5']],a:'a',e:'想要證明的事放在 H₁，而且等號放在 H₀。',k:{b:'等號要放在 H₀。',c:'假說講的是母體 μ，不是樣本 x̄。'}},
+{s:'p 值 = 0.03，α = 0.05。結論是？',o:[['a','拒絕 H₀'],['b','不拒絕 H₀'],['c','接受 H₀']],a:'a',e:'p 值小於 α，資料在 H₀ 之下很少見，所以拒絕 H₀。',k:{b:'比較 0.03 和 0.05，哪一個小？',c:'檢定不會「接受」H₀，只會說證據夠不夠。'}},
+{s:'新包裝其實**沒有**比較好賣，檢定卻說有。這是？',o:[['a','型 I 錯誤'],['b','型 II 錯誤'],['c','正確的決定']],a:'a',e:'H₀ 是真的，卻拒絕了 H₀，機率是 α。',k:{b:'型 II 錯誤是真的有差，卻沒有發現。',c:'事實是沒有比較好賣，結論說有，對嗎？'}},
+{s:'p 值 = 0.03 的意思是？',o:[['a','H₀ 是真的，機率只有 3%'],['b','如果 H₀ 是真的，得到這樣或更極端的資料，機率是 3%'],['c','兩邊的差異是 3%']],a:'b',e:'p 值是先假設 H₀ 為真，再算資料有多少見。',k:{a:'p 值是資料的機率，不是 H₀ 的機率。',c:'p 值不表示差異的大小，差多少要看平均數和信賴區間。'}}];
+const TB=[
+{k:'calc',i:_('輸入題目的數字，就會寫出假說，算出檢定統計量、臨界值和 p 值，並畫出拒絕域。講義和考古題都可以用這裡檢查。'),a:_('用自己的話寫結論：母體平均數（或比例）和假設的數值有沒有不同？對店家有什麼用？'),
+ opts:v=>[{y:'sel',id:'k',l:_('哪一種檢定'),o:[['z',_('平均數，σ 已知（z 檢定）')],['t',_('平均數，σ 未知（t 檢定）')],['p',_('比例（z 檢定）')]]},{y:'num',id:'x',l:v.k==='p'?_('樣本比例 p̂（0 到 1）'):_('樣本平均數 x̄'),d:29.84},...(v.k==='p'?[]:[{y:'num',id:'s',l:v.k==='t'?_('樣本標準差 s'):_('母體標準差 σ'),d:.8}]),{y:'num',id:'n',l:_('樣本數 n'),d:100},{y:'num',id:'m',l:_('H₀ 的數值'),d:30},{y:'sel',id:'q',l:_('對立假說 H₁'),o:tail3},{y:'sel',id:'al',l:_('顯著水準 α'),o:al2}],
+ ch:(k,v)=>{if(k==='k')Object.assign(v,{z:{x:'29.84',s:'0.8',n:'100',m:'30',q:'2'},t:{x:'172.5',s:'15.4',n:'25',m:'168',q:'2'},p:{x:'0.464',n:'500',m:'0.48',q:'l'}}[v.k])},
+ run(v){const p=v.k==='p',x=v2(v,'x'),n=v2(v,'n'),m=v2(v,'m'),al=+v.al,s=p?Math.sqrt(m*(1-m)):v2(v,'s');if([x,n,m].some(q=>!isFinite(q))||!p&&!isFinite(s))return _('每一格都要填。');if(p&&!(m>0&&m<1&&x>=0&&x<=1))return _('比例要在 0 到 1 之間。60% 請填 0.6。');if(!Number.isInteger(n)||n<2)return _('n 要填 2 以上的整數。');if(!(s>0))return _('標準差要大於 0。');
+  const T=v.k==='t',df=n-1,se=s/Math.sqrt(n),z=(x-m)/se,sf=T?t=>tsf(t,df):zsf,cr=(T?a=>tq(a,df):zq)(v.q==='2'?al/2:al),P=v.q==='2'?2*sf(Math.abs(z)):v.q==='r'?sf(z):1-sf(z),S=T?'t':'z',M=p?'π':'μ',op={2:['=','≠'],r:['≤','>'],l:['≥','<']}[v.q],hi=Math.max(4,Math.abs(z)*1.12+.3),f=T?t=>tpdf(t,df):zpdf,cs=v.q==='2'?`±${F2(cr,3)}`:v.q==='r'?F2(cr,3):F2(-cr,3),rj=P<al;
+  return{h:_('H₀：{0} {1} {2}，H₁：{3} {4} {5}',M,op[0],N(m,4),M,op[1],N(m,4)),s:_('{0} = {1}，臨界值 {2}，{3}，{4}',S,F2(z),cs,pe(P),dec(P,al)),a:`<p class="calc">${_('H₀：{0} {1} {2}　　H₁：{3} {4} {5}',M,op[0],N(m,4),M,op[1],N(m,4))}<br>${p?_('標準誤 = √({0} × {1} ÷ {2}) = {3}',N(m,4),N(1-m,4),n,N(se,4)):_('標準誤 = {0} ÷ √{1} = {2}',N(s,4),n,N(se,4))}<br>${S} = (${N(x,4)} − ${N(m,4)}) ÷ ${N(se,4)} = <strong>${F2(z)}</strong></p>`+table([_('方法'),_('比較'),_('結論')],[[_('臨界值'),v.q==='2'?`|${F2(z)}| ${Math.abs(z)>cr?'>':'<'} ${F2(cr,3)}`:v.q==='r'?`${F2(z)} ${z>cr?'>':'<'} ${F2(cr,3)}`:`${F2(z)} ${z<-cr?'<':'>'} ${F2(-cr,3)}`,dec(P,al)],[_('p 值'),`${P<.001?'< 0.001':F2(P,4)} ${rj?'<':'>'} ${v.al}`,dec(P,al)]]),
+  d:dens({f,lo:-hi,hi,sh:v.q==='2'?[[-hi,-cr],[cr,hi]]:v.q==='r'?[[cr,hi]]:[[-hi,-cr]],mk:[[z,`${S} = ${F2(z)}`]],xt:[...(v.q==='r'?[]:[[-cr,F2(-cr)]]),[0,'0'],...(v.q==='l'?[]:[[cr,F2(cr)]])],xl:T?_('t 分配，自由度 {0}；深色是拒絕域',df):_('標準常態分配；深色是拒絕域')}),
+  w:p&&(n*m<=5||n*(1-m)<=5)?[_('nπ₀ 或 n(1 − π₀) 沒有大於 5，常態分配的近似不準。')]:!p&&n<30?[_('n 小於 30：母體要接近常態分配，才能這樣檢定。')]:[],
+  j:[rj?_('虛線落在深色的拒絕域，{0}。',dec(P,al)):_('虛線沒有落在深色的拒絕域，{0}。',dec(P,al)),rj?(v.q==='2'?_('有足夠的證據說母體的數值不等於 {0}，樣本比較{1}。',N(m,4),x>m?_('高'):_('低')):v.q==='r'?_('有足夠的證據說母體的數值大於 {0}。',N(m,4)):_('有足夠的證據說母體的數值小於 {0}。',N(m,4))):_('沒有足夠的證據，不能說母體的數值{0} {1}。這不表示 H₀ 一定是對的。',v.q==='2'?_('不等於'):v.q==='r'?_('大於'):_('小於'),N(m,4)),_('臨界值和 p 值兩種方法，結論一定相同。')]}}},
+{k:'steps',i:_('照著步驟做一次 z 檢定。可以用計算機。'),q:_('螺絲的直徑應該是 30 mm。隨機抽 100 支，平均 29.84 mm。已知 σ = 0.8 mm，α = 0.05。'),end:_('假說、標準誤、統計量、臨界值、結論，每一種檢定都是這五步。'),g:s=>dens({f:zpdf,lo:-4,hi:4,sh:s>2?[[-4,-1.96],[1.96,4]]:[],mk:s>2?[[-2,'z = −2']]:[],xt:[[-1.96,'−1.96'],[0,'0'],[1.96,'1.96']],xl:_('標準常態分配')}),
+ S:[rst(_('寫出假說'),_('想知道直徑是不是 30 mm'),[['a',_('H₀：μ = 30，H₁：μ ≠ 30')],['b',_('H₀：μ ≠ 30，H₁：μ = 30')],['c',_('H₀：x̄ = 30，H₁：x̄ ≠ 30')]],'a',_('H₀：μ = 30，H₁：μ ≠ 30，雙尾檢定'),{b:_('等號要放在 H₀。'),c:_('假說講的是母體 μ。x̄ 已經知道是 29.84 了。')}),
+ nst(_('標準誤'),'σ/√n',.08,.0005,_('標準誤 = 0.8 ÷ √100 = 0.08'),x=>near(x,.008,.0005)?_('要除以 √100 = 10，不是 100。'):_('0.8 ÷ 10。')),
+ nst(_('檢定統計量 z'),_('z = (29.84 − 30) ÷ 標準誤'),-2,.006,'z = −0.16 ÷ 0.08 = −2.00',x=>x===2?_('29.84 比 30 小，z 是負的。'):_('−0.16 ÷ 0.08。')),
+ rst(_('和臨界值比較'),_('臨界值是 ±1.96'),[['r',_('拒絕 H₀')],['n',_('不拒絕 H₀')]],'r',_('−2.00 小於 −1.96，落在拒絕域，拒絕 H₀。p 值 = 0.046，也小於 0.05'),{n:_('雙尾檢定的左邊也有拒絕域。−2.00 在 −1.96 的左邊。')})]},
+{k:'quiz',i:_('四個最容易弄錯的地方。')}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

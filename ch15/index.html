@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 15 章 卡方檢定</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"卡方檢定":"Chi-square tests",
+"我能算出期望次數":"I can calculate expected counts",
+"我能檢定兩個分組的變數有沒有關係":"I can test whether two grouping variables are related",
+"我能用百分比說明關係的方向":"I can describe the direction with percentages",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"獨立性檢定":"Test of independence",
+"配適度檢定":"Goodness-of-fit test",
+"哪一天寫作業":"Homework days",
+"檢定兩個分組的變數有沒有關係。":"Test whether two grouping variables are related.",
+"兩個變數有關係嗎？哪一組比較多？店家可以針對哪一群人行銷？":"Are the two variables related? Which group is larger? Who can the shop target?",
+"列：分組的變數（例如性別）":"Rows: grouping variable (such as gender)",
+"欄：想比較的變數":"Columns: variable to compare",
+"顯著水準 α":"Significance level α",
+"兩個變數都至少要有兩組。":"Both variables need at least two groups.",
+"χ²({0}) = {1}，{2}，Cramér's V = {3}，{4}":"χ²({0}) = {1}, {2}, Cramér's V = {3}, {4}",
+"有 {0} 格的期望次數小於 5（最小 {1}），卡方檢定可能不準。可以把人數少的組別合併。":"{0} cells have an expected count below 5 (the smallest is {1}), so the chi-square test may not be accurate. You can merge small groups.",
+"觀察次數（括號內是期望次數）":"Observed counts (expected counts in brackets)",
+"合計":"Total",
+"每一列的百分比":"Percentages within each row",
+"自由度":"Degrees of freedom",
+"臨界值":"Critical value",
+"p 值":"p-value",
+"{0}，兩個變數有關係。":"{0}: the two variables are related.",
+"{0}，沒有足夠的證據說兩個變數有關係。":"{0}: there is not enough evidence that the two variables are related.",
+"「{0}」選「{1}」的人比期望的多：{2} 人，期望 {3} 人。":"More people in “{0}” chose “{1}” than expected: {2} people, against {3} expected.",
+"Cramér's V = {0}。大約 0.1 是弱，0.3 是中等，0.5 以上是強。":"Cramér's V = {0}. About 0.1 is weak, 0.3 is moderate and 0.5 or more is strong.",
+"各組人數不同，要比較百分比，不要比較人數。":"The groups differ in size, so compare percentages, not counts.",
+"有關係不表示一個造成另一個。":"A relationship does not mean that one causes the other.",
+"檢定一個變數各組的人數，符不符合假設的比例。不改就是每一組相同。":"Test whether the counts of one variable fit the proportions you assume. If you change nothing, all groups are assumed equal.",
+"哪一組比假設的多或少？對店家的安排有什麼用？":"Which group is larger or smaller than assumed? How does this help the shop plan?",
+"變數":"Variable",
+"、":", ",
+"（{0}）":" ({0})",
+"假設的比例，用冒號分開{0}":"Assumed ratio, separated by colons{0}",
+"要填 {0} 個大於 0 的數字，用冒號分開。":"Enter {0} numbers greater than 0, separated by colons.",
+"{0}，假設的比例 {1}":"{0}, assumed ratio {1}",
+"χ²({0}) = {1}，{2}，{3}":"χ²({0}) = {1}, {2}, {3}",
+"有一組的期望次數小於 5，卡方檢定可能不準。":"One group has an expected count below 5, so the chi-square test may not be accurate.",
+"組別":"Group",
+"觀察次數 O":"Observed count O",
+"期望次數 E":"Expected count E",
+"短橫線是期望次數":"The short lines are the expected counts",
+"{0}，各組的人數不符合假設的比例。":"{0}: the counts do not fit the assumed proportions.",
+"{0}，沒有足夠的證據說人數不符合假設的比例。":"{0}: there is not enough evidence that the counts differ from the assumed proportions.",
+"和期望差最多的是「{0}」：觀察 {1} 人，期望 {2} 人。":"The largest gap is for “{0}”: {1} observed, {2} expected.",
+"χ² 愈大，觀察次數和期望次數差愈多。":"The larger χ² is, the more the observed counts differ from the expected counts.",
+"用配適度檢定，看每天的人數是不是相同。可以用計算機。":"Use a goodness-of-fit test to see whether every day has the same number of people. You may use a calculator.",
+"日":"Sun",
+"一":"Mon",
+"二":"Tue",
+"三":"Wed",
+"四":"Thu",
+"五":"Fri",
+"六":"Sat",
+"56 位學生回答哪一天花最多時間寫作業。每天的比例相同嗎？α = 0.05。{0}":"56 students said on which day they spend the most time on homework. Is the proportion the same for every day? α = 0.05. {0}",
+"週日最多、週五和週六最少，看起來不同，但是只有 56 人，這樣的差距可能只是偶然。":"Sunday has the most and Friday and Saturday the fewest, so the days look different. With only 56 people, gaps like these may be chance.",
+"卡方分配，自由度 6；深色是拒絕域":"Chi-square distribution with 6 d.f.; dark: rejection region",
+"哪一天":"Day",
+"期望次數":"Expected count",
+"每天的比例相同，56 人分成 7 天":"Every day has the same proportion: 56 people over 7 days",
+"每天的期望次數 = 56 ÷ 7 = 8 人":"Expected count for each day = 56 ÷ 7 = 8 people",
+"56 ÷ 7。":"56 ÷ 7.",
+"週日的 (O − E)² ÷ E":"(O − E)² ÷ E for Sunday",
+"O = 11，E = 8（三位小數）":"O = 11, E = 8 (three decimals)",
+"9 是差的平方，還要除以 8。":"9 is the squared difference. Divide it by 8.",
+"差 3 要先平方，再除以 8。":"Square the difference of 3 first, then divide by 8.",
+"(11 − 8) 平方，再除以 8。":"Square (11 − 8), then divide by 8.",
+"χ² 值":"χ² value",
+"七天的平方和是 9 + 0 + 4 + 1 + 4 + 9 + 9 = 36":"The squares for the seven days add up to 9 + 0 + 4 + 1 + 4 + 9 + 9 = 36",
+"還要除以期望次數 8。":"You still need to divide by the expected count 8.",
+"36 ÷ 8。":"36 ÷ 8.",
+"組數 − 1":"Number of groups − 1",
+"自由度 = 7 − 1 = 6":"Degrees of freedom = 7 − 1 = 6",
+"是組數減 1，不是人數減 1。":"It is the number of groups minus 1, not the number of people minus 1.",
+"7 − 1。":"7 − 1.",
+"結論":"Conclusion",
+"臨界值 χ²(0.05, 6) = 12.59":"Critical value χ²(0.05, 6) = 12.59",
+"拒絕 H₀，每天的比例不同":"Reject H₀: the proportions differ between days",
+"不拒絕 H₀，沒有足夠的證據說每天不同":"Do not reject H₀: there is not enough evidence that the days differ",
+"4.5 < 12.59，p 值 = 0.609，不拒絕 H₀":"4.5 < 12.59 and the p-value is 0.609, so do not reject H₀",
+"4.5 比 12.59 小，沒有落在拒絕域。":"4.5 is less than 12.59, so it is not in the rejection region.",
+"統計學工具箱｜第 15 章 卡方檢定":"Statistics toolbox | Chapter 15 Chi-square tests"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=15,NAMEZ='卡方檢定',SV=['我能算出期望次數','我能檢定兩個分組的變數有沒有關係','我能用百分比說明關係的方向','這一章的練習對我有幫助'],TZ=['獨立性檢定','配適度檢定','哪一天寫作業'];
+const TB=[
+{k:'data',wd:1,i:_('檢定兩個分組的變數有沒有關係。'),a:_('兩個變數有關係嗎？哪一組比較多？店家可以針對哪一群人行銷？'),opts:()=>[{y:'var',id:'a',l:_('列：分組的變數（例如性別）'),f:'q',d:L=>L.find(j=>/性別|sex|gender/i.test(DS.H[j]))},{y:'var',id:'b',l:_('欄：想比較的變數'),f:'q',x:['a'],d:L=>L.find(j=>/加購|snack/i.test(DS.H[j]))},{y:'sel',id:'al',l:_('顯著水準 α'),o:al2}],
+ run(v){const D=rows([v.a,v.b]),A=uq(v.a).filter(x=>D.some(r=>r[v.a]===x)),B=uq(v.b).filter(x=>D.some(r=>r[v.b]===x)),n=D.length,al=+v.al;if(A.length<2||B.length<2)return _('兩個變數都至少要有兩組。');const M=A.map(x=>B.map(y=>D.filter(r=>r[v.a]===x&&r[v.b]===y).length)),ra=M.map(sum),cb=B.map((_x,j)=>sum(M.map(r=>r[j]))),E=M.map((r,i)=>r.map((_x,j)=>ra[i]*cb[j]/n)),X=sum(M.flatMap((r,i)=>r.map((o,j)=>(o-E[i][j])**2/E[i][j]))),df=(A.length-1)*(B.length-1),P=csf(X,df),V=Math.sqrt(X/n/(Math.min(A.length,B.length)-1)),me=Math.min(...E.flat()),lo5=E.flat().filter(e=>e<5).length,SR=M.map((r,i)=>r.map((o,j)=>(o-E[i][j])/Math.sqrt(E[i][j]*(1-ra[i]/n)*(1-cb[j]/n)))),la=x=>esc(lbl(v.a,x)),lz=x=>esc(lbl(v.b,x)),top=SR.flatMap((r,i)=>r.map((z,j)=>({z,i,j}))).filter(q=>q.z>1.96).sort((p,q)=>q.z-p.z).slice(0,3),cr=cq(al,df);
+  return{h:`${full(v.a)} × ${full(v.b)}`,s:_('χ²({0}) = {1}，{2}，Cramér\'s V = {3}，{4}',df,F2(X),pe(P),F2(V),dec(P,al)),w:lo5?[_('有 {0} 格的期望次數小於 5（最小 {1}），卡方檢定可能不準。可以把人數少的組別合併。',lo5,F2(me,1))]:[],a:H3(_('觀察次數（括號內是期望次數）'))+table([E1(v.a),...B.map(lz),_('合計')],[...A.map((x,i)=>[la(x),...M[i].map((o,j)=>_('{0}（{1}）',o,F2(E[i][j],1))),ra[i]]),[_('合計'),...cb,n]])+H3(_('每一列的百分比'))+table([E1(v.a),...B.map(lz)],A.map((x,i)=>[la(x),...M[i].map(o=>F2(o/ra[i]*100,1)+'%')]))+table(['χ²',_('自由度'),_('臨界值'),_('p 值'),"Cramér's V"],[[F2(X),`${A.length-1} × ${B.length-1} = ${df}`,F2(cr),pf(P),F2(V)]]),d:stack(A.map((x,i)=>({n:lbl(v.a,x),v:M[i]})),B.map(x=>lbl(v.b,x))),
+  j:[P<al?_('{0}，兩個變數有關係。',dec(P,al)):_('{0}，沒有足夠的證據說兩個變數有關係。',dec(P,al)),...(P<al?top.map(q=>_('「{0}」選「{1}」的人比期望的多：{2} 人，期望 {3} 人。',la(A[q.i]),lz(B[q.j]),M[q.i][q.j],F2(E[q.i][q.j],1))):[]),_('Cramér\'s V = {0}。大約 0.1 是弱，0.3 是中等，0.5 以上是強。',F2(V)),_('各組人數不同，要比較百分比，不要比較人數。'),_('有關係不表示一個造成另一個。')]}}},
+{k:'data',i:_('檢定一個變數各組的人數，符不符合假設的比例。不改就是每一組相同。'),a:_('哪一組比假設的多或少？對店家的安排有什麼用？'),opts:v=>[{y:'var',id:'x',l:_('變數'),f:'q',d:L=>L.find(j=>uq(j).length>2)},{y:'txt',id:'e',l:_('假設的比例，用冒號分開{0}',v.x==null?'':_('（{0}）',uq(v.x).map(z=>lbl(v.x,z)).join(_('、')))),d:v=>uq(v.x).map(()=>1).join(' : ')},{y:'sel',id:'al',l:_('顯著水準 α'),o:al2}],ch:(k,v)=>{if(k==='x')delete v.e},
+ run(v){const a=colV(v.x),U=uq(v.x),n=a.length,al=+v.al,w=String(v.e).split(/[:：,，\s]+/).filter(Boolean).map(Number);if(w.length!==U.length||w.some(x=>!(x>0)))return _('要填 {0} 個大於 0 的數字，用冒號分開。',U.length);const O=U.map(u=>a.filter(x=>x===u).length),E=w.map(x=>x/sum(w)*n),C=O.map((o,i)=>(o-E[i])**2/E[i]),X=sum(C),df=U.length-1,P=csf(X,df),L=U.map(u=>lbl(v.x,u)),big=C.indexOf(Math.max(...C));
+  return{h:_('{0}，假設的比例 {1}',full(v.x),w.join(' : ')),s:_('χ²({0}) = {1}，{2}，{3}',df,F2(X),pe(P),dec(P,al)),w:E.some(e=>e<5)?[_('有一組的期望次數小於 5，卡方檢定可能不準。')]:[],a:table([_('組別'),_('觀察次數 O'),_('期望次數 E'),'(O − E)² ÷ E'],[...L.map((l,i)=>[esc(l),O[i],F2(E[i],1),F2(C[i],3)]),[_('合計'),n,n,`χ² = ${F2(X)}`]])+table(['χ²',_('自由度'),_('臨界值'),_('p 值')],[[F2(X),df,F2(cq(al,df)),pf(P)]]),d:(()=>{const F=frame({hi:Math.max(...O,...E)*1.1,yl:_('人數'),xl:_('短橫線是期望次數')}),k=1/O.length,W=Math.min(70,480*k*.6);return sv(F.w,F.h,F.g+O.map((o,i)=>{const c=F.X((i+.5)*k);return`<rect x="${c-W/2}" y="${F.Y(o)}" width="${W}" height="${F.B-F.Y(o)}" fill="var(--sbg)" stroke="var(--s)"/><line x1="${c-W*.75}" x2="${c+W*.75}" y1="${F.Y(E[i])}" y2="${F.Y(E[i])}" stroke="var(--p)" stroke-width="3"/>`+tx(c,F.B-10,o,MID)+tx(c,F.B+20,cut(L[i],Math.max(5,62/O.length)),MID)}).join(''),_('長條圖'))})(),j:[P<al?_('{0}，各組的人數不符合假設的比例。',dec(P,al)):_('{0}，沒有足夠的證據說人數不符合假設的比例。',dec(P,al)),_('和期望差最多的是「{0}」：觀察 {1} 人，期望 {2} 人。',esc(L[big]),O[big],F2(E[big],1)),_('χ² 愈大，觀察次數和期望次數差愈多。')]}}},
+{k:'steps',i:_('用配適度檢定，看每天的人數是不是相同。可以用計算機。'),q:_('56 位學生回答哪一天花最多時間寫作業。每天的比例相同嗎？α = 0.05。{0}',table(['',_('日'),_('一'),_('二'),_('三'),_('四'),_('五'),_('六')],[[_('人數'),'11','8','10','7','10','5','5']])),end:_('週日最多、週五和週六最少，看起來不同，但是只有 56 人，這樣的差距可能只是偶然。'),g:s=>s>3?dens({f:x=>cpdf(x,6),lo:0,hi:18,sh:[[12.59,18]],mk:[[4.5,'χ² = 4.5']],xt:[[0,'0'],[4.5,'4.5'],[12.59,'12.59']],xl:_('卡方分配，自由度 6；深色是拒絕域')}):bars({l:[_('日'),_('一'),_('二'),_('三'),_('四'),_('五'),_('六')],v:[11,8,10,7,10,5,5],xl:_('哪一天')}),
+ S:[nst(_('期望次數'),_('每天的比例相同，56 人分成 7 天'),8,.001,_('每天的期望次數 = 56 ÷ 7 = 8 人'),()=>_('56 ÷ 7。')),
+ nst(_('週日的 (O − E)² ÷ E'),_('O = 11，E = 8（三位小數）'),1.125,.006,'(11 − 8)² ÷ 8 = 1.125',x=>x===9?_('9 是差的平方，還要除以 8。'):near(x,.375)?_('差 3 要先平方，再除以 8。'):_('(11 − 8) 平方，再除以 8。')),
+ nst(_('χ² 值'),_('七天的平方和是 9 + 0 + 4 + 1 + 4 + 9 + 9 = 36'),4.5,.006,'χ² = 36 ÷ 8 = 4.5',x=>x===36?_('還要除以期望次數 8。'):_('36 ÷ 8。')),
+ nst(_('自由度'),_('組數 − 1'),6,.001,_('自由度 = 7 − 1 = 6'),x=>x===55?_('是組數減 1，不是人數減 1。'):_('7 − 1。')),
+ rst(_('結論'),_('臨界值 χ²(0.05, 6) = 12.59'),[['r',_('拒絕 H₀，每天的比例不同')],['n',_('不拒絕 H₀，沒有足夠的證據說每天不同')]],'n',_('4.5 < 12.59，p 值 = 0.609，不拒絕 H₀'),{r:_('4.5 比 12.59 小，沒有落在拒絕域。')})]}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

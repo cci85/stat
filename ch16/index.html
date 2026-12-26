@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 16 章 變異數分析</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"變異數分析":"Analysis of variance",
+"我能說明組間變異和組內變異":"I can explain between-group and within-group variation",
+"我能讀懂變異數分析表":"I can read an ANOVA table",
+"我能用成偶檢定找出哪幾組不同":"I can use pairwise tests to find which groups differ",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"用自己的資料":"Your own data",
+"唸書時間和成績":"Study time and grades",
+"比較三組以上的平均數。F 檢定顯著時，再看成偶檢定，找出哪幾組不同。":"Compare the means of three or more groups. If the F test is significant, use pairwise tests to find which groups differ.",
+"哪幾組不同？哪一組最高？差多少？店家可以怎麼用？":"Which groups differ? Which is highest? By how much? How can the shop use this?",
+"要比較平均數的變數":"Variable whose means are compared",
+"顯著水準 α":"Significance level α",
+"「{0}」":"“{0}”",
+"、":", ",
+"{0}不到 2 人，沒有放進分析。":"{0}: fewer than 2 people, so left out of the analysis.",
+"至少要有三組，每組至少 2 人。兩組請用第 13 章的 t 檢定。":"You need at least three groups with 2 or more people each. For two groups, use the t test in Chapter 13.",
+"每一組裡面的數值都一樣，不能分析。":"The values within every group are identical, so nothing can be analysed.",
+"各組的變異數不相等（Levene 檢定 p < 0.05）。在 jamovi 請看 Welch 的 F 和 Games-Howell 成偶檢定。":"The group variances are not equal (Levene's test p < 0.05). In jamovi, read Welch's F and the Games-Howell pairwise tests.",
+"{0}，依 {1} 比較":"{0}, by {1}",
+"{0}；F({1}, {2}) = {3}，{4}，η² = {5}":"{0}; F({1}, {2}) = {3}, {4}, η² = {5}",
+"各組的平均數":"Mean of each group",
+"組別":"Group",
+"平均數":"Mean",
+"標準差":"Standard deviation",
+"變異數分析表":"ANOVA table",
+"變異來源":"Source",
+"平方和":"Sum of squares",
+"自由度":"Degrees of freedom",
+"均方":"Mean square",
+"p 值":"p-value",
+"組間":"Between groups",
+"組內（誤差）":"Within groups (error)",
+"總計":"Total",
+"Levene 檢定 p 值 {0}；η² = {1} ÷ {2} = {3}":"Levene's test p-value {0}; η² = {1} ÷ {2} = {3}",
+"成偶檢定（Tukey）":"Pairwise tests (Tukey)",
+"F 檢定不顯著，不需要看成偶檢定。":"The F test is not significant, so there is no need to read the pairwise tests.",
+"比較":"Comparison",
+"平均差異":"Mean difference",
+"p 值（Tukey）":"p-value (Tukey)",
+"{0}；虛線是全部的平均數":"{0}; the dashed line is the overall mean",
+"F 檢定顯著，各組的平均數不完全相等。「{0}」最高（{1}），「{2}」最低（{3}）。":"The F test is significant, so the group means are not all equal. “{0}” is highest ({1}) and “{2}” is lowest ({3}).",
+"{0}高於{1}":"{0} above {1}",
+"有顯著差異的是：{0}。":"Significant differences: {0}.",
+"校正後的成偶檢定，沒有任何兩組顯著不同。這種情況偶爾會發生。":"After correction, no two groups differ significantly. This happens now and then.",
+"分組可以解釋總變異的 {0}%。η² 大約 0.01 是小，0.06 是中，0.14 是大。":"The groups explain {0}% of the total variation. For η², about 0.01 is small, 0.06 is medium and 0.14 is large.",
+"F 檢定不顯著，沒有足夠的證據說各組的平均數不同。":"The F test is not significant. There is not enough evidence that the group means differ.",
+"分組只能解釋總變異的 {0}%。":"The groups explain only {0}% of the total variation.",
+"填完變異數分析表。可以用計算機。":"Complete an ANOVA table. You may use a calculator.",
+"15 位學生依唸書時間分成三組，每組 5 人，平均成績是 78、83、88 分。已知組間平方和 SSA = 250，組內平方和 SSE = 144。":"15 students are put into three groups of 5 by study time. Their average grades are 78, 83 and 88. SSA (between groups) = 250 and SSE (within groups) = 144.",
+"唸書時間可以解釋 250 ÷ 394 = 63.5% 的成績變異。F 檢定只說不完全相等，哪幾組不同要看成偶檢定。":"Study time explains 250 ÷ 394 = 63.5% of the variation in grades. The F test only says the means are not all equal. Use pairwise tests to find which groups differ.",
+"F 分配，自由度 2 和 12；深色是拒絕域":"F distribution with 2 and 12 d.f.; dark: rejection region",
+"未滿 1 小時":"Under 1 hour",
+"1~3 小時":"1 to 3 hours",
+"超過 3 小時":"Over 3 hours",
+"平均成績":"Average grade",
+"唸書時間":"Study time",
+"組間的自由度":"Degrees of freedom between groups",
+"組數 − 1":"Number of groups − 1",
+"組間自由度 = 3 − 1 = 2":"Between-group degrees of freedom = 3 − 1 = 2",
+"組數要減 1。":"Take 1 from the number of groups.",
+"3 − 1。":"3 − 1.",
+"組內的自由度":"Degrees of freedom within groups",
+"總人數 − 組數":"Total people − number of groups",
+"組內自由度 = 15 − 3 = 12":"Within-group degrees of freedom = 15 − 3 = 12",
+"14 是總自由度。":"14 is the total degrees of freedom.",
+"15 − 3。":"15 − 3.",
+"組內均方 MSE":"Within-group mean square MSE",
+"SSE ÷ 組內自由度":"SSE ÷ within-group degrees of freedom",
+"MSE = 144 ÷ 12 = 12，組間均方 MSA = 250 ÷ 2 = 125":"MSE = 144 ÷ 12 = 12, and MSA = 250 ÷ 2 = 125",
+"125 是組間均方 MSA。":"125 is the between-group mean square MSA.",
+"144 ÷ 12。":"144 ÷ 12.",
+"F 值":"F value",
+"MSA ÷ MSE（兩位小數）":"MSA ÷ MSE (two decimals)",
+"分子和分母反了。":"It is upside down.",
+"125 ÷ 12。":"125 ÷ 12.",
+"結論":"Conclusion",
+"臨界值 F(0.05; 2, 12) = 3.89，p 值 = 0.002":"Critical value F(0.05; 2, 12) = 3.89, p-value = 0.002",
+"三組的平均成績不完全相等":"The three average grades are not all equal",
+"三組的平均成績兩兩都不同":"Every pair of average grades differs",
+"三組的平均成績相同":"The three average grades are the same",
+"10.42 > 3.89，拒絕 H₀，三組的平均成績不完全相等":"10.42 > 3.89, so reject H₀. The three average grades are not all equal",
+"F 檢定只說至少有一組不同。哪幾組不同，還要做成偶檢定。":"The F test only says at least one group differs. Use pairwise tests to find which ones.",
+"10.42 比 3.89 大，落在拒絕域。":"10.42 is larger than 3.89, so it is in the rejection region.",
+"統計學工具箱｜第 16 章 變異數分析":"Statistics toolbox | Chapter 16 Analysis of variance"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=16,NAMEZ='變異數分析',SV=['我能說明組間變異和組內變異','我能讀懂變異數分析表','我能用成偶檢定找出哪幾組不同','這一章的練習對我有幫助'],TZ=['用自己的資料','唸書時間和成績'];
+const TB=[
+{k:'data',wd:1,i:_('比較三組以上的平均數。F 檢定顯著時，再看成偶檢定，找出哪幾組不同。'),a:_('哪幾組不同？哪一組最高？差多少？店家可以怎麼用？'),opts:()=>[{y:'var',id:'g',l:_('分成三組以上的變數'),f:'q3'},{y:'var',id:'y',l:_('要比較平均數的變數'),f:'n',d:L=>L.filter(j=>uq(j).length>12).pop()},{y:'sel',id:'al',l:_('顯著水準 α'),o:al2}],
+ run(v){const G=byG(v.y,v.g),al=+v.al,w=[],K=G.filter(q=>q.d.length>1);if(K.length<G.length)w.push(_('{0}不到 2 人，沒有放進分析。',G.filter(q=>q.d.length<2).map(q=>_('「{0}」',esc(q.n))).join(_('、'))));if(K.length<3)return _('至少要有三組，每組至少 2 人。兩組請用第 13 章的 t 檢定。');const A=aov(K.map(q=>q.d));if(!A.sse)return _('每一組裡面的數值都一樣，不能分析。');const L=K.map(q=>({...ciM(q.d),n:q.n,N:q.d.length})),lv=lev(K.map(q=>q.d)).p,ok=A.p<al,df2=A.n-A.k,PR=[];if(lv<.05)w.push(_('各組的變異數不相等（Levene 檢定 p < 0.05）。在 jamovi 請看 Welch 的 F 和 Games-Howell 成偶檢定。'));
+  L.forEach((a,i)=>L.slice(i+1).forEach(c=>{const D=a.m-c.m,se=Math.sqrt(A.mse/2*(1/a.N+1/c.N)),q=Math.abs(D)/se;PR.push({a,c,D,t:D/(se*Math.SQRT2),p:qsf(q,A.k,df2)})}));const ys=PR.filter(q=>q.p<al),top=[...L].sort((a,c)=>c.m-a.m);
+  return{h:_('{0}，依 {1} 比較',full(v.y),full(v.g)),s:_('{0}；F({1}, {2}) = {3}，{4}，η² = {5}',L.map(q=>`${q.n} ${F2(q.m)}`).join(_('、')),A.k-1,df2,F2(A.f),pe(A.p),F2(A.eta)),w,a:H3(_('各組的平均數'))+table([_('組別'),_('人數'),_('平均數'),_('標準差')],L.map(q=>[esc(q.n),q.N,F2(q.m),F2(q.s)]))+H3(_('變異數分析表'))+table([_('變異來源'),_('平方和'),_('自由度'),_('均方'),'F',_('p 值')],[[_('組間'),F2(A.ssa),A.k-1,F2(A.msa),F2(A.f),pf(A.p)],[_('組內（誤差）'),F2(A.sse),df2,F2(A.mse),'',''],[_('總計'),F2(A.sst),A.n-1,'','','']])+`<p class="sub">${_('Levene 檢定 p 值 {0}；η² = {1} ÷ {2} = {3}',pf(lv),F2(A.ssa),F2(A.sst),F2(A.eta,3))}</p>`+H3(_('成偶檢定（Tukey）'))+(ok?'':`<p class="sub">${_('F 檢定不顯著，不需要看成偶檢定。')}</p>`)+table([_('比較'),_('平均差異'),'t',_('p 值（Tukey）')],PR.map(q=>{const r=[`${esc(q.a.n)} − ${esc(q.c.n)}`,F2(q.D),F2(q.t),pf(q.p)];return ok&&q.p<al?{c:r,hit:1}:r})),d:ciPlot(L.map(q=>({...q,n:_('{0}（{1}）',q.n,q.N)})),{ref:A.m,xl:_('{0}；虛線是全部的平均數',E1(v.y))}),
+  j:ok?[_('F 檢定顯著，各組的平均數不完全相等。「{0}」最高（{1}），「{2}」最低（{3}）。',esc(top[0].n),N(top[0].m),esc(top[top.length-1].n),N(top[top.length-1].m)),ys.length?_('有顯著差異的是：{0}。',ys.map(q=>_('{0}高於{1}',esc(q.D>0?q.a.n:q.c.n),esc(q.D>0?q.c.n:q.a.n))).join(_('、'))):_('校正後的成偶檢定，沒有任何兩組顯著不同。這種情況偶爾會發生。'),_('分組可以解釋總變異的 {0}%。η² 大約 0.01 是小，0.06 是中，0.14 是大。',F2(A.eta*100,1))]:[_('F 檢定不顯著，沒有足夠的證據說各組的平均數不同。'),_('分組只能解釋總變異的 {0}%。',F2(A.eta*100,1))]}}},
+{k:'steps',i:_('填完變異數分析表。可以用計算機。'),q:_('15 位學生依唸書時間分成三組，每組 5 人，平均成績是 78、83、88 分。已知組間平方和 SSA = 250，組內平方和 SSE = 144。'),end:_('唸書時間可以解釋 250 ÷ 394 = 63.5% 的成績變異。F 檢定只說不完全相等，哪幾組不同要看成偶檢定。'),g:s=>s>3?dens({f:x=>fpdf(x,2,12),lo:.01,hi:12,sh:[[3.885,12]],mk:[[10.42,'F = 10.42']],xt:[[0,'0'],[3.885,'3.89'],[10.42,'10.42']],xl:_('F 分配，自由度 2 和 12；深色是拒絕域')}):bars({l:[_('未滿 1 小時'),_('1~3 小時'),_('超過 3 小時')],v:[78,83,88],yl:_('平均成績'),xl:_('唸書時間')}),
+ S:[nst(_('組間的自由度'),_('組數 − 1'),2,.001,_('組間自由度 = 3 − 1 = 2'),x=>x===3?_('組數要減 1。'):_('3 − 1。')),
+ nst(_('組內的自由度'),_('總人數 − 組數'),12,.001,_('組內自由度 = 15 − 3 = 12'),x=>x===14?_('14 是總自由度。'):_('15 − 3。')),
+ nst(_('組內均方 MSE'),_('SSE ÷ 組內自由度'),12,.006,_('MSE = 144 ÷ 12 = 12，組間均方 MSA = 250 ÷ 2 = 125'),x=>x===125?_('125 是組間均方 MSA。'):_('144 ÷ 12。')),
+ nst(_('F 值'),_('MSA ÷ MSE（兩位小數）'),10.42,.011,'F = 125 ÷ 12 = 10.42',x=>near(x,.1,.01)?_('分子和分母反了。'):_('125 ÷ 12。')),
+ rst(_('結論'),_('臨界值 F(0.05; 2, 12) = 3.89，p 值 = 0.002'),[['a',_('三組的平均成績不完全相等')],['b',_('三組的平均成績兩兩都不同')],['c',_('三組的平均成績相同')]],'a',_('10.42 > 3.89，拒絕 H₀，三組的平均成績不完全相等'),{b:_('F 檢定只說至少有一組不同。哪幾組不同，還要做成偶檢定。'),c:_('10.42 比 3.89 大，落在拒絕域。')})]}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

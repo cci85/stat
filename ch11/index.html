@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 11 章 信賴區間</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"信賴區間":"Confidence intervals",
+"我能算出平均數的信賴區間":"I can calculate a confidence interval for a mean",
+"我能算出比例的信賴區間":"I can calculate a confidence interval for a proportion",
+"我能正確說明 95% 信心的意思":"I can explain correctly what 95% confidence means",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"用自己的資料":"Your own data",
+"重複抽樣":"Repeated sampling",
+"要抽多少人":"How many people?",
+"點餐的等待時間":"Order waiting time",
+"選變數，算出平均數或比例的信賴區間。可以分組比較。":"Choose a variable to get a confidence interval for its mean or proportion. You can compare groups.",
+"有多少信心？真正的平均數（或比例）大約在哪裡？對店家的決定有什麼用？":"How confident are you? Where is the true mean (or proportion)? How does this help the shop decide?",
+"要估計什麼":"What to estimate",
+"平均數":"Mean",
+"比例":"Proportion",
+"變數":"Variable",
+"哪一種答案的比例":"Proportion of which answer",
+"分組比較（可不選）":"Compare groups (optional)",
+"不分組":"No groups",
+"信心水準":"Confidence level",
+"全部":"All",
+"人數太少，至少要 2 人。":"Too few people. At least 2 are needed.",
+"「{0}」的人數太少，常態分配的近似不準。":"“{0}” has too few people, so the normal approximation is not accurate.",
+"，依 {0} 分組":", by {0}",
+"{0}＝{1}{2}":"{0} = {1}{2}",
+"{0} {1}，{2}% 信賴區間 ({3}, {4})":"{0} {1}, {2}% confidence interval ({3}, {4})",
+"組別":"Group",
+"標準誤":"Standard error",
+"{0}% 信賴區間":"{0}% confidence interval",
+"比例（%）":"Proportion (%)",
+"如果這些人是隨機抽取的，有 {0}% 的信心，母體的比例在 {1} 到 {2} 之間。":"If these people were sampled at random, we are {0}% confident that the population proportion is between {1} and {2}.",
+"整個區間都大於 50%，可以說超過一半。":"The whole interval is above 50%, so we can say it is more than half.",
+"整個區間都小於 50%，可以說不到一半。":"The whole interval is below 50%, so we can say it is less than half.",
+"區間包含 50%，不能說有沒有超過一半。":"The interval contains 50%, so we cannot say whether it is more than half.",
+"分組的區間完全沒有重疊，表示兩組的比例不同；有重疊時，要用第 14 章的檢定判斷。":"If the intervals do not overlap at all, the two proportions differ. If they overlap, use the test in Chapter 14.",
+"人數少於 30：母體要接近常態分配，這個區間才準。":"Fewer than 30 people: the population should be close to normal for this interval to be accurate.",
+"所有的數值都一樣，不能分析。":"All the values are the same, so nothing can be analysed.",
+"{0} 平均數 {1}，{2}% 信賴區間 ({3}, {4})":"{0} mean {1}, {2}% confidence interval ({3}, {4})",
+"標準差":"Standard deviation",
+"如果這些人是隨機抽取的，有 {0}% 的信心，母體的平均數在 {1} 到 {2} 之間。":"If these people were sampled at random, we are {0}% confident that the population mean is between {1} and {2}.",
+"這是平均數的範圍，不是每個人的範圍。":"This is a range for the mean, not for each person.",
+"人數愈少，標準誤愈大，區間愈寬。":"With fewer people, the standard error is larger and the interval is wider.",
+"分組的區間完全沒有重疊，表示兩組的平均數不同；有重疊時，要用第 13 章的檢定判斷。":"If the intervals do not overlap at all, the two means differ. If they overlap, use the test in Chapter 13.",
+"把自己的資料當成母體，重複抽樣 20 次，每次算一個信賴區間。看看有幾個包含真正的平均數。":"Treat your data as the population. Draw 20 samples and make a confidence interval from each one. See how many contain the true mean.",
+"95% 信心是什麼意思？你手上只有一個區間時，可以怎麼說？":"What does 95% confidence mean? With only one interval, what can you say?",
+"每次抽幾人 n":"People in each sample n",
+"再抽 20 次":"Draw 20 more",
+"n 要填 5 到 500 的整數。":"n must be a whole number from 5 to 500.",
+"{0}，每次抽 {1} 人，{2}% 信賴區間":"{0}, {1} people in each sample, {2}% confidence interval",
+"20 個區間中有 {0} 個包含母體平均數 {1}；另外抽 1,000 次，有 {2} 個包含":"{0} of the 20 intervals contain the population mean {1}; in another 1,000 samples, {2} contain it",
+"抽樣次數":"Number of samples",
+"包含母體平均數":"Contain the population mean",
+"虛線是母體平均數 {0}；粗線的區間沒有包含它":"The dashed line is the population mean {0}; thick intervals miss it",
+"母體平均數 {0} 是固定的，會變動的是區間。":"The population mean {0} is fixed. It is the intervals that vary.",
+"重複很多次，大約有 {0}% 的區間會包含母體平均數。":"Over many repeats, about {0}% of the intervals contain the population mean.",
+"實際上只會抽樣一次，不知道手上的區間有沒有包含，所以說「有多少信心」。":"In practice we sample only once and do not know whether our interval contains it, so we say how confident we are.",
+"改成 99%，區間變寬；增加 n，區間變窄。":"With 99% the interval is wider. With a larger n it is narrower.",
+"先決定可以接受多大的誤差，再算要抽多少人。":"Decide how much error you can accept first, then find how many people you need.",
+"這個人數做得到嗎？如果預算不夠，可以怎麼調整？":"Is this number possible? If the budget is too small, what could you change?",
+"標準差 σ（可以用以前的資料）":"Standard deviation σ (earlier data may be used)",
+"可以接受的誤差 E":"Acceptable error E",
+"預估的比例（不知道就填 0.5）":"Expected proportion (type 0.5 if unknown)",
+"可以接受的誤差 E（3 個百分點填 0.03）":"Acceptable error E (type 0.03 for 3 percentage points)",
+"每一格都要填，誤差要大於 0。":"Fill in every box. The error must be greater than 0.",
+"比例和誤差要在 0 到 1 之間。3 個百分點請填 0.03。":"The proportion and the error must be between 0 and 1. Type 0.03 for 3 percentage points.",
+"標準差要大於 0。":"The standard deviation must be greater than 0.",
+"{0} 個百分點":"{0} percentage points",
+"估計比例，誤差 {0}":"Estimate a proportion, error {0}",
+"估計平均數，誤差 {0}":"Estimate a mean, error {0}",
+"{0}% 信心，需要 {1} 人":"{0}% confidence: {1} people needed",
+"需要 {0} 人（小數一律進位）":"{0} people needed (always round up)",
+"可以接受的誤差":"Acceptable error",
+"需要的人數":"People needed",
+"誤差減半，人數要變成 4 倍。":"To halve the error, you need 4 times as many people.",
+"比例填 0.5 最保守，需要的人數最多。":"A proportion of 0.5 is the safest choice because it needs the most people.",
+"民意調查常訪問 1,068 人，就是為了讓誤差在 3 個百分點以內。":"Opinion polls often interview 1,068 people so that the error is within 3 percentage points.",
+"標準差愈大，需要的人數愈多。":"A larger standard deviation needs more people.",
+"小樣本、σ 未知，用 t 分配。可以用計算機。":"A small sample with σ unknown: use the t distribution. You may use a calculator.",
+"隨機抽 16 筆點餐紀錄，平均 4 分鐘，標準差 1.2 分鐘。等待時間遵循常態分配。求母體平均數的 95% 信賴區間。":"A random sample of 16 orders has a mean of 4 minutes and a standard deviation of 1.2 minutes. Waiting times are normal. Find the 95% confidence interval for the population mean.",
+"信賴區間 = 點估計 ± 臨界值 × 標準誤。人數少的時候用 t，區間會比用 z 寬一點。":"Confidence interval = estimate ± critical value × standard error. With few people we use t, so the interval is a little wider than with z.",
+"等待時間":"Waiting time",
+"分鐘":"minutes",
+"t 分配，自由度 15":"t distribution with 15 degrees of freedom",
+"標準誤 = 1.2 ÷ √16 = 0.3 分鐘":"Standard error = 1.2 ÷ √16 = 0.3 minutes",
+"要除以 √16 = 4，不是 16。":"Divide by √16 = 4, not 16.",
+"1.2 ÷ 4。":"1.2 ÷ 4.",
+"臨界值要用哪一個？":"Which critical value should be used?",
+"σ 未知，n = 16":"σ unknown, n = 16",
+"σ 未知而且是小樣本，用自由度 n − 1 = 15 的 t 分配":"σ is unknown and the sample is small, so use the t distribution with n − 1 = 15 degrees of freedom",
+"σ 不知道，用 s 代替，人數又少，要用 t 分配。":"σ is unknown and replaced by s, and there are few cases, so use the t distribution.",
+"自由度是 n − 1。":"The degrees of freedom are n − 1.",
+"誤差範圍":"Margin of error",
+"臨界值 × 標準誤（兩位小數）":"Critical value × standard error (two decimals)",
+"2.131 × 0.3 = 0.64 分鐘":"2.131 × 0.3 = 0.64 minutes",
+"0.59 用的是 z = 1.96。":"0.59 comes from z = 1.96.",
+"2.131 × 0.3。":"2.131 × 0.3.",
+"信賴區間的下限":"Lower limit of the confidence interval",
+"4 − 誤差範圍":"4 − margin of error",
+"95% 信賴區間是 (3.36, 4.64) 分鐘":"The 95% confidence interval is (3.36, 4.64) minutes",
+"這是上限。":"This is the upper limit.",
+"4 − 0.64。":"4 − 0.64.",
+"怎麼解讀？":"How do you read it?",
+"95% 信賴區間 (3.36, 4.64)":"95% confidence interval (3.36, 4.64)",
+"95% 的顧客等 3.36 到 4.64 分鐘":"95% of customers wait 3.36 to 4.64 minutes",
+"有 95% 的信心，母體平均等待時間在 3.36 到 4.64 分鐘之間":"We are 95% confident that the population mean waiting time is between 3.36 and 4.64 minutes",
+"樣本平均數有 95% 的機會在這個區間":"The sample mean has a 95% chance of being in this interval",
+"信賴區間估計的是平均數，不是每一位顧客。":"A confidence interval estimates the mean, not each customer.",
+"樣本平均數已經知道是 4 分鐘，一定在區間裡。":"We already know the sample mean is 4 minutes. It is always inside the interval.",
+"統計學工具箱｜第 11 章 信賴區間":"Statistics toolbox | Chapter 11 Confidence intervals"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=11,NAMEZ='信賴區間',SV=['我能算出平均數的信賴區間','我能算出比例的信賴區間','我能正確說明 95% 信心的意思','這一章的練習對我有幫助'],TZ=['用自己的資料','重複抽樣','要抽多少人','點餐的等待時間'];
+const cl3=[['95','95%'],['90','90%'],['99','99%']];
+const TB=[
+{k:'data',wd:1,i:_('選變數，算出平均數或比例的信賴區間。可以分組比較。'),a:_('有多少信心？真正的平均數（或比例）大約在哪裡？對店家的決定有什麼用？'),
+ opts:v=>[{y:'sel',id:'k',l:_('要估計什麼'),o:[['m',_('平均數')],['p',_('比例')]]},{y:'var',id:'x',l:_('變數'),f:v.k==='p'?'q':'n'},...(v.k==='p'&&v.x!=null?[{y:'sel',id:'l',l:_('哪一種答案的比例'),o:uq(v.x).map(z=>[z,lbl(v.x,z)]),d:uq(v.x)[1]}]:[]),{y:'var',id:'g',l:_('分組比較（可不選）'),f:'q',x:['x'],opt:_('不分組')},{y:'sel',id:'c',l:_('信心水準'),o:cl3}],ch:(k,v)=>{if(k==='k'){v.x=undefined;delete v.l}if(k==='x')delete v.l},
+ run(v){const c=+v.c/100,D=[{n:_('全部'),d:colV(v.x)},...(v.g==null?[]:byG(v.x,v.g))].filter(q=>q.d.length>1);if(!D.length)return _('人數太少，至少要 2 人。');const w=[];
+  if(v.k==='p'){const L=D.map(q=>{const n=q.d.length,k=q.d.filter(x=>String(x)===v.l).length,p=k/n,z=zq((1-c)/2),se=Math.sqrt(p*(1-p)/n);if(k<5||n-k<5)w.push(_('「{0}」的人數太少，常態分配的近似不準。',esc(q.n)));return{n:q.n,k,N:n,m:p*100,se:se*100,lo:Math.max(0,p-z*se)*100,hi:Math.min(1,p+z*se)*100,z}}),A=L[0],P=x=>F2(x,1)+'%';
+   return{h:_('{0}＝{1}{2}',full(v.x),lbl(v.x,v.l),v.g==null?'':_('，依 {0} 分組',full(v.g))),s:L.map(q=>_('{0} {1}，{2}% 信賴區間 ({3}, {4})',q.n,P(q.m),v.c,P(q.lo),P(q.hi))).join(_('；')),w,a:table([_('組別'),_('人數'),_('比例'),_('標準誤'),_('{0}% 信賴區間',v.c)],L.map(q=>[esc(q.n),`${q.k}/${q.N}`,P(q.m),F2(q.se,2)+'%',`(${P(q.lo)}, ${P(q.hi)})`]))+`<p class="calc">p̂ ± z × √(p̂(1 − p̂)/n) = ${P(A.m)} ± ${F2(A.z,3)} × ${F2(A.se,2)}%</p>`,d:ciPlot(L.map(q=>({...q,n:_('{0}（{1}）',q.n,q.N)})),{xl:_('比例（%）'),pct:1}),j:[_('如果這些人是隨機抽取的，有 {0}% 的信心，母體的比例在 {1} 到 {2} 之間。',v.c,P(A.lo),P(A.hi)),A.lo>50?_('整個區間都大於 50%，可以說超過一半。'):A.hi<50?_('整個區間都小於 50%，可以說不到一半。'):_('區間包含 50%，不能說有沒有超過一半。'),...(v.g==null?[]:[_('分組的區間完全沒有重疊，表示兩組的比例不同；有重疊時，要用第 14 章的檢定判斷。')])]}}
+  const L=D.map(q=>({...ciM(q.d,c),n:q.n,N:q.d.length})),A=L[0];if(A.N<30)w.push(_('人數少於 30：母體要接近常態分配，這個區間才準。'));if(!A.s)return _('所有的數值都一樣，不能分析。');
+  return{h:`${full(v.x)}${v.g==null?'':_('，依 {0} 分組',full(v.g))}`,s:L.map(q=>_('{0} 平均數 {1}，{2}% 信賴區間 ({3}, {4})',q.n,F2(q.m),v.c,F2(q.lo),F2(q.hi))).join(_('；')),w,a:table([_('組別'),_('人數'),_('平均數'),_('標準差'),_('標準誤'),_('{0}% 信賴區間',v.c)],L.map(q=>[esc(q.n),q.N,F2(q.m),F2(q.s),F2(q.se,3),`(${F2(q.lo)}, ${F2(q.hi)})`]))+`<p class="calc">x̄ ± t × s/√n = ${F2(A.m)} ± ${F2(A.t,3)} × ${F2(A.se,3)}</p>`,d:ciPlot(L.map(q=>({...q,n:_('{0}（{1}）',q.n,q.N)})),{xl:E1(v.x)}),j:[_('如果這些人是隨機抽取的，有 {0}% 的信心，母體的平均數在 {1} 到 {2} 之間。',v.c,F2(A.lo),F2(A.hi)),_('這是平均數的範圍，不是每個人的範圍。'),...(v.g==null?[]:[_('人數愈少，標準誤愈大，區間愈寬。'),_('分組的區間完全沒有重疊，表示兩組的平均數不同；有重疊時，要用第 13 章的檢定判斷。')])]}}},
+{k:'data',i:_('把自己的資料當成母體，重複抽樣 20 次，每次算一個信賴區間。看看有幾個包含真正的平均數。'),a:_('95% 信心是什麼意思？你手上只有一個區間時，可以怎麼說？'),opts:()=>[{y:'var',id:'x',l:_('變數'),f:'n'},{y:'num',id:'n',l:_('每次抽幾人 n'),d:30},{y:'sel',id:'c',l:_('信心水準'),o:cl3},{y:'btn',id:'go',l:_('再抽 20 次')}],
+ run(v){const d=colV(v.x),n=v2(v,'n'),c=+v.c/100;if(!Number.isInteger(n)||n<5||n>500)return _('n 要填 5 到 500 的整數。');const m=avg(d);if(!vr(d))return _('所有的數值都一樣，不能分析。');const one20=()=>{const a=R(1,n).map(()=>d[Math.random()*d.length|0]);return vr(a)?ciM(a,c):{m:a[0],lo:a[0],hi:a[0]}},L=R(1,20).map(one20),ok=L.filter(q=>q.lo<=m&&m<=q.hi).length,big=R(1,1000).map(one20).filter(q=>q.lo<=m&&m<=q.hi).length,w=560,h=470,lo=Math.min(...L.map(q=>q.lo),m),hi=Math.max(...L.map(q=>q.hi),m),X=t=>30+(t-lo)/(hi-lo)*(w-60);
+  return{h:_('{0}，每次抽 {1} 人，{2}% 信賴區間',full(v.x),n,v.c),s:_('20 個區間中有 {0} 個包含母體平均數 {1}；另外抽 1,000 次，有 {2} 個包含',ok,N(m),big),a:table([_('抽樣次數'),_('包含母體平均數'),_('比例')],[['20',ok,`${ok*5}%`],['1,000',big,`${F2(big/10,1)}%`]]),d:sv(w,h,`<line x1="${X(m)}" x2="${X(m)}" y1="10" y2="${h-50}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>`+L.map((q,i)=>{const y=22+i*20,g=q.lo<=m&&m<=q.hi;return`<line x1="${X(q.lo)}" x2="${X(q.hi)}" y1="${y}" y2="${y}" stroke="var(--${g?'s':'p'})" stroke-width="${g?2.5:5}"/><circle cx="${X(q.m)}" cy="${y}" r="4" fill="var(--${g?'s':'p'})"/>`}).join('')+ticks(lo,hi,6).filter(t=>t<=hi).map(t=>tx(X(t),h-30,n1(t),MID)).join('')+tx(w/2,h-6,_('虛線是母體平均數 {0}；粗線的區間沒有包含它',N(m)),MID),_('信賴區間圖')),j:[_('母體平均數 {0} 是固定的，會變動的是區間。',N(m)),_('重複很多次，大約有 {0}% 的區間會包含母體平均數。',v.c),_('實際上只會抽樣一次，不知道手上的區間有沒有包含，所以說「有多少信心」。'),_('改成 99%，區間變寬；增加 n，區間變窄。')]}}},
+{k:'calc',i:_('先決定可以接受多大的誤差，再算要抽多少人。'),a:_('這個人數做得到嗎？如果預算不夠，可以怎麼調整？'),opts:v=>[{y:'sel',id:'k',l:_('要估計什麼'),o:[['p',_('比例')],['m',_('平均數')]]},...(v.k==='m'?[{y:'num',id:'s',l:_('標準差 σ（可以用以前的資料）'),d:8},{y:'num',id:'e',l:_('可以接受的誤差 E'),d:1}]:[{y:'num',id:'pi',l:_('預估的比例（不知道就填 0.5）'),d:.5},{y:'num',id:'e',l:_('可以接受的誤差 E（3 個百分點填 0.03）'),d:.03}]),{y:'sel',id:'c',l:_('信心水準'),o:cl3}],ch:(k,v)=>{if(k==='k')v.e=v.k==='m'?'1':'0.03'},
+ run(v){const p=v.k!=='m',e=v2(v,'e'),z=+F2(zq((1-v.c/100)/2),v.c==='95'?2:3),q=v2(v,'pi'),s=p?Math.sqrt(q*(1-q)):v2(v,'s');if(!(e>0)||!isFinite(s))return _('每一格都要填，誤差要大於 0。');if(p&&!(q>0&&q<1&&e<1))return _('比例和誤差要在 0 到 1 之間。3 個百分點請填 0.03。');if(!(s>0))return _('標準差要大於 0。');const f=e=>Math.ceil((z*s/e)**2-1e-9),n=f(e),E=[.5,1,1.5,2].map(k=>e*k),u=x=>p?_('{0} 個百分點',N(x*100)):N(x,3);
+  return{h:p?_('估計比例，誤差 {0}',u(e)):_('估計平均數，誤差 {0}',u(e)),s:_('{0}% 信心，需要 {1} 人',v.c,fmt(n)),a:`<p class="calc">${p?`n = z² × π(1 − π) ÷ E² = ${z}² × ${N(q*(1-q),4)} ÷ ${N(e,4)}²`:`n = (z × σ ÷ E)² = (${z} × ${N(s,4)} ÷ ${N(e,4)})²`} = ${N((z*s/e)**2,1)}<br><strong>${_('需要 {0} 人（小數一律進位）',fmt(n))}</strong></p>`+table([_('可以接受的誤差'),_('需要的人數')],E.map(x=>{const r=[u(x),fmt(f(x))];return x===e?{c:r,hit:1}:r})),d:bars({l:E.map(u),v:E.map(f),yl:_('需要的人數'),xl:_('可以接受的誤差'),t:E.map(x=>fmt(f(x)))}),j:[_('誤差減半，人數要變成 4 倍。'),...(p?[_('比例填 0.5 最保守，需要的人數最多。'),_('民意調查常訪問 1,068 人，就是為了讓誤差在 3 個百分點以內。')]:[_('標準差愈大，需要的人數愈多。')])]}}},
+{k:'steps',i:_('小樣本、σ 未知，用 t 分配。可以用計算機。'),q:_('隨機抽 16 筆點餐紀錄，平均 4 分鐘，標準差 1.2 分鐘。等待時間遵循常態分配。求母體平均數的 95% 信賴區間。'),end:_('信賴區間 = 點估計 ± 臨界值 × 標準誤。人數少的時候用 t，區間會比用 z 寬一點。'),g:s=>s>3?ciPlot([{n:_('等待時間'),m:4,lo:3.36,hi:4.64}],{xl:_('分鐘')}):dens({f:t=>tpdf(t,15),lo:-4,hi:4,sh:s>1?[[-2.131,2.131]]:[],xt:[[-2.131,'−2.131'],[0,'0'],[2.131,'2.131']],xl:_('t 分配，自由度 15')}),
+ S:[nst(_('標準誤'),'s/√n',.3,.001,_('標準誤 = 1.2 ÷ √16 = 0.3 分鐘'),x=>near(x,.075,.001)?_('要除以 √16 = 4，不是 16。'):_('1.2 ÷ 4。')),
+ rst(_('臨界值要用哪一個？'),_('σ 未知，n = 16'),[['z','z = 1.96'],['t','t(0.025, 15) = 2.131'],['u','t(0.025, 16) = 2.120']],'t',_('σ 未知而且是小樣本，用自由度 n − 1 = 15 的 t 分配'),{z:_('σ 不知道，用 s 代替，人數又少，要用 t 分配。'),u:_('自由度是 n − 1。')}),
+ nst(_('誤差範圍'),_('臨界值 × 標準誤（兩位小數）'),.64,.006,_('2.131 × 0.3 = 0.64 分鐘'),x=>near(x,.59)?_('0.59 用的是 z = 1.96。'):_('2.131 × 0.3。')),
+ nst(_('信賴區間的下限'),_('4 − 誤差範圍'),3.36,.011,_('95% 信賴區間是 (3.36, 4.64) 分鐘'),x=>near(x,4.64)?_('這是上限。'):_('4 − 0.64。')),
+ rst(_('怎麼解讀？'),_('95% 信賴區間 (3.36, 4.64)'),[['a',_('95% 的顧客等 3.36 到 4.64 分鐘')],['b',_('有 95% 的信心，母體平均等待時間在 3.36 到 4.64 分鐘之間')],['c',_('樣本平均數有 95% 的機會在這個區間')]],'b',_('有 95% 的信心，母體平均等待時間在 3.36 到 4.64 分鐘之間'),{a:_('信賴區間估計的是平均數，不是每一位顧客。'),c:_('樣本平均數已經知道是 4 分鐘，一定在區間裡。')})]}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

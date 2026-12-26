@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 9 章 抽樣分配</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"抽樣分配":"Sampling distributions",
+"我能說明標準差和標準誤的差別":"I can explain the difference between a standard deviation and a standard error",
+"我知道樣本數變大，標準誤會變小":"I know that a larger sample gives a smaller standard error",
+"我能算出樣本平均數的機率":"I can calculate a probability for a sample mean",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"用自己的資料抽樣":"Sample from your own data",
+"算機率":"Calculate a probability",
+"燈泡的壽命":"Lifetime of light bulbs",
+"大於":"greater than",
+"小於":"less than",
+"介於兩個數值之間":"Between two values",
+"把自己的資料當成母體，每次隨機抽 n 人（抽完放回去），算出平均數，重複 1,000 次。看看平均數怎麼變動。":"Treat your data as the population. Draw n people at random (with replacement), find the mean, and repeat 1,000 times to see how the mean varies.",
+"樣本數改成 4 倍，圖有什麼變化？只抽一次樣本，可靠嗎？":"What changes when the sample is 4 times as large? Is one single sample reliable?",
+"變數":"Variable",
+"每次抽幾人 n":"People in each sample n",
+"再抽 1,000 次":"Draw 1,000 more",
+"n 要填 2 到 500 的整數。":"n must be a whole number from 2 to 500.",
+"所有的數值都一樣，不能分析。":"All the values are the same, so nothing can be analysed.",
+"{0}，每次抽 {1} 人":"{0}, {1} people in each sample",
+"母體平均數 {0}、標準差 {1}；1,000 個樣本平均數的平均 {2}、標準差 {3}":"Population mean {0}, standard deviation {1}; 1,000 sample means: average {2}, standard deviation {3}",
+"平均數":"Mean",
+"分散的程度":"Spread",
+"母體（每個人）":"Population (each person)",
+"標準差 σ = {0}":"Standard deviation σ = {0}",
+"1,000 個樣本平均數":"1,000 sample means",
+"標準差 = {0}":"Standard deviation = {0}",
+"用公式算":"From the formula",
+"標準誤 σ/√n = {0} ÷ √{1} = {2}":"Standard error σ/√n = {0} ÷ √{1} = {2}",
+"1,000 個樣本平均數（n = {0}）":"1,000 sample means (n = {0})",
+"樣本平均數":"Sample mean",
+"次數":"Frequency",
+"母體：{0} 人":"Population: {0} people",
+"樣本平均數的中心，和母體平均數幾乎相同（虛線）。":"The sample means are centred almost exactly on the population mean (dashed line).",
+"樣本平均數的標準差是 {0}，和公式的標準誤 {1} 很接近，比母體的標準差小很多。":"The standard deviation of the sample means is {0}, close to the standard error {1} from the formula and much smaller than the population standard deviation.",
+"1,000 次中有 {0} 次，樣本平均數和母體平均數的差在 1.96 個標準誤（{1}）以內。":"In {0} of 1,000 samples, the sample mean is within 1.96 standard errors ({1}) of the population mean.",
+"不管母體是什麼形狀，n 夠大時，樣本平均數的分配都接近常態分配，這就是中央極限定理。":"Whatever the shape of the population, the sample mean is close to normal when n is large enough. This is the central limit theorem.",
+"算樣本平均數或樣本比例的機率。先算標準誤，再算 z。":"Find a probability for a sample mean or a sample proportion. Find the standard error first, then z.",
+"抽到這樣的樣本常見嗎？如果很少見，代表什麼？":"Is a sample like this common? If it is very rare, what does that tell you?",
+"哪一種統計量":"Which statistic",
+"樣本比例":"Sample proportion",
+"母體比例 π（0 到 1）":"Population proportion π (0 to 1)",
+"母體平均數 μ":"Population mean μ",
+"母體標準差 σ":"Population standard deviation σ",
+"樣本數 n":"Sample size n",
+"題目問什麼":"What does the question ask?",
+"從":"From",
+"數值":"Value",
+"到":"To",
+"比例要在 0 到 1 之間。60% 請填 0.6。":"A proportion is between 0 and 1. For 60%, type 0.6.",
+"每一格都要填。":"Fill in every box.",
+"n 要填 1 以上的整數。":"n must be a whole number of 1 or more.",
+"標準差要大於 0。":"The standard deviation must be greater than 0.",
+"第二個數字要比第一個大。":"The second number must be greater than the first.",
+"{0}，n = {1}":"{0}, n = {1}",
+"標準誤 {0}，z = {1}{2}，{3} = {4}":"Standard error {0}, z = {1}{2}, {3} = {4}",
+"標準誤 = √({0} × {1} ÷ {2}) = {3}":"Standard error = √({0} × {1} ÷ {2}) = {3}",
+"標準誤 = {0} ÷ √{1} = {2}":"Standard error = {0} ÷ √{1} = {2}",
+"刻度的間隔是 1 個標準誤":"Each mark is 1 standard error apart",
+"nπ 或 n(1 − π) 沒有大於 5，常態分配的近似不準。":"nπ or n(1 − π) is not above 5, so the normal approximation is not accurate.",
+"n 小於 30：母體要是常態分配，才能這樣算。":"n is below 30: this works only if the population is normal.",
+"機率是 {0}%。":"The probability is {0}%.",
+"分母是標準誤，不是標準差，因為問的是平均數或比例，不是一個人。":"The denominator is the standard error, not the standard deviation, because the question is about a mean or a proportion, not one person.",
+"樣本平均數的機率，要先算標準誤。":"For a probability about a sample mean, find the standard error first.",
+"燈泡壽命遵循常態分配，平均 800 小時，標準差 100 小時。隨機抽 25 個，算出平均壽命。":"The life of a light bulb follows a normal distribution with mean 800 hours and standard deviation 100 hours. Draw 25 bulbs at random and find their average life.",
+"題目問的是平均數，就用標準誤。樣本數變成 4 倍，標準誤剩下一半。":"When the question is about a mean, use the standard error. With 4 times the sample size, the standard error is halved.",
+"平均壽命（小時），n = 100":"Average life (hours), n = 100",
+"平均壽命（小時），n = 25":"Average life (hours), n = 25",
+"標準誤":"Standard error",
+"標準誤 = 100 ÷ √25 = 20 小時":"Standard error = 100 ÷ √25 = 20 hours",
+"要除以 √25 = 5，不是 25。":"Divide by √25 = 5, not 25.",
+"100 是一個燈泡的標準差。":"100 is the standard deviation of one bulb.",
+"100 ÷ 5。":"100 ÷ 5.",
+"850 小時的 z 值":"The z value of 850 hours",
+"z = (850 − 800) ÷ 標準誤":"z = (850 − 800) ÷ standard error",
+"這是除以標準差 100。平均數要除以標準誤 20。":"This divides by the standard deviation 100. For a mean, divide by the standard error 20.",
+"50 ÷ 20。":"50 ÷ 20.",
+"平均壽命超過 850 小時的機率":"Probability that the average life is over 850 hours",
+"查表：0 到 2.5 的面積是 0.4938":"Table: the area from 0 to 2.5 is 0.4938",
+"P(Z > 2.5) = 0.5 − 0.4938 = 0.0062，非常少見":"P(Z > 2.5) = 0.5 − 0.4938 = 0.0062, which is very rare",
+"0.4938 是 800 到 850 小時的機率。":"0.4938 is the probability between 800 and 850 hours.",
+"0.5 − 0.4938。":"0.5 − 0.4938.",
+"改成抽 100 個，標準誤是多少？":"If 100 bulbs are drawn, what is the standard error?",
+"標準誤 = 100 ÷ √100 = 10 小時，剩下一半":"Standard error = 100 ÷ √100 = 10 hours, half as large",
+"樣本數變成 4 倍，標準誤是除以 √4 = 2。":"With 4 times the sample size, the standard error is divided by √4 = 2.",
+"100 ÷ √100。":"100 ÷ √100.",
+"統計學工具箱｜第 9 章 抽樣分配":"Statistics toolbox | Chapter 9 Sampling distributions"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=9,NAMEZ='抽樣分配',SV=['我能說明標準差和標準誤的差別','我知道樣本數變大，標準誤會變小','我能算出樣本平均數的機率','這一章的練習對我有幫助'],TZ=['用自己的資料抽樣','算機率','燈泡的壽命'];
+const tail9=[['gt',_('大於')],['lt',_('小於')],['bt',_('介於兩個數值之間')]];
+const TB=[
+{k:'data',wd:1,i:_('把自己的資料當成母體，每次隨機抽 n 人（抽完放回去），算出平均數，重複 1,000 次。看看平均數怎麼變動。'),a:_('樣本數改成 4 倍，圖有什麼變化？只抽一次樣本，可靠嗎？'),opts:()=>[{y:'var',id:'x',l:_('變數'),f:'n'},{y:'num',id:'n',l:_('每次抽幾人 n'),d:25},{y:'btn',id:'go',l:_('再抽 1,000 次')}],
+ run(v){const d=colV(v.x),n=v2(v,'n'),A=d.length;if(!Number.isInteger(n)||n<2||n>500)return _('n 要填 2 到 500 的整數。');const m=avg(d),s=Math.sqrt(sum(d.map(x=>(x-m)**2))/A),se=s/Math.sqrt(n);if(!s)return _('所有的數值都一樣，不能分析。');const M=R(1,1000).map(()=>{let t=0;for(let i=0;i<n;i++)t+=d[Math.random()*A|0];return t/n}),mm=avg(M),sm=Math.sqrt(vr(M)),w=M.filter(x=>Math.abs(x-m)<=1.96*se).length;
+  return{h:_('{0}，每次抽 {1} 人',full(v.x),n),s:_('母體平均數 {0}、標準差 {1}；1,000 個樣本平均數的平均 {2}、標準差 {3}',N(m),N(s),N(mm),N(sm,3)),a:table(['',_('平均數'),_('分散的程度')],[[_('母體（每個人）'),N(m),_('標準差 σ = {0}',N(s,3))],[_('1,000 個樣本平均數'),N(mm),_('標準差 = {0}',N(sm,3))],[_('用公式算'),N(m),_('標準誤 σ/√n = {0} ÷ √{1} = {2}',N(s,3),n,N(se,3))]]),
+  d:`<h3>${_('母體：{0} 人',A)}</h3>${histn(d,{xl:E1(v.x),ref:m})}<h3 style="margin-top:14px">${_('1,000 個樣本平均數（n = {0}）',n)}</h3>${(()=>{const lo=Math.min(...M),hi=Math.max(...M),w=(hi-lo)/18,c=Array(18).fill(0);M.forEach(x=>c[Math.min(17,Math.floor((x-lo)/w))]++);return histn(M,{xl:_('樣本平均數'),yl:_('次數'),m:mm,s:sm,ref:m,B:{L:lo,w,K:18,c}})})()}`,
+  j:[_('樣本平均數的中心，和母體平均數幾乎相同（虛線）。'),_('樣本平均數的標準差是 {0}，和公式的標準誤 {1} 很接近，比母體的標準差小很多。',N(sm,3),N(se,3)),_('1,000 次中有 {0} 次，樣本平均數和母體平均數的差在 1.96 個標準誤（{1}）以內。',w,N(1.96*se)),_('不管母體是什麼形狀，n 夠大時，樣本平均數的分配都接近常態分配，這就是中央極限定理。')]}}},
+{k:'calc',i:_('算樣本平均數或樣本比例的機率。先算標準誤，再算 z。'),a:_('抽到這樣的樣本常見嗎？如果很少見，代表什麼？'),opts:v=>[{y:'sel',id:'k',l:_('哪一種統計量'),o:[['m',_('樣本平均數')],['p',_('樣本比例')]]},...(v.k==='p'?[{y:'num',id:'pi',l:_('母體比例 π（0 到 1）'),d:.6}]:[{y:'num',id:'mu',l:_('母體平均數 μ'),d:800},{y:'num',id:'s',l:_('母體標準差 σ'),d:100}]),{y:'num',id:'n',l:_('樣本數 n'),d:25},{y:'sel',id:'q',l:_('題目問什麼'),o:tail9},{y:'num',id:'x',l:v.q==='bt'?_('從'):_('數值'),d:850},...(v.q==='bt'?[{y:'num',id:'x2',l:_('到'),d:870}]:[])],
+ ch:(k,v)=>{if(k==='k'){const p=v.k==='p';v.n=p?'100':'25';v.x=p?'0.55':'850';v.x2=p?'0.65':'870';v.q=p?'bt':'gt'}},
+ run(v){const p=v.k==='p',n=v2(v,'n'),x=v2(v,'x'),y=v2(v,'x2'),m=p?v2(v,'pi'):v2(v,'mu'),s=p?Math.sqrt(m*(1-m)):v2(v,'s');if([n,x,m,s].some(q=>!isFinite(q))||v.q==='bt'&&!isFinite(y))return p&&(m<0||m>1)?_('比例要在 0 到 1 之間。60% 請填 0.6。'):_('每一格都要填。');if(!Number.isInteger(n)||n<1)return _('n 要填 1 以上的整數。');if(!(s>0))return p?_('比例要在 0 到 1 之間。60% 請填 0.6。'):_('標準差要大於 0。');if(v.q==='bt'&&y<=x)return _('第二個數字要比第一個大。');
+  const se=s/Math.sqrt(n),z=(x-m)/se,z2=(y-m)/se,S=p?'p̂':'x̄',P=v.q==='gt'?zsf(z):v.q==='lt'?zcdf(z):zcdf(z2)-zcdf(z),ev=v.q==='gt'?`P(${S} > ${N(x,4)})`:v.q==='lt'?`P(${S} < ${N(x,4)})`:`P(${N(x,4)} < ${S} < ${N(y,4)})`,ez=v.q==='gt'?`P(Z > ${F2(z)})`:v.q==='lt'?`P(Z < ${F2(z)})`:`P(${F2(z)} < Z < ${F2(z2)})`,lo=m-4.2*se,hi=m+4.2*se;
+  return{h:_('{0}，n = {1}',ev,n),s:_('標準誤 {0}，z = {1}{2}，{3} = {4}',N(se,4),F2(z),v.q==='bt'?` ~ ${F2(z2)}`:'',ev,F2(P,4)),a:`<p class="calc">${p?_('標準誤 = √({0} × {1} ÷ {2}) = {3}',N(m,4),N(1-m,4),n,N(se,4)):_('標準誤 = {0} ÷ √{1} = {2}',N(s,4),n,N(se,4))}<br>z = (${N(x,4)} − ${N(m,4)}) ÷ ${N(se,4)} = ${F2(z)}${v.q==='bt'?`<br>z = (${N(y,4)} − ${N(m,4)}) ÷ ${N(se,4)} = ${F2(z2)}`:''}<br>${ev} = ${ez}<br><strong>= ${F2(P,4)}</strong></p>`,d:dens({f:t=>zpdf((t-m)/se),lo,hi,sh:[v.q==='gt'?[x,hi]:v.q==='lt'?[lo,x]:[x,y]],xt:[-3,-2,-1,0,1,2,3].map(k=>[m+k*se,N(m+k*se,p?3:2)]),xl:_('刻度的間隔是 1 個標準誤')}),
+  w:p&&(n*m<=5||n*(1-m)<=5)?[_('nπ 或 n(1 − π) 沒有大於 5，常態分配的近似不準。')]:!p&&n<30?[_('n 小於 30：母體要是常態分配，才能這樣算。')]:[],j:[_('機率是 {0}%。',F2(P*100,1)),_('分母是標準誤，不是標準差，因為問的是平均數或比例，不是一個人。')]}}},
+{k:'steps',i:_('樣本平均數的機率，要先算標準誤。'),q:_('燈泡壽命遵循常態分配，平均 800 小時，標準差 100 小時。隨機抽 25 個，算出平均壽命。'),end:_('題目問的是平均數，就用標準誤。樣本數變成 4 倍，標準誤剩下一半。'),g:s=>{const se=s>3?10:20;return dens({f:t=>zpdf((t-800)/se),lo:720,hi:880,sh:s===2||s===3?[[850,880]]:[],xl:s>3?_('平均壽命（小時），n = 100'):_('平均壽命（小時），n = 25')})},
+ S:[nst(_('標準誤'),'σ/√n',20,.01,_('標準誤 = 100 ÷ √25 = 20 小時'),x=>x===4?_('要除以 √25 = 5，不是 25。'):x===100?_('100 是一個燈泡的標準差。'):_('100 ÷ 5。')),
+ nst(_('850 小時的 z 值'),_('z = (850 − 800) ÷ 標準誤'),2.5,.006,'z = 50 ÷ 20 = 2.5',x=>near(x,.5)?_('這是除以標準差 100。平均數要除以標準誤 20。'):_('50 ÷ 20。')),
+ nst(_('平均壽命超過 850 小時的機率'),_('查表：0 到 2.5 的面積是 0.4938'),.0062,.0002,_('P(Z > 2.5) = 0.5 − 0.4938 = 0.0062，非常少見'),x=>near(x,.4938)?_('0.4938 是 800 到 850 小時的機率。'):_('0.5 − 0.4938。')),
+ nst(_('改成抽 100 個，標準誤是多少？'),'σ/√n',10,.01,_('標準誤 = 100 ÷ √100 = 10 小時，剩下一半'),x=>x===5?_('樣本數變成 4 倍，標準誤是除以 √4 = 2。'):_('100 ÷ √100。'))]}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

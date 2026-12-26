@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 18 章 複迴歸</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"複迴歸":"Multiple regression",
+"我會先看模式是否顯著，再看個別的係數":"I check whether the model is significant first, then the coefficients",
+"我能說明「其他條件相同時」的意思":"I can explain what “other things being equal” means",
+"我能解讀虛擬變數的係數":"I can interpret the coefficient of a dummy variable",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"用自己的資料":"Your own data",
+"調整後 R² 和 F 值":"Adjusted R² and the F value",
+"解讀迴歸係數":"Reading coefficients",
+"嘗試多種口味的係數是 **0.22**（p < 0.001），Y 是喜歡程度。意思是？":"The coefficient of “trying many flavours” is **0.22** (p < 0.001) and Y is liking. What does it mean?",
+"其他條件相同時，認同程度每多 1 分，喜歡程度平均多 0.22 分":"Other things being equal, each extra point of agreement raises liking by 0.22 points on average",
+"嘗試多種口味可以解釋喜歡程度的 22%":"Trying many flavours explains 22% of liking",
+"認同程度每多 1 分，喜歡程度一定多 0.22 分":"Each extra point of agreement always raises liking by 0.22 points",
+"複迴歸的係數，都是「其他變數相同時」的平均變動。":"A coefficient in multiple regression is an average change with the other variables held the same.",
+"可以解釋多少變異，要看 R²。":"Look at R² to see how much variation is explained.",
+"個人不一定，係數說的是平均。":"Not for every person. The coefficient describes an average.",
+"男性（比女性）的係數是 **−0.04**（p = 0.799）。意思是？":"The coefficient for men (compared with women) is **−0.04** (p = 0.799). What does it mean?",
+"男性比較不喜歡":"Men like it less",
+"其他條件相同時，沒有足夠的證據說男女不同":"Other things being equal, there is not enough evidence that men and women differ",
+"性別要從資料中刪掉":"Gender should be deleted from the data",
+"p 值很大，不顯著，不能說男女有差異。":"The p-value is large, so it is not significant. We cannot say that men and women differ.",
+"先看 p 值，−0.04 顯著嗎？":"Look at the p-value first. Is −0.04 significant?",
+"不顯著也是結果，要寫在報告裡。":"A result that is not significant is still a result. Report it.",
+"放入更多解釋變數，R² 從 0.265 變成 0.268，**調整後 R² 從 0.248 變成 0.245**。應該？":"With more variables, R² goes from 0.265 to 0.268, but **adjusted R² goes from 0.248 to 0.245**. What should you do?",
+"用變數多的模型，R² 比較大":"Use the model with more variables, because R² is larger",
+"用變數少的模型":"Use the model with fewer variables",
+"變數愈多，R² 一定愈大。調整後 R² 變小，表示新的變數幫助不大。":"More variables always raise R². A lower adjusted R² means the new variables help little.",
+"只要多放變數，R² 就會變大。要看調整後 R²。":"R² rises whenever you add variables. Look at the adjusted R².",
+"想知道哪一個動機的影響**最大**，要比較？":"Which number tells you which motive has the **largest** effect?",
+"係數 b":"Coefficient b",
+"標準化係數":"Standardised coefficient",
+"p 值":"p-value",
+"標準化係數沒有單位，可以互相比較。":"Standardised coefficients have no unit, so they can be compared.",
+"變數的單位或分散程度不同，係數不能直接比。":"The variables differ in unit or spread, so the coefficients cannot be compared directly.",
+"p 值說的是證據夠不夠，不是影響的大小。":"A p-value is about the strength of evidence, not the size of the effect.",
+"同時放入很多個解釋變數。分組的變數會自動變成虛擬變數，第一組是比較的基準。":"Use many explanatory variables at once. Grouping variables become dummy variables, and the first group is the reference.",
+"哪些變數顯著？影響最大的是哪一個？店家應該先做什麼？":"Which variables are significant? Which has the largest effect? What should the shop do first?",
+"Y：結果（數字的變數）":"Y: the result (a numeric variable)",
+"X：解釋變數（可以選很多個）":"X: explanatory variables (choose as many as you like)",
+"交乘項（可不選）：X 的影響會不會因組別而不同":"Interaction (optional): does the effect of X differ between groups?",
+"不加交乘項":"No interaction",
+"迴歸係數":"Regression coefficients",
+"殘差圖":"Residual plot",
+"請至少選一個解釋變數。":"Choose at least one explanatory variable.",
+"資料都有填的人太少，至少要 10 人。":"Too few people have complete data. At least 10 are needed.",
+"{0}：{1}（比{2}）":"{0}: {1} (vs {2})",
+"「{0}」已經先減去平均數，再計算交乘項。":"“{0}” was centred on its mean before the interaction was calculated.",
+"「{0}」的數值都一樣，請拿掉。":"“{0}” has identical values. Please remove it.",
+"Y 的數值都一樣，不能分析。":"All the Y values are the same, so nothing can be analysed.",
+"人數太少，請減少解釋變數。":"Too few people. Please use fewer explanatory variables.",
+"解釋變數之間完全相關，請拿掉其中一個。":"Some explanatory variables are perfectly related. Please remove one of them.",
+"有 {0} 人沒有填完，不列入分析。":"{0} people have missing answers and are left out.",
+"「{0}」":"“{0}”",
+"、":", ",
+"{0}的 VIF 大於 5，解釋變數之間的相關太高（複共線性）。":"{0}: the VIF is above 5, so the explanatory variables are too highly related (multicollinearity).",
+"{0} b = {1}（{2}）":"{0} b = {1} ({2})",
+"F({0}, {1}) = {2}，{3}，R² = {4}，調整後 R² = {5}；{6}":"F({0}, {1}) = {2}, {3}, R² = {4}, adjusted R² = {5}; {6}",
+"模式的配適度":"Model fit",
+"調整後 R²":"Adjusted R²",
+"自由度":"Degrees of freedom",
+"變數":"Variable",
+"標準誤":"Standard error",
+"95% 信賴區間":"95% confidence interval",
+"截距":"Intercept",
+"有底色的列是顯著的（p < 0.05）。分組變數的標準化係數，是兩組相差幾個標準差（和 jamovi 相同）。":"Shaded rows are significant (p < 0.05). For a grouping variable, the standardised coefficient is the number of standard deviations between the two groups (as in jamovi).",
+"預測值":"Predicted value",
+"殘差":"Residual",
+"殘差的分配":"Distribution of the residuals",
+"標準化係數與 95% 信賴區間（灰色是不顯著）":"Standardised coefficients (grey: not significant)",
+"F 檢定顯著，這些變數合起來可以解釋「{0}」{1}% 的變異。":"The F test is significant. Together these variables explain {1}% of the variation in “{0}”.",
+"F 檢定不顯著，這些變數合起來沒有解釋力，不必再看個別的係數。":"The F test is not significant. Together these variables explain nothing, so there is no need to read each coefficient.",
+"多":"higher",
+"少":"lower",
+"其他條件相同時，「{0}」平均{1} {2}。":"Other things being equal, “{0}” is {1} by {2} on average.",
+"交乘項「{0}」顯著，兩組的斜率不同，相差 {1}。":"The interaction “{0}” is significant: the slopes of the two groups differ by {1}.",
+"增加":"rises",
+"減少":"falls",
+"其他條件相同時，「{0}」每多 1，Y 平均{1} {2}。":"Other things being equal, when “{0}” goes up by 1, Y {1} by {2} on average.",
+"{0}不顯著。":"{0}: not significant.",
+"標準化係數最大的是「{0}」（{1}），影響最大。":"“{0}” has the largest standardised coefficient ({1}), so its effect is the largest.",
+"殘差要平均分布在 0 的上下，沒有喇叭形；直方圖要接近鐘形。":"The residuals should spread evenly around 0 without a funnel shape, and the histogram should look like a bell.",
+"虛線是 0。信賴區間沒有碰到 0，就是顯著的。":"The dashed line is 0. If a confidence interval does not touch 0, the variable is significant.",
+"用平方和算出判定係數和 F 值。可以用計算機。":"Use the sums of squares to find R² and the F value. You may use a calculator.",
+"某飲料店用 20 週的資料建立迴歸式，有 3 個解釋變數（假設的數字）：SSR = 600，SST = 1,000。":"A drinks shop builds a regression from 20 weeks of data with 3 explanatory variables (made-up numbers): SSR = 600, SST = 1,000.",
+"R² 看解釋了多少，調整後 R² 用來比較模型，F 檢定看整個模式有沒有解釋力。":"R² shows how much is explained, adjusted R² is for comparing models, and the F test asks whether the whole model explains anything.",
+"F 分配，自由度 3 和 16；深色是拒絕域":"F distribution with 3 and 16 d.f.; dark: rejection region",
+"總變異":"Total variation",
+"可以解釋 SSR":"Explained SSR",
+"不能解釋 SSE":"Not explained SSE",
+"判定係數 R²":"Coefficient of determination R²",
+"0.4 是不能解釋的比例。":"0.4 is the share that is not explained.",
+"600 ÷ 1,000。":"600 ÷ 1,000.",
+"誤差的自由度":"Degrees of freedom for error",
+"自由度 = 20 − 3 − 1 = 16":"Degrees of freedom = 20 − 3 − 1 = 16",
+"截距也用掉 1 個，還要再減 1。":"The intercept uses one too, so subtract 1 more.",
+"20 − 3 − 1。":"20 − 3 − 1.",
+"1 − (1 − R²) × 19 ÷ 16（三位小數）":"1 − (1 − R²) × 19 ÷ 16 (three decimals)",
+"調整後 R² = 1 − 0.4 × 19 ÷ 16 = 0.525":"Adjusted R² = 1 − 0.4 × 19 ÷ 16 = 0.525",
+"還要用 1 減掉它。":"You still need to subtract it from 1.",
+"先算 0.4 × 19 ÷ 16 = 0.475，再用 1 減掉它。":"Find 0.4 × 19 ÷ 16 = 0.475 first, then subtract it from 1.",
+"F 值":"F value",
+"SSR 和 SSE 要先除以各自的自由度。":"Divide SSR and SSE by their own degrees of freedom first.",
+"SSR ÷ 3 = 200，SSE ÷ 16 = 400 ÷ 16 = 25。":"SSR ÷ 3 = 200, SSE ÷ 16 = 400 ÷ 16 = 25.",
+"結論":"Conclusion",
+"臨界值 F(0.05; 3, 16) = 3.24":"Critical value F(0.05; 3, 16) = 3.24",
+"模式顯著，至少有一個解釋變數有影響":"The model is significant: at least one explanatory variable has an effect",
+"三個解釋變數都有影響":"All three explanatory variables have an effect",
+"模式不顯著":"The model is not significant",
+"8 > 3.24，模式顯著，至少有一個解釋變數有影響":"8 > 3.24, so the model is significant: at least one explanatory variable has an effect",
+"F 檢定只說至少有一個。哪一個有影響，要看個別的 t 檢定。":"The F test only says at least one. Use each t test to find which.",
+"8 比 3.24 大。":"8 is larger than 3.24.",
+"用包裝咖啡問卷的迴歸結果，練習解讀係數。":"Practise reading coefficients with the results of the packaged coffee survey.",
+"統計學工具箱｜第 18 章 複迴歸":"Statistics toolbox | Chapter 18 Multiple regression"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=18,NAMEZ='複迴歸',SV=['我會先看模式是否顯著，再看個別的係數','我能說明「其他條件相同時」的意思','我能解讀虛擬變數的係數','這一章的練習對我有幫助'],TZ=['用自己的資料','調整後 R² 和 F 值','解讀迴歸係數'];
+const SCZ=[
+{s:'嘗試多種口味的係數是 **0.22**（p < 0.001），Y 是喜歡程度。意思是？',o:[['a','其他條件相同時，認同程度每多 1 分，喜歡程度平均多 0.22 分'],['b','嘗試多種口味可以解釋喜歡程度的 22%'],['c','認同程度每多 1 分，喜歡程度一定多 0.22 分']],a:'a',e:'複迴歸的係數，都是「其他變數相同時」的平均變動。',k:{b:'可以解釋多少變異，要看 R²。',c:'個人不一定，係數說的是平均。'}},
+{s:'男性（比女性）的係數是 **−0.04**（p = 0.799）。意思是？',o:[['a','男性比較不喜歡'],['b','其他條件相同時，沒有足夠的證據說男女不同'],['c','性別要從資料中刪掉']],a:'b',e:'p 值很大，不顯著，不能說男女有差異。',k:{a:'先看 p 值，−0.04 顯著嗎？',c:'不顯著也是結果，要寫在報告裡。'}},
+{s:'放入更多解釋變數，R² 從 0.265 變成 0.268，**調整後 R² 從 0.248 變成 0.245**。應該？',o:[['a','用變數多的模型，R² 比較大'],['b','用變數少的模型']],a:'b',e:'變數愈多，R² 一定愈大。調整後 R² 變小，表示新的變數幫助不大。',k:{a:'只要多放變數，R² 就會變大。要看調整後 R²。'}},
+{s:'想知道哪一個動機的影響**最大**，要比較？',o:[['a','係數 b'],['b','標準化係數'],['c','p 值']],a:'b',e:'標準化係數沒有單位，可以互相比較。',k:{a:'變數的單位或分散程度不同，係數不能直接比。',c:'p 值說的是證據夠不夠，不是影響的大小。'}}];
+const isCat=j=>!isN(j),TB=[
+{k:'data',wd:1,i:_('同時放入很多個解釋變數。分組的變數會自動變成虛擬變數，第一組是比較的基準。'),a:_('哪些變數顯著？影響最大的是哪一個？店家應該先做什麼？'),opts:v=>[{y:'var',id:'y',l:_('Y：結果（數字的變數）'),f:'n',d:L=>L.find(j=>/推薦|recommend/i.test(DS.H[j]))},{y:'multi',id:'xs',l:_('X：解釋變數（可以選很多個）'),f:'a',x:['y'],d:L=>L.filter(j=>isN(j)).slice(0,4).concat(L.filter(j=>isCat(j)&&uq(j).length===2).slice(0,1))},...(v.xs&&v.xs.length>1?[{y:'sel',id:'m',l:_('交乘項（可不選）：X 的影響會不會因組別而不同'),o:[['',_('不加交乘項')],...v.xs.filter(isN).flatMap(a=>v.xs.filter(g=>isCat(g)&&uq(g).length===2).map(g=>[a+'x'+g,`${nm1(a)} × ${nm1(g)}`]))]}]:[]),{y:'sel',id:'pl',l:_('圖'),o:[['c',_('迴歸係數')],['e',_('殘差圖')]]}],
+ run(v){if(!v.xs.length)return _('請至少選一個解釋變數。');const G2=[],D=rows([v.y,...v.xs]),y=D.map(r=>r[v.y]),X=[],L=[],w=[];if(D.length<10)return _('資料都有填的人太少，至少要 10 人。');for(const j of v.xs){const a=D.map(r=>r[j]);if(isCat(j)){const U=uq(j).filter(u=>a.includes(u));U.slice(1).forEach(u=>{X.push(a.map(x=>+(x===u)));G2[X.length-1]=1;L.push(_('{0}：{1}（比{2}）',nm1(j),lbl(j,u),lbl(j,U[0])))})}else{X.push(a);L.push(nm1(j))}}
+  if(v.m){const[a,g]=v.m.split('x').map(Number);if(v.xs.includes(a)&&v.xs.includes(g)){const U=uq(g),x=D.map(r=>r[a]),m=avg(x),i=L.indexOf(nm1(a));X[i]=x.map(t=>t-m);X.push(D.map(r=>(r[a]-m)*(r[g]===U[1])));L.push(`${nm1(a)} × ${lbl(g,U[1])}`);w.push(_('「{0}」已經先減去平均數，再計算交乘項。',E1(a)))}}
+  const bad=X.findIndex(c=>!vr(c));if(bad>=0)return _('「{0}」的數值都一樣，請拿掉。',esc(L[bad]));if(!vr(y))return _('Y 的數值都一樣，不能分析。');if(D.length<=X.length+2)return _('人數太少，請減少解釋變數。');const o=ols(y,X);if(!o)return _('解釋變數之間完全相關，請拿掉其中一個。');const k=X.length,t=tq(.025,o.df),S=L.map((l,i)=>({l,b:o.B[i+1],se:o.se[i+1],t:o.t[i+1],p:o.p[i+1],z:G2[i]?o.B[i+1]/Math.sqrt(vr(y)):o.beta[i+1],v:o.vif[i+1],c:G2[i]})),ys=S.filter(q=>q.p<.05),bv=S.filter(q=>q.v>5),mx=[...S].filter(q=>q.p<.05).sort((a,c)=>Math.abs(c.z)-Math.abs(a.z))[0],lost=DS.R.length-D.length,fv=S.map(q=>({...q,l:esc(q.l)}));if(lost)w.push(_('有 {0} 人沒有填完，不列入分析。',lost));if(bv.length)w.push(_('{0}的 VIF 大於 5，解釋變數之間的相關太高（複共線性）。',bv.map(q=>_('「{0}」',esc(q.l))).join(_('、'))));
+  return{h:`Y = ${full(v.y)}`,s:_('F({0}, {1}) = {2}，{3}，R² = {4}，調整後 R² = {5}；{6}',k,o.df,F2(o.f),pe(o.pf),F2(o.r2,3),F2(o.ar,3),S.map(q=>_('{0} b = {1}（{2}）',q.l,N(q.b,3),pe(q.p))).join(_('、'))),w,a:H3(_('模式的配適度'))+table([_('人數'),'R²',_('調整後 R²'),'F',_('自由度'),_('p 值')],[[o.n,F2(o.r2,3),F2(o.ar,3),F2(o.f),`${k}, ${o.df}`,pf(o.pf)]])+H3(_('迴歸係數'))+table([_('變數'),_('係數 b'),_('標準誤'),'t',_('p 值'),_('95% 信賴區間'),_('標準化係數'),'VIF'],[[_('截距'),F2(o.B[0],3),F2(o.se[0],3),F2(o.t[0]),pf(o.p[0]),`(${F2(o.B[0]-t*o.se[0])}, ${F2(o.B[0]+t*o.se[0])})`,'',''],...fv.map(q=>{const r=[q.l,F2(q.b,3),F2(q.se,3),F2(q.t),pf(q.p),`(${F2(q.b-t*q.se)}, ${F2(q.b+t*q.se)})`,F2(q.z),F2(q.v)];return q.p<.05?{c:r,hit:1}:r})])+`<p class="sub">${_('有底色的列是顯著的（p < 0.05）。分組變數的標準化係數，是兩組相差幾個標準差（和 jamovi 相同）。')}</p>`,d:v.pl==='e'?`<h3>${_('殘差圖')}</h3>${scat(o.h.map(x=>+x.toFixed(3)),o.e.map(x=>+x.toFixed(3)),{xl:_('預測值'),yl:_('殘差'),B:[0,0]})}<h3 style="margin-top:14px">${_('殘差的分配')}</h3>${histn(o.e,{xl:_('殘差'),m:0,s:Math.sqrt(vr(o.e))})}`:ciPlot(S.map(q=>({n:q.l,m:q.z,lo:q.z*(1-t*q.se/Math.abs(q.b)),hi:q.z*(1+t*q.se/Math.abs(q.b)),dim:q.p>=.05})).map(q=>q.lo>q.hi?{...q,lo:q.hi,hi:q.lo}:q),{ref:0,xl:_('標準化係數與 95% 信賴區間（灰色是不顯著）')}),
+  j:[o.pf<.05?_('F 檢定顯著，這些變數合起來可以解釋「{0}」{1}% 的變異。',E1(v.y),F2(o.r2*100,1)):_('F 檢定不顯著，這些變數合起來沒有解釋力，不必再看個別的係數。'),...(o.pf<.05?ys.map(q=>q.c?_('其他條件相同時，「{0}」平均{1} {2}。',esc(q.l),q.b>0?_('多'):_('少'),N(Math.abs(q.b))):q.l.includes(' × ')?_('交乘項「{0}」顯著，兩組的斜率不同，相差 {1}。',esc(q.l),F2(q.b)):_('其他條件相同時，「{0}」每多 1，Y 平均{1} {2}。',esc(q.l),q.b>0?_('增加'):_('減少'),N(Math.abs(q.b),3))):[]),...(o.pf<.05&&ys.length<k?[_('{0}不顯著。',S.filter(q=>q.p>=.05).map(q=>_('「{0}」',esc(q.l))).join(_('、')))]:[]),...(o.pf<.05&&mx?[_('標準化係數最大的是「{0}」（{1}），影響最大。',esc(mx.l),F2(mx.z))]:[]),v.pl==='e'?_('殘差要平均分布在 0 的上下，沒有喇叭形；直方圖要接近鐘形。'):_('虛線是 0。信賴區間沒有碰到 0，就是顯著的。')]}}},
+{k:'steps',i:_('用平方和算出判定係數和 F 值。可以用計算機。'),q:_('某飲料店用 20 週的資料建立迴歸式，有 3 個解釋變數（假設的數字）：SSR = 600，SST = 1,000。'),end:_('R² 看解釋了多少，調整後 R² 用來比較模型，F 檢定看整個模式有沒有解釋力。'),g:s=>s>3?dens({f:x=>fpdf(x,3,16),lo:.01,hi:9.5,sh:[[3.24,9.5]],mk:[[8,'F = 8']],xt:[[0,'0'],[3.24,'3.24'],[8,'8']],xl:_('F 分配，自由度 3 和 16；深色是拒絕域')}):stack([{n:_('總變異'),v:[600,400]}],[_('可以解釋 SSR'),_('不能解釋 SSE')]),
+ S:[nst(_('判定係數 R²'),'SSR ÷ SST',.6,.001,'R² = 600 ÷ 1,000 = 0.6',x=>near(x,.4)?_('0.4 是不能解釋的比例。'):_('600 ÷ 1,000。')),
+ nst(_('誤差的自由度'),'n − K − 1',16,.001,_('自由度 = 20 − 3 − 1 = 16'),x=>x===17?_('截距也用掉 1 個，還要再減 1。'):_('20 − 3 − 1。')),
+ nst(_('調整後 R²'),_('1 − (1 − R²) × 19 ÷ 16（三位小數）'),.525,.0011,_('調整後 R² = 1 − 0.4 × 19 ÷ 16 = 0.525'),x=>near(x,.475,.002)?_('還要用 1 減掉它。'):_('先算 0.4 × 19 ÷ 16 = 0.475，再用 1 減掉它。')),
+ nst(_('F 值'),'(SSR ÷ 3) ÷ (SSE ÷ 16)',8,.01,'F = 200 ÷ 25 = 8',x=>near(x,1.5)?_('SSR 和 SSE 要先除以各自的自由度。'):_('SSR ÷ 3 = 200，SSE ÷ 16 = 400 ÷ 16 = 25。')),
+ rst(_('結論'),_('臨界值 F(0.05; 3, 16) = 3.24'),[['r',_('模式顯著，至少有一個解釋變數有影響')],['a',_('三個解釋變數都有影響')],['n',_('模式不顯著')]],'r',_('8 > 3.24，模式顯著，至少有一個解釋變數有影響'),{a:_('F 檢定只說至少有一個。哪一個有影響，要看個別的 t 檢定。'),n:_('8 比 3.24 大。')})]},
+{k:'quiz',i:_('用包裝咖啡問卷的迴歸結果，練習解讀係數。')}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

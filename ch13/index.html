@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 13 章 兩個母體平均數差異檢定</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"兩個母體平均數差異檢定":"Tests for the difference between two means",
+"我能分辨獨立樣本和相依樣本":"I can tell independent samples from paired samples",
+"我能讀懂兩組平均數的檢定報表":"I can read the output of a test for two means",
+"我能說明哪一組比較高、差多少":"I can say which group is higher and by how much",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"獨立樣本":"Independent samples",
+"相依樣本":"Paired samples",
+"上課有沒有用":"Did the class help?",
+"該用哪一種檢定":"Which test?",
+"獨立樣本 t 檢定":"Independent samples t test",
+"相依樣本 t 檢定":"Paired samples t test",
+"單一樣本 t 檢定":"One-sample t test",
+"比較**男生和女生**的平均消費金額":"Compare the average spending of **men and women**",
+"男生和女生是不同的人。":"Men and women are different people.",
+"同一個人沒有量兩次，也沒有配對。":"Nobody was measured twice, and there are no pairs.",
+"有兩組，不是和一個固定的數值比較。":"There are two groups, not one group and a fixed value.",
+"**同一批學生**，比較上課前和上課後的成績":"Compare the scores of **the same students** before and after a class",
+"同一個人量兩次，看每個人的差異。":"The same person is measured twice, so look at each person's difference.",
+"前後是同一批人，不是不同的人。":"Before and after are the same people, not different people.",
+"有前測和後測兩個分數。":"There are two scores: before and after.",
+"平均滿意度是不是**高於 4 分**":"Is the average satisfaction **higher than 4**?",
+"只有一組，和固定的數值 4 比較，用第 12 章的方法。":"There is one group and a fixed value of 4, so use the method in Chapter 12.",
+"這裡只有一組人。":"There is only one group here.",
+"每個人只有一個分數。":"Each person has only one score.",
+"**同一位顧客**同時給咖啡和紅茶打分數，比較兩種飲料的平均":"**The same customer** rates both coffee and tea. Compare the two averages",
+"兩個分數來自同一個人，要看每個人的差異。":"Both scores come from the same person, so look at each person's difference.",
+"兩個分數是不同的人給的嗎？":"Do the two scores come from different people?",
+"每個人有兩個分數。":"Each person has two scores.",
+"比較兩組不同的人，平均數有沒有差異。可以一次選很多個變數。":"Compare the means of two different groups of people. You can choose many variables at once.",
+"哪一組比較高？差多少？店家要不要把兩組分開行銷？":"Which group is higher? By how much? Should the shop market to the two groups separately?",
+"分成兩組的變數":"Variable with two groups",
+"要比較的變數（可以選很多個）":"Variables to compare (choose as many as you like)",
+"顯著水準 α":"Significance level α",
+"請至少選一個變數。":"Choose at least one variable.",
+"「{0}」有一組的人數太少，不能檢定。":"“{0}” has too few people in one group, so it cannot be tested.",
+"「{0}」的數值都一樣，不能檢定。":"“{0}” has identical values, so it cannot be tested.",
+"依 {0} 比較：{1} 和 {2}":"By {0}: {1} and {2}",
+"{0}：{1} {2}、{3} {4}，{5}，{6}，d = {7}":"{0}: {1} {2}, {3} {4}, {5}, {6}, d = {7}",
+"變數":"Variable",
+"{0} 平均數":"{0} mean",
+"差異":"Difference",
+"差異的 95% 信賴區間":"95% confidence interval for the difference",
+"p 值":"p-value",
+"效果量 d":"Effect size d",
+"{0}（{1} 人）":"{0} ({1} people)",
+"完整的檢定報表":"Full test output",
+"Levene 檢定 p 值":"Levene's test p-value",
+"自由度":"Degrees of freedom",
+"ʷ 兩組的變異數不相等（Levene 檢定 p < 0.05），改用 Welch t。":"ʷ The two variances are not equal (Levene's test p < 0.05), so Welch's t is used.",
+"效果量 d（{0} − {1}）與 95% 信賴區間":"Effect size d ({0} − {1}) with 95% interval",
+"「{0}」有顯著差異：{1}比較高，平均多 {2}。":"“{0}” differs significantly: {1} is higher by {2} on average.",
+"「{0}」":"“{0}”",
+"、":", ",
+"{0}沒有顯著差異。":"{0}: no significant difference.",
+"差異的信賴區間沒有包含 0，就是顯著的。":"If the confidence interval for the difference does not contain 0, it is significant.",
+"效果量 d 大約 0.2 是小，0.5 是中，0.8 是大。":"Effect size d: about 0.2 is small, 0.5 is medium and 0.8 is large.",
+"沒有顯著差異也是有用的結果：不必把兩組分開行銷。":"No significant difference is useful too: there is no need to market to the two groups separately.",
+"同一個人有兩個分數時，比較兩個分數的平均。例如前測和後測，或兩種理由的重要程度。":"When the same person has two scores, compare the two averages. Examples are before and after, or the importance of two reasons.",
+"哪一個分數比較高？差多少？對店家有什麼用？":"Which score is higher? By how much? How can the shop use this?",
+"第一個變數":"First variable",
+"第二個變數":"Second variable",
+"兩題都有填的人太少，不能檢定。":"Too few people answered both questions, so it cannot be tested.",
+"每個人的差異都一樣，不能檢定。":"Everyone has the same difference, so it cannot be tested.",
+"平均 {0} 和 {1}，平均差異 {2}，t({3}) = {4}，{5}":"Means {0} and {1}, mean difference {2}, t({3}) = {4}, {5}",
+"人數少於 30：差異要接近常態分配，結果才準。":"Fewer than 30 people: the differences should be close to normal for an accurate result.",
+"兩個變數的大小差很多。單位不同的變數不能這樣比較。":"The two variables have very different sizes. Variables in different units cannot be compared this way.",
+"平均數":"Mean",
+"標準差":"Standard deviation",
+"差異 D":"Difference D",
+"差異 D = {0} − {1}":"Difference D = {0} − {1}",
+"差異顯著：「{0}」比較高，平均多 {1}。":"The difference is significant: “{0}” is higher by {1} on average.",
+"差異不顯著，沒有足夠的證據說兩個平均數不同。":"The difference is not significant. There is not enough evidence that the two means differ.",
+"{0} 人的「{1}」比較高，{2} 人的「{3}」比較高，{4} 人一樣。":"{0} people score higher on “{1}”, {2} people on “{3}”, and {4} people have the same score.",
+"圖上的虛線是 0。長條偏向一邊，表示大多數人的差異方向相同。":"The dashed line is 0. If the bars lean to one side, most people differ in the same direction.",
+"同一批人的前後測，只分析每個人的差異。":"When the same people are measured before and after, analyse only each person's difference.",
+"學生":"Student",
+"甲":"A",
+"乙":"B",
+"丙":"C",
+"丁":"D",
+"戊":"E",
+"上課前":"Before",
+"上課後":"After",
+"5 位學生上課前和上課後的小考成績（假設的數字）。上課有沒有用？{0}":"Quiz scores of 5 students before and after a class (made-up numbers). Did the class help? {0}",
+"如果當成獨立樣本，t 只有 2.07，不顯著。同一批人要用相依樣本，才不會漏掉真正的效果。":"Treated as independent samples, t is only 2.07 and not significant. For the same people, use paired samples so that a real effect is not missed.",
+"差異（後 − 前）":"Difference (after − before)",
+"t 分配，自由度 4":"t distribution with 4 degrees of freedom",
+"差異的平均數":"Mean of the differences",
+"D̄ = (3 + 2 + 4 + 2 + 4) ÷ 5 = 3 分":"D̄ = (3 + 2 + 4 + 2 + 4) ÷ 5 = 3 points",
+"15 是總和，還要除以 5。":"15 is the sum. Divide it by 5.",
+"5 個差異加起來，除以 5。":"Add the 5 differences, then divide by 5.",
+"差異的標準差":"Standard deviation of the differences",
+"離均差平方和是 4，除以 n − 1 再開根號":"The sum of squares is 4. Divide by n − 1, then take the square root",
+"樣本標準差要除以 n − 1 = 4。":"For a sample standard deviation, divide by n − 1 = 4.",
+"√(4 ÷ 4)。":"√(4 ÷ 4).",
+"t 值":"t value",
+"t = 3 ÷ (1/√5)，取到小數 2 位":"t = 3 ÷ (1/√5), two decimals",
+"標準誤 = 1 ÷ √5 = 0.447，t = 3 ÷ 0.447 = 6.71":"Standard error = 1 ÷ √5 = 0.447, so t = 3 ÷ 0.447 = 6.71",
+"還要除以標準誤 1/√5 = 0.447。":"You still need to divide by the standard error 1/√5 = 0.447.",
+"標準誤是 1 ÷ √5，不是 1 ÷ 5。":"The standard error is 1 ÷ √5, not 1 ÷ 5.",
+"3 ÷ 0.447。":"3 ÷ 0.447.",
+"結論":"Conclusion",
+"臨界值 t(0.025, 4) = ±2.776":"Critical value t(0.025, 4) = ±2.776",
+"拒絕 H₀，上課後的成績比較高":"Reject H₀: scores are higher after the class",
+"不拒絕 H₀，沒有差異":"Do not reject H₀: there is no difference",
+"6.71 > 2.776，p 值 = 0.003，拒絕 H₀，平均進步 3 分":"6.71 > 2.776 and the p-value is 0.003, so reject H₀. Scores rose by 3 points on average",
+"6.71 比 2.776 大很多。":"6.71 is much larger than 2.776.",
+"先問：是不同的人，還是同一批人？":"Ask first: are they different people, or the same people?",
+"統計學工具箱｜第 13 章 兩個母體平均數差異檢定":"Statistics toolbox | Chapter 13 Tests for the difference between two means"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=13,NAMEZ='兩個母體平均數差異檢定',SV=['我能分辨獨立樣本和相依樣本','我能讀懂兩組平均數的檢定報表','我能說明哪一組比較高、差多少','這一章的練習對我有幫助'],TZ=['獨立樣本','相依樣本','上課有沒有用','該用哪一種檢定'];
+const O13=[['i',_('獨立樣本 t 檢定')],['d',_('相依樣本 t 檢定')],['s',_('單一樣本 t 檢定')]];
+const SCZ=[
+{s:'比較**男生和女生**的平均消費金額',o:O13,a:'i',e:'男生和女生是不同的人。',k:{d:'同一個人沒有量兩次，也沒有配對。',s:'有兩組，不是和一個固定的數值比較。'}},
+{s:'**同一批學生**，比較上課前和上課後的成績',o:O13,a:'d',e:'同一個人量兩次，看每個人的差異。',k:{i:'前後是同一批人，不是不同的人。',s:'有前測和後測兩個分數。'}},
+{s:'平均滿意度是不是**高於 4 分**',o:O13,a:'s',e:'只有一組，和固定的數值 4 比較，用第 12 章的方法。',k:{i:'這裡只有一組人。',d:'每個人只有一個分數。'}},
+{s:'**同一位顧客**同時給咖啡和紅茶打分數，比較兩種飲料的平均',o:O13,a:'d',e:'兩個分數來自同一個人，要看每個人的差異。',k:{i:'兩個分數是不同的人給的嗎？',s:'每個人有兩個分數。'}}];
+const TB=[
+{k:'data',wd:1,i:_('比較兩組不同的人，平均數有沒有差異。可以一次選很多個變數。'),a:_('哪一組比較高？差多少？店家要不要把兩組分開行銷？'),
+ opts:()=>[{y:'var',id:'g',l:_('分成兩組的變數'),f:'q2',d:L=>L.find(j=>/性別|sex|gender/i.test(DS.H[j]))},{y:'multi',id:'xs',l:_('要比較的變數（可以選很多個）'),f:'n',d:L=>L.slice(0,6)},{y:'sel',id:'al',l:_('顯著水準 α'),o:al2}],
+ run(v){if(!v.xs.length)return _('請至少選一個變數。');const al=+v.al,w=[],U=uq(v.g),[A,Z]=U.map(x=>lbl(v.g,x)),L=v.xs.map(j=>{const G=byG(j,v.g);if(G.length<2||G.some(q=>q.d.length<3))return w.push(_('「{0}」有一組的人數太少，不能檢定。',esc(full(j)))),null;const[a,c]=G.map(q=>ciM(q.d)),n=a.n+c.n,sp=Math.sqrt(((a.n-1)*a.s**2+(c.n-1)*c.s**2)/(n-2));if(!sp)return w.push(_('「{0}」的數值都一樣，不能檢定。',esc(full(j)))),null;const se=sp*Math.sqrt(1/a.n+1/c.n),D=a.m-c.m,t=D/se,p=2*tsf(Math.abs(t),n-2),ua=a.s**2/a.n,uc=c.s**2/c.n,sw=Math.sqrt(ua+uc),tw=D/sw,dw=(ua+uc)**2/(ua**2/(a.n-1)+uc**2/(c.n-1)),pw=2*tsf(Math.abs(tw),dw),lv=lev(G.map(q=>q.d)).p,un=lv<.05,cr=un?tq(.025,dw)*sw:tq(.025,n-2)*se;return{j,a,c,D,t,df:n-2,p,tw,dw,pw,lv,un,P:un?pw:p,lo:D-cr,hi:D+cr,d:D/sp}}).filter(Boolean);if(!L.length)return w.join(' ');
+  const yes=L.filter(q=>q.P<al),one1=L.length===1?L[0]:null;
+  return{h:_('依 {0} 比較：{1} 和 {2}',full(v.g),A,Z),s:L.map(q=>_('{0}：{1} {2}、{3} {4}，{5}，{6}，d = {7}',nm1(q.j),A,F2(q.a.m),Z,N(q.c.m),q.un?`Welch t(${F2(q.dw,1)}) = ${F2(q.tw)}`:`t(${q.df}) = ${F2(q.t)}`,pe(q.P),F2(q.d))).join(_('；')),w,
+  a:table([_('變數'),_('{0} 平均數',esc(A)),_('{0} 平均數',esc(Z)),_('差異'),_('差異的 95% 信賴區間'),_('p 值'),_('效果量 d')],L.map(q=>[E1(q.j),_('{0}（{1} 人）',F2(q.a.m),q.a.n),_('{0}（{1} 人）',N(q.c.m),q.c.n),F2(q.D),`(${F2(q.lo)}, ${F2(q.hi)})`,`${pf(q.P)}${q.un?' ʷ':''}`,F2(q.d)]))+H3(_('完整的檢定報表'))+table([_('變數'),_('Levene 檢定 p 值'),'Student t',_('自由度'),_('p 值'),'Welch t',_('自由度'),_('p 值')],L.map(q=>[E1(q.j),pf(q.lv),F2(q.t),q.df,pf(q.p),F2(q.tw),F2(q.dw,1),pf(q.pw)]))+`<p class="sub">${_('ʷ 兩組的變異數不相等（Levene 檢定 p < 0.05），改用 Welch t。')}</p>`,
+  d:one1?boxes({g:byG(one1.j,v.g).map(q=>({n:q.n,f:five(q.d)})),xl:E1(one1.j),val:1}):ciPlot(L.map(q=>({n:nm1(q.j),m:q.d,lo:q.lo*q.d/(q.D||1),hi:q.hi*q.d/(q.D||1),dim:q.P>=al})),{ref:0,xl:_('效果量 d（{0} − {1}）與 95% 信賴區間',esc(A),esc(Z))}),
+  j:[...yes.map(q=>_('「{0}」有顯著差異：{1}比較高，平均多 {2}。',E1(q.j),esc(q.D>0?A:Z),N(Math.abs(q.D)))),...(yes.length<L.length?[_('{0}沒有顯著差異。',L.filter(q=>q.P>=al).map(q=>_('「{0}」',E1(q.j))).join(_('、')))]:[]),_('差異的信賴區間沒有包含 0，就是顯著的。'),_('效果量 d 大約 0.2 是小，0.5 是中，0.8 是大。'),...(yes.length?[]:[_('沒有顯著差異也是有用的結果：不必把兩組分開行銷。')])]}}},
+{k:'data',wd:1,i:_('同一個人有兩個分數時，比較兩個分數的平均。例如前測和後測，或兩種理由的重要程度。'),a:_('哪一個分數比較高？差多少？對店家有什麼用？'),opts:()=>[{y:'var',id:'a',l:_('第一個變數'),f:'n',d:L=>L.find(j=>uq(j).length>4&&uq(j).length<12)},{y:'var',id:'b',l:_('第二個變數'),f:'n',x:['a'],d:L=>L.find(j=>uq(j).length>4&&uq(j).length<12)},{y:'sel',id:'al',l:_('顯著水準 α'),o:al2}],
+ run(v){const D=rows([v.a,v.b]);if(D.length<3)return _('兩題都有填的人太少，不能檢定。');const al=+v.al,d=D.map(r=>r[v.a]-r[v.b]),q=ciM(d),A=ciM(D.map(r=>r[v.a])),Z=ciM(D.map(r=>r[v.b]));if(!q.s)return _('每個人的差異都一樣，不能檢定。');const t=q.m/q.se,p=2*tsf(Math.abs(t),q.n-1),up=d.filter(x=>x>0).length,dn=d.filter(x=>x<0).length,X=E1(v.a),Y=E1(v.b);
+  return{h:`${full(v.a)} − ${full(v.b)}`,s:_('平均 {0} 和 {1}，平均差異 {2}，t({3}) = {4}，{5}',F2(A.m),F2(Z.m),F2(q.m),q.n-1,F2(t),pe(p)),w:[...(q.n<30?[_('人數少於 30：差異要接近常態分配，結果才準。')]:[]),...(Math.max(A.m,Z.m)>4*Math.max(1e-9,Math.min(Math.abs(A.m),Math.abs(Z.m)))?[_('兩個變數的大小差很多。單位不同的變數不能這樣比較。')]:[])],a:table(['',_('人數'),_('平均數'),_('標準差')],[[X,A.n,F2(A.m),F2(A.s)],[Y,Z.n,F2(Z.m),F2(Z.s)],[_('差異 D'),q.n,F2(q.m),F2(q.s)]])+table(['t',_('自由度'),_('p 值'),_('差異的 95% 信賴區間'),_('效果量 d')],[[F2(t),q.n-1,pf(p),`(${F2(q.lo)}, ${F2(q.hi)})`,F2(q.m/q.s)]])+`<p class="calc">t = D̄ ÷ (s/√n) = ${F2(q.m,3)} ÷ ${F2(q.se,3)} = ${F2(t)}</p>`,d:histn(d,{xl:_('差異 D = {0} − {1}',X,Y),ref:0}),j:[p<al?_('差異顯著：「{0}」比較高，平均多 {1}。',q.m>0?X:Y,F2(Math.abs(q.m))):_('差異不顯著，沒有足夠的證據說兩個平均數不同。'),_('{0} 人的「{1}」比較高，{2} 人的「{3}」比較高，{4} 人一樣。',up,X,dn,Y,q.n-up-dn),_('圖上的虛線是 0。長條偏向一邊，表示大多數人的差異方向相同。')]}}},
+{k:'steps',i:_('同一批人的前後測，只分析每個人的差異。'),q:_('5 位學生上課前和上課後的小考成績（假設的數字）。上課有沒有用？{0}',table([_('學生'),_('甲'),_('乙'),_('丙'),_('丁'),_('戊')],[[_('上課前'),'20','22','18','25','20'],[_('上課後'),'23','24','22','27','24'],[_('差異'),'3','2','4','2','4']])),end:_('如果當成獨立樣本，t 只有 2.07，不顯著。同一批人要用相依樣本，才不會漏掉真正的效果。'),g:s=>s<3?bars({l:[_('甲'),_('乙'),_('丙'),_('丁'),_('戊')],v:[3,2,4,2,4],yl:_('差異（後 − 前）'),xl:_('學生')}):dens({f:t=>tpdf(t,4),lo:-7.5,hi:7.5,sh:[[-7.5,-2.776],[2.776,7.5]],mk:[[6.71,'t = 6.71']],xt:[[-2.776,'−2.776'],[0,'0'],[2.776,'2.776']],xl:_('t 分配，自由度 4')}),
+ S:[nst(_('差異的平均數'),'D̄',3,.001,_('D̄ = (3 + 2 + 4 + 2 + 4) ÷ 5 = 3 分'),x=>x===15?_('15 是總和，還要除以 5。'):_('5 個差異加起來，除以 5。')),
+ nst(_('差異的標準差'),_('離均差平方和是 4，除以 n − 1 再開根號'),1,.006,'s = √(4 ÷ 4) = 1',x=>near(x,.89,.01)?_('樣本標準差要除以 n − 1 = 4。'):_('√(4 ÷ 4)。')),
+ nst(_('t 值'),_('t = 3 ÷ (1/√5)，取到小數 2 位'),6.71,.02,_('標準誤 = 1 ÷ √5 = 0.447，t = 3 ÷ 0.447 = 6.71'),x=>x===3?_('還要除以標準誤 1/√5 = 0.447。'):x===15?_('標準誤是 1 ÷ √5，不是 1 ÷ 5。'):_('3 ÷ 0.447。')),
+ rst(_('結論'),_('臨界值 t(0.025, 4) = ±2.776'),[['r',_('拒絕 H₀，上課後的成績比較高')],['n',_('不拒絕 H₀，沒有差異')]],'r',_('6.71 > 2.776，p 值 = 0.003，拒絕 H₀，平均進步 3 分'),{n:_('6.71 比 2.776 大很多。')})]},
+{k:'quiz',i:_('先問：是不同的人，還是同一批人？')}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

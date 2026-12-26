@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 7 章 連續型機率分配</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"連續型機率分配":"Continuous probability distributions",
+"我知道連續型變數的機率是曲線下的面積":"I know that a probability for a continuous variable is an area under the curve",
+"我能算出均勻分配的機率":"I can calculate a probability from a uniform distribution",
+"我能算出指數分配的機率":"I can calculate a probability from an exponential distribution",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"算機率":"Calculate a probability",
+"用自己的資料":"Your own data",
+"排隊買冰棒":"Queuing for an ice pop",
+"該用哪一種分配":"Which distribution fits?",
+"均勻分配":"Uniform distribution",
+"指數分配":"Exponential distribution",
+"波松分配":"Poisson distribution",
+"公車每 10 分鐘一班，隨時走到站牌，**要等多久**":"A bus comes every 10 minutes and you arrive at any time: **how long do you wait?**",
+"等 0 到 10 分鐘，每一段時間的機會相同。a = 0，b = 10。":"The wait is 0 to 10 minutes and every moment is equally likely. a = 0, b = 10.",
+"公車固定 10 分鐘一班，最多等 10 分鐘。指數分配沒有最大值。":"The bus comes every 10 minutes, so the longest wait is 10 minutes. An exponential distribution has no maximum.",
+"這裡問的是時間，不是次數。":"This question asks about time, not a count.",
+"平均每小時來 12 位顧客，**下一位顧客多久會到**":"12 customers come per hour on average: **how long until the next customer comes?**",
+"問的是兩件事之間隔多久。λ = 12 位/小時，平均隔 5 分鐘。":"It asks about the time between two events. λ = 12 per hour, so the average gap is 5 minutes.",
+"每一段時間到的機會並不相同，通常很快就到。":"Not every moment is equally likely. The next customer usually comes soon.",
+"波松分配算的是來幾位，這裡問多久。":"The Poisson distribution counts how many come. This asks how long.",
+"平均每小時來 12 位顧客，**一小時內來幾位**":"12 customers come per hour on average: **how many come in one hour?**",
+"問的是次數，用第 6 章的波松分配。λ = 12。":"It asks for a count, so use the Poisson distribution from Chapter 6. λ = 12.",
+"人數是 0、1、2、…，不是連續的時間。":"The count is 0, 1, 2, …, not a continuous time.",
+"指數分配算的是隔多久，這裡問幾位。":"The exponential distribution is about how long. This asks how many.",
+"小於（或最多）":"Less than (or at most)",
+"大於（或至少）":"Greater than (or at least)",
+"介於兩個數字之間":"Between two numbers",
+"選分配，輸入題目的數字，就會列出算式並畫出面積。":"Choose a distribution and enter the numbers to get the working and the shaded area.",
+"這是哪一件事的機率？店家可以怎麼用，例如安排人手？":"What is this the probability of? How can the shop use it, for example to plan staff?",
+"分配":"Distribution",
+"最小值 a":"Minimum a",
+"最大值 b":"Maximum b",
+"平均間隔多久（1/λ）":"Average gap (1/λ)",
+"題目問什麼":"What does the question ask?",
+"從":"From",
+"數字":"Number",
+"到":"To",
+"每一格都要填。":"Fill in every box.",
+"第二個數字要比第一個大。":"The second number must be greater than the first.",
+"b 要比 a 大。":"b must be greater than a.",
+"均勻分配，a = {0}，b = {1}":"Uniform distribution, a = {0}, b = {1}",
+"{0} = 底 × 高 = {1} × 1/{2}":"{0} = base × height = {1} × 1/{2}",
+"平均間隔要大於 0。":"The average gap must be greater than 0.",
+"時間不可以是負的。":"Time cannot be negative.",
+"指數分配，λ = 1/{0} = {1}":"Exponential distribution, λ = 1/{0} = {1}",
+"{0}，{1}":"{0}, {1}",
+"{0} = {1}，期望值 {2}，標準差 {3}":"{0} = {1}, expected value {2}, standard deviation {3}",
+"量數":"Measure",
+"公式":"Formula",
+"期望值":"Expected value",
+"標準差":"Standard deviation",
+"機率密度":"Density",
+"機率就是深色的面積，占全部的 {0}%。":"The probability is the dark area, {0}% of the whole.",
+"曲線的高度是機率密度，不是機率。":"The height of the curve is the density, not the probability.",
+"均勻分配只看區間多長，和落在哪一段沒有關係。":"For a uniform distribution only the length of the interval matters, not where it is.",
+"指數分配是右偏的：多數間隔很短，少數很長，所以超過一半的間隔比平均短。":"The exponential distribution is skewed right: most gaps are short and a few are long, so more than half are shorter than the average.",
+"單一點的機率是 0，所以「小於」和「小於或等於」的答案相同。":"The probability of a single point is 0, so “less than” and “less than or equal to” give the same answer.",
+"連續型的資料可以先畫直方圖，再用平滑的曲線描述。組距愈小、人數愈多，直方圖愈接近曲線。":"Continuous data can be shown in a histogram first and then described by a smooth curve. With narrower classes and more people, the histogram gets closer to the curve.",
+"資料集中在哪一段？這一段占多少人？和用曲線算出來的接近嗎？":"Where are the data concentrated? What share of people is there? Is it close to the answer from the curve?",
+"變數":"Variable",
+"所有的數值都一樣，不能分析。":"All the values are the same, so nothing can be analysed.",
+"{0} 到 {1} 之間有 {2} 人，占 {3}%；用常態曲線估計是 {4}%":"{2} people are between {0} and {1}, which is {3}%. The normal curve gives {4}%",
+"算法":"Method",
+"機率":"Probability",
+"實際人數：{0} ÷ {1}":"Actual count: {0} ÷ {1}",
+"常態曲線下的面積":"Area under the normal curve",
+"平均數 {0}，標準差 {1}。":"Mean {0}, standard deviation {1}.",
+"兩種算法很接近，可以用平滑的曲線描述這個變數。":"The two answers are close, so a smooth curve describes this variable well.",
+"兩種算法差比較多，這個變數可能不像常態分配，看看直方圖是不是偏向一邊。":"The two answers differ, so this variable may not be normal. Check whether the histogram leans to one side.",
+"下一章會說明常態曲線的面積怎麼算。":"The next chapter explains how to find areas under the normal curve.",
+"用指數分配計算等待時間。可以用計算機。":"Use the exponential distribution for waiting times. You may use a calculator.",
+"平均要排隊 20 分鐘才能買到一支冰棒，排隊時間符合指數分配。":"It takes 20 minutes on average to buy an ice pop. The queuing time follows an exponential distribution.",
+"先把平均時間換成 λ。算「超過」用 e 的負次方，算「以內」再用 1 減掉它。":"Turn the average time into λ first. For “more than”, use e to a negative power. For “within”, subtract that from 1.",
+"排隊時間（分鐘）":"Queuing time (minutes)",
+"寫出 λ":"Write down λ",
+"λ = 1 ÷ 平均時間":"λ = 1 ÷ average time",
+"λ = 1/20 = 0.05 支/分鐘":"λ = 1/20 = 0.05 per minute",
+"20 是平均時間，λ 是它的倒數。":"20 is the average time. λ is its reciprocal.",
+"1 ÷ 20。":"1 ÷ 20.",
+"10 分鐘內買到的機率":"Probability of buying one within 10 minutes",
+"四位小數":"Four decimals",
+"0.6065 是超過 10 分鐘的機率。":"0.6065 is the probability of waiting more than 10 minutes.",
+"先算 e^(−0.5) = 0.6065，再用 1 減掉它。":"Find e^(−0.5) = 0.6065 first, then subtract it from 1.",
+"超過 30 分鐘還買不到的機率":"Probability of still waiting after 30 minutes",
+"0.7769 是 30 分鐘內買到的機率。":"0.7769 is the probability of buying one within 30 minutes.",
+"e^(−1.5)。":"e^(−1.5).",
+"15 到 18 分鐘之間買到的機率":"Probability of buying one between 15 and 18 minutes",
+"大的減小的，機率不會是負的。":"Subtract the smaller from the larger. A probability is never negative.",
+"e^(−0.75) = 0.4724，e^(−0.9) = 0.4066，兩個相減。":"e^(−0.75) = 0.4724 and e^(−0.9) = 0.4066. Subtract them.",
+"先問：題目要算的是時間，還是次數？":"Ask first: is the question about time or about a count?",
+"統計學工具箱｜第 7 章 連續型機率分配":"Statistics toolbox | Chapter 7 Continuous probability distributions"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=7,NAMEZ='連續型機率分配',SV=['我知道連續型變數的機率是曲線下的面積','我能算出均勻分配的機率','我能算出指數分配的機率','這一章的練習對我有幫助'],TZ=['算機率','用自己的資料','排隊買冰棒','該用哪一種分配'];
+const O7=[['u',_('均勻分配')],['e',_('指數分配')],['p',_('波松分配')]];
+const SCZ=[
+{s:'公車每 10 分鐘一班，隨時走到站牌，**要等多久**',o:O7,a:'u',e:'等 0 到 10 分鐘，每一段時間的機會相同。a = 0，b = 10。',k:{e:'公車固定 10 分鐘一班，最多等 10 分鐘。指數分配沒有最大值。',p:'這裡問的是時間，不是次數。'}},
+{s:'平均每小時來 12 位顧客，**下一位顧客多久會到**',o:O7,a:'e',e:'問的是兩件事之間隔多久。λ = 12 位/小時，平均隔 5 分鐘。',k:{u:'每一段時間到的機會並不相同，通常很快就到。',p:'波松分配算的是來幾位，這裡問多久。'}},
+{s:'平均每小時來 12 位顧客，**一小時內來幾位**',o:O7,a:'p',e:'問的是次數，用第 6 章的波松分配。λ = 12。',k:{u:'人數是 0、1、2、…，不是連續的時間。',e:'指數分配算的是隔多久，這裡問幾位。'}}];
+const e3=x=>`e<sup>−${N(x,4)}</sup>`,ask7=[['lt',_('小於（或最多）')],['gt',_('大於（或至少）')],['bt',_('介於兩個數字之間')]];
+const TB=[
+{k:'calc',i:_('選分配，輸入題目的數字，就會列出算式並畫出面積。'),a:_('這是哪一件事的機率？店家可以怎麼用，例如安排人手？'),
+ opts:v=>[{y:'sel',id:'k',l:_('分配'),o:[['e',_('指數分配')],['u',_('均勻分配')]]},...(v.k==='u'?[{y:'num',id:'a',l:_('最小值 a'),d:20},{y:'num',id:'b',l:_('最大值 b'),d:40}]:[{y:'num',id:'m',l:_('平均間隔多久（1/λ）'),d:20}]),{y:'sel',id:'q',l:_('題目問什麼'),o:ask7},{y:'num',id:'x',l:v.q==='bt'?_('從'):_('數字'),d:10},...(v.q==='bt'?[{y:'num',id:'x2',l:_('到'),d:18}]:[])],
+ ch:(k,v)=>{if(k==='k'){v.x=v.k==='u'?'28':'10';v.x2=v.k==='u'?'35':'18'}},
+ run(v){const q=v.q,x=v2(v,'x'),y=q==='bt'?v2(v,'x2'):x;if(!isFinite(x)||!isFinite(y))return _('每一格都要填。');if(q==='bt'&&y<=x)return _('第二個數字要比第一個大。');let F,f,lo,hi,mu,sd,T,h;const ev=q==='lt'?`P(X ≤ ${N(x,4)})`:q==='gt'?`P(X ≥ ${N(x,4)})`:`P(${N(x,4)} ≤ X ≤ ${N(y,4)})`;
+  if(v.k==='u'){const a=v2(v,'a'),z=v2(v,'b');if(!(z>a))return _('b 要比 a 大。');const c=t=>Math.min(z,Math.max(a,t));F=t=>(c(t)-a)/(z-a);f=t=>t>=a&&t<=z?1/(z-a):0;const w=z-a;lo=a-w*.15;hi=z+w*.15;mu=(a+z)/2;sd=w/Math.sqrt(12);h=_('均勻分配，a = {0}，b = {1}',N(a,4),N(z,4));const L=q==='lt'?c(x)-a:q==='gt'?z-c(x):c(y)-c(x);T=[_('{0} = 底 × 高 = {1} × 1/{2}',ev,N(L,4),N(w,4))]}
+  else{const m=v2(v,'m');if(!(m>0))return _('平均間隔要大於 0。');if(x<0)return _('時間不可以是負的。');F=t=>1-Math.exp(-t/m);f=t=>t<0?0:Math.exp(-t/m)/m;lo=0;hi=Math.max(m*5,y*1.1);mu=sd=m;h=_('指數分配，λ = 1/{0} = {1}',N(m,4),N(1/m,4));T=q==='lt'?[`${ev} = 1 − ${e3(x/m)}`]:q==='gt'?[`${ev} = ${e3(x/m)}`]:[`${ev} = ${e3(x/m)} − ${e3(y/m)}`]}
+  const P=q==='lt'?F(x):q==='gt'?1-F(x):F(y)-F(x),sh=q==='lt'?[[lo,x]]:q==='gt'?[[x,hi]]:[[x,y]];
+  return{h:_('{0}，{1}',h,ev),s:_('{0} = {1}，期望值 {2}，標準差 {3}',ev,F2(P,4),N(mu,4),N(sd,4)),a:`<p class="calc">${h}<br>${T.join('<br>')}<br><strong>= ${F2(P,4)}</strong></p>`+table([_('量數'),_('公式'),_('結果')],[[_('期望值'),v.k==='u'?'(a + b)/2':'1/λ',N(mu,4)],[_('標準差'),v.k==='u'?'(b − a)/√12':'1/λ',N(sd,4)]]),d:dens({f,lo,hi,sh,xl:'X',yl:_('機率密度')}),j:[_('機率就是深色的面積，占全部的 {0}%。',F2(P*100,1)),_('曲線的高度是機率密度，不是機率。'),v.k==='u'?_('均勻分配只看區間多長，和落在哪一段沒有關係。'):_('指數分配是右偏的：多數間隔很短，少數很長，所以超過一半的間隔比平均短。'),_('單一點的機率是 0，所以「小於」和「小於或等於」的答案相同。')]}}},
+{k:'data',i:_('連續型的資料可以先畫直方圖，再用平滑的曲線描述。組距愈小、人數愈多，直方圖愈接近曲線。'),a:_('資料集中在哪一段？這一段占多少人？和用曲線算出來的接近嗎？'),opts:()=>[{y:'var',id:'x',l:_('變數'),f:'n',d:L=>L.find(j=>uq(j).length>12)},{y:'num',id:'a',l:_('從'),d:v=>N(qt(colV(v.x),.25)).replace(/,/g,'').replace('−','-')},{y:'num',id:'b',l:_('到'),d:v=>N(qt(colV(v.x),.75)).replace(/,/g,'').replace('−','-')}],ch:(k,v)=>{if(k==='x'){delete v.a;delete v.b}},
+ run(v){const d=colV(v.x),a=v2(v,'a'),z=v2(v,'b'),m=avg(d),s=Math.sqrt(vr(d));if(!isFinite(a)||!isFinite(z))return _('每一格都要填。');if(z<=a)return _('第二個數字要比第一個大。');if(!s)return _('所有的數值都一樣，不能分析。');const c=d.filter(x=>x>=a&&x<=z).length,p=c/d.length,q=zcdf((z-m)/s)-zcdf((a-m)/s);
+  return{h:full(v.x),s:_('{0} 到 {1} 之間有 {2} 人，占 {3}%；用常態曲線估計是 {4}%',N(a),N(z),c,F2(p*100,1),F2(q*100,1)),a:table([_('算法'),_('機率')],[[_('實際人數：{0} ÷ {1}',c,d.length),F2(p,3)],[_('常態曲線下的面積'),F2(q,3)]]),d:histn(d,{xl:E1(v.x),m,s}),j:[_('平均數 {0}，標準差 {1}。',N(m),N(s)),Math.abs(p-q)<.05?_('兩種算法很接近，可以用平滑的曲線描述這個變數。'):_('兩種算法差比較多，這個變數可能不像常態分配，看看直方圖是不是偏向一邊。'),_('下一章會說明常態曲線的面積怎麼算。')]}}},
+{k:'steps',i:_('用指數分配計算等待時間。可以用計算機。'),q:_('平均要排隊 20 分鐘才能買到一支冰棒，排隊時間符合指數分配。'),end:_('先把平均時間換成 λ。算「超過」用 e 的負次方，算「以內」再用 1 減掉它。'),g:s=>dens({f:t=>Math.exp(-t/20)/20,lo:0,hi:100,sh:s===2?[[0,10]]:s===3?[[30,100]]:s>3?[[15,18]]:[],xl:_('排隊時間（分鐘）')}),
+ S:[nst(_('寫出 λ'),_('λ = 1 ÷ 平均時間'),.05,.0001,_('λ = 1/20 = 0.05 支/分鐘'),x=>x===20?_('20 是平均時間，λ 是它的倒數。'):_('1 ÷ 20。')),
+ nst(_('10 分鐘內買到的機率'),_('四位小數'),.3935,.0006,'P(X ≤ 10) = 1 − e^(−0.05 × 10) = 1 − 0.6065 = 0.3935',x=>near(x,.6065,.001)?_('0.6065 是超過 10 分鐘的機率。'):_('先算 e^(−0.5) = 0.6065，再用 1 減掉它。')),
+ nst(_('超過 30 分鐘還買不到的機率'),_('四位小數'),.2231,.0006,'P(X ≥ 30) = e^(−0.05 × 30) = 0.2231',x=>near(x,.7769,.001)?_('0.7769 是 30 分鐘內買到的機率。'):_('e^(−1.5)。')),
+ nst(_('15 到 18 分鐘之間買到的機率'),_('四位小數'),.0658,.0006,'P(15 ≤ X ≤ 18) = 0.4724 − 0.4066 = 0.0658',x=>x<0?_('大的減小的，機率不會是負的。'):_('e^(−0.75) = 0.4724，e^(−0.9) = 0.4066，兩個相減。'))]},
+{k:'quiz',i:_('先問：題目要算的是時間，還是次數？')}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

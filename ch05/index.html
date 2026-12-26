@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 5 章 隨機變數</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"隨機變數":"Random variables",
+"我能檢查一個機率分配是不是良好的":"I can check whether a probability distribution is valid",
+"我能算出期望值，並說明它的意思":"I can calculate an expected value and explain what it means",
+"我能算出變異數和標準差":"I can calculate a variance and a standard deviation",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"用自己的資料":"Your own data",
+"輸入機率分配":"Enter a distribution",
+"一步一步算期望值":"Expected value step by step",
+"E(X) = {0}，Var(X) = {1}，標準差 {2}":"E(X) = {0}, Var(X) = {1}, standard deviation {2}",
+"期望值和變異數":"Expected value and variance",
+"合計":"Total",
+"量數":"Measure",
+"計算":"Calculation",
+"變異數":"Variance",
+"標準差":"Standard deviation",
+"標準差（{0} {1}X）":"Standard deviation of ({0} {1}X)",
+"機率":"Probability",
+"期望值 {0}：長期下來，平均每次是 {1}。它不一定是真的會出現的數值。":"Expected value {0}: in the long run, the average is {1} each time. It may not be a value that really occurs.",
+"標準差 {0}：每次的數值和期望值大約差 {1}。":"Standard deviation {0}: each value differs from the expected value by about {1}.",
+"加上或減去固定的數字，期望值會跟著變，標準差不變；乘上一個數字，兩個都會變。":"Adding or subtracting a fixed number changes the expected value but not the standard deviation. Multiplying changes both.",
+"換算 a + bX：a 是固定的部分（例如運費）":"Convert to a + bX: a is the fixed part (such as delivery)",
+"b 是每一單位乘多少（例如單價）":"b is the amount for each unit (such as the price)",
+"選一個只有幾個整數值的變數，例如一次買幾杯。把每個數值的比例當成機率。":"Choose a variable with only a few whole-number values, such as cups bought. The share of each value is used as its probability.",
+"長期下來，平均是多少？店家可以怎麼用這個期望值，例如備貨或定價？":"What is the average in the long run? How can the shop use this expected value, for example for stock or pricing?",
+"隨機變數 X":"Random variable X",
+"共 {0} 人。P(x) = 這個數值的人數 ÷ {1}。":"{0} people in total. P(x) = people with this value ÷ {1}.",
+"輸入題目給的機率分配，檢查是不是良好的機率分配，再算期望值和變異數。":"Enter the distribution from the question. The page checks whether it is valid, then finds the expected value and variance.",
+"期望值代表什麼？如果是買彩券或做生意，長期會賺還是會虧？":"What does the expected value mean? For a lottery or a business, does it gain or lose in the long run?",
+"x 的數值，用逗號分開":"Values of x, separated by commas",
+"對應的機率，用逗號分開":"Matching probabilities, separated by commas",
+"只能輸入數字，用逗號分開。":"Enter numbers only, separated by commas.",
+"至少要有兩個數值。":"Enter at least two values.",
+"x 有 {0} 個，機率有 {1} 個，個數要一樣。":"There are {0} values of x but {1} probabilities. The counts must match.",
+"x 的數值不可以重複。":"The values of x must not repeat.",
+"不是良好的機率分配：每一個機率都要在 0 到 1 之間。":"Not a valid distribution: every probability must be between 0 and 1.",
+"不是良好的機率分配：機率加起來是 {0}，應該是 1。":"Not a valid distribution: the probabilities add up to {0}, not 1.",
+"每一個機率都在 0 到 1 之間，加起來是 1，是良好的機率分配。":"Every probability is between 0 and 1 and they add up to 1, so the distribution is valid.",
+"用顧客一次買幾杯的分配，從機率算到標準差。可以用計算機。":"Use the distribution of cups bought to go from probabilities to the standard deviation. You may use a calculator.",
+"X = 顧客一次買幾杯（假設的數字）{0}":"X = cups a customer buys at one time (made-up numbers) {0}",
+"期望值是用機率當權重的平均數。變異數先算 E(X²)，再減掉期望值的平方。":"The expected value is an average weighted by probability. For the variance, find E(X²) first, then subtract the square of the expected value.",
+"一次買幾杯":"Cups bought at one time",
+"至少買 3 杯的機率":"Probability of at least 3 cups",
+"至少 3 杯包含 3 杯。":"At least 3 cups includes 3 cups.",
+"至少 3 杯也包含 4 杯。":"At least 3 cups includes 4 cups as well.",
+"把 3 杯和 4 杯的機率加起來。":"Add the probabilities of 3 cups and 4 cups.",
+"期望值":"Expected value",
+"E(X) = 1 × 0.4 + 2 × 0.3 + 3 × 0.2 + 4 × 0.1 = 2 杯":"E(X) = 1 × 0.4 + 2 × 0.3 + 3 × 0.2 + 4 × 0.1 = 2 cups",
+"2.5 是 1、2、3、4 的平均，沒有乘上機率。":"2.5 is the average of 1, 2, 3 and 4 without the probabilities.",
+"每個 x 乘以它的機率，再全部加起來。":"Multiply each x by its probability, then add them all.",
+"每個 x 先平方，再乘機率":"Square each x first, then multiply by its probability",
+"4 是 E(X) 的平方，不是 E(X²)。":"4 is the square of E(X), not E(X²).",
+"1、4、9、16 分別乘以 0.4、0.3、0.2、0.1。":"Multiply 1, 4, 9 and 16 by 0.4, 0.3, 0.2 and 0.1.",
+"Var(X) = 5 − 2² = 1，標準差也是 1 杯":"Var(X) = 5 − 2² = 1, and the standard deviation is also 1 cup",
+"E(X) 要先平方：2² = 4。":"Square E(X) first: 2² = 4.",
+"5 減掉 2 的平方。":"5 minus the square of 2.",
+"每位顧客平均花多少錢？":"How much does a customer spend on average?",
+"每杯 50 元":"Each cup costs 50 dollars",
+"E(50X) = 50 × 2 = 100 元":"E(50X) = 50 × 2 = 100 dollars",
+"50 是一杯的價錢。平均買幾杯？":"50 is the price of one cup. How many cups on average?",
+"50 × 期望值。":"50 × the expected value.",
+"統計學工具箱｜第 5 章 隨機變數":"Statistics toolbox | Chapter 5 Random variables"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=5,NAMEZ='隨機變數',SV=['我能檢查一個機率分配是不是良好的','我能算出期望值，並說明它的意思','我能算出變異數和標準差','這一章的練習對我有幫助'],TZ=['用自己的資料','輸入機率分配','一步一步算期望值'];
+function rv5(X,P,lab,v){const mu=sum(X.map((x,i)=>x*P[i])),e2=sum(X.map((x,i)=>x*x*P[i])),va=Math.max(0,e2-mu*mu),sd=Math.sqrt(va),a=v2(v,'a'),z=v2(v,'z'),t=isFinite(a)&&isFinite(z),y=x=>N(x,4);let c=0;const sg=z<0?`− ${N(-z)}`:`+ ${N(z)}`;
+ return{s:_('E(X) = {0}，Var(X) = {1}，標準差 {2}',y(mu),y(va),y(sd)),a:H3(_('期望值和變異數'))+table(['x','P(x)','x × P(x)','x² × P(x)','P(X ≤ x)'],[...X.map((x,i)=>[N(x,4),y(P[i]),y(x*P[i]),y(x*x*P[i]),y(c+=P[i])]),[_('合計'),'1',`E(X) = ${y(mu)}`,`E(X²) = ${y(e2)}`,'']])+table([_('量數'),_('計算'),_('結果')],[[_('變異數'),`E(X²) − [E(X)]² = ${y(e2)} − ${y(mu)}²`,y(va)],[_('標準差'),`√${y(va)}`,y(sd)],...(t?[[`E(${N(a)} ${sg}X)`,`${N(a)} ${sg} × ${y(mu)}`,y(a+z*mu)],[_('標準差（{0} {1}X）',N(a),sg),`${N(Math.abs(z))} × ${y(sd)}`,y(Math.abs(z)*sd)]]:[])],'gap'),
+ d:bars({l:X.map(x=>N(x,4)),v:P,yl:_('機率'),xl:lab,t:P.map(p=>F2(p,3))}),j:[_('期望值 {0}：長期下來，平均每次是 {1}。它不一定是真的會出現的數值。',N(mu),N(mu)),_('標準差 {0}：每次的數值和期望值大約差 {1}。',N(sd),N(sd)),...(t?[_('加上或減去固定的數字，期望值會跟著變，標準差不變；乘上一個數字，兩個都會變。')]:[])]}}
+const lin=[{y:'num',id:'a',l:_('換算 a + bX：a 是固定的部分（例如運費）'),d:0},{y:'num',id:'z',l:_('b 是每一單位乘多少（例如單價）'),d:50}];
+const TB=[
+{k:'data',wd:1,i:_('選一個只有幾個整數值的變數，例如一次買幾杯。把每個數值的比例當成機率。'),a:_('長期下來，平均是多少？店家可以怎麼用這個期望值，例如備貨或定價？'),opts:()=>[{y:'var',id:'x',l:_('隨機變數 X'),f:'d',d:L=>L.find(j=>uq(j).length<6)},...lin],
+ run(v){const a=colV(v.x),X=uq(v.x),r=rv5(X,X.map(x=>a.filter(y=>y===x).length/a.length),E1(v.x),v);r.h=full(v.x);r.a=`<p class="sub">${_('共 {0} 人。P(x) = 這個數值的人數 ÷ {1}。',a.length,a.length)}</p>`+r.a;return r}},
+{k:'calc',wd:1,i:_('輸入題目給的機率分配，檢查是不是良好的機率分配，再算期望值和變異數。'),a:_('期望值代表什麼？如果是買彩券或做生意，長期會賺還是會虧？'),opts:()=>[{y:'txt',id:'xs',l:_('x 的數值，用逗號分開'),d:'0, 1, 2, 3, 4, 5'},{y:'txt',id:'ps',l:_('對應的機率，用逗號分開'),d:'0.12, 0.44, 0.25, 0.12, 0.05, 0.02'},...lin],
+ run(v){const f=s=>String(s).split(/[,，、\s]+/).filter(Boolean).map(Number),X=f(v.xs),P=f(v.ps);if([...X,...P].some(x=>!isFinite(x)))return _('只能輸入數字，用逗號分開。');if(X.length<2)return _('至少要有兩個數值。');if(X.length!==P.length)return _('x 有 {0} 個，機率有 {1} 個，個數要一樣。',X.length,P.length);if(new Set(X).size<X.length)return _('x 的數值不可以重複。');if(P.some(p=>p<0||p>1))return _('不是良好的機率分配：每一個機率都要在 0 到 1 之間。');const s=sum(P);if(Math.abs(s-1)>.0015)return _('不是良好的機率分配：機率加起來是 {0}，應該是 1。',N(s,4));const r=rv5(X,P,'x',v);r.h=`x = ${X.join(', ')}`;r.j.unshift(_('每一個機率都在 0 到 1 之間，加起來是 1，是良好的機率分配。'));return r}},
+{k:'steps',i:_('用顧客一次買幾杯的分配，從機率算到標準差。可以用計算機。'),q:_('X = 顧客一次買幾杯（假設的數字）{0}',table(['x','1','2','3','4'],[['P(x)','0.4','0.3','0.2','0.1']])),end:_('期望值是用機率當權重的平均數。變異數先算 E(X²)，再減掉期望值的平方。'),g:()=>bars({l:['1','2','3','4'],v:[.4,.3,.2,.1],yl:_('機率'),xl:_('一次買幾杯')}),
+ S:[nst(_('至少買 3 杯的機率'),'P(X ≥ 3)',.3,.001,'P(X ≥ 3) = 0.2 + 0.1 = 0.3',x=>near(x,.1)?_('至少 3 杯包含 3 杯。'):near(x,.2)?_('至少 3 杯也包含 4 杯。'):_('把 3 杯和 4 杯的機率加起來。')),
+ nst(_('期望值'),'E(X)',2,.001,_('E(X) = 1 × 0.4 + 2 × 0.3 + 3 × 0.2 + 4 × 0.1 = 2 杯'),x=>near(x,2.5)?_('2.5 是 1、2、3、4 的平均，沒有乘上機率。'):_('每個 x 乘以它的機率，再全部加起來。')),
+ nst('E(X²)',_('每個 x 先平方，再乘機率'),5,.001,'E(X²) = 1 × 0.4 + 4 × 0.3 + 9 × 0.2 + 16 × 0.1 = 5',x=>x===4?_('4 是 E(X) 的平方，不是 E(X²)。'):_('1、4、9、16 分別乘以 0.4、0.3、0.2、0.1。')),
+ nst(_('變異數'),'Var(X) = E(X²) − [E(X)]²',1,.001,_('Var(X) = 5 − 2² = 1，標準差也是 1 杯'),x=>x===3?_('E(X) 要先平方：2² = 4。'):_('5 減掉 2 的平方。')),
+ nst(_('每位顧客平均花多少錢？'),_('每杯 50 元'),100,.01,_('E(50X) = 50 × 2 = 100 元'),x=>x===50?_('50 是一杯的價錢。平均買幾杯？'):_('50 × 期望值。'))]}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

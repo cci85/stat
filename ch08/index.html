@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 8 章 常態分配</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"常態分配":"The normal distribution",
+"我能算出 z 值，並說明它的意思":"I can calculate a z value and explain what it means",
+"我能算出常態分配的機率":"I can calculate a probability from a normal distribution",
+"我能由機率反求數值":"I can go back from a probability to a value",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"算機率":"Calculate a probability",
+"用自己的資料":"Your own data",
+"身高超過 165 公分":"Taller than 165 cm",
+"輸入平均數和標準差，算出機率；也可以由機率反求數值。":"Enter the mean and standard deviation to get a probability, or go back from a probability to a value.",
+"這是哪一件事的機率？常見還是少見？店家可以怎麼用？":"What is this the probability of? Is it common or rare? How can the shop use it?",
+"平均數 μ":"mean μ",
+"標準差 σ":"Standard deviation σ",
+"題目問什麼":"What does the question ask?",
+"大於某個數值的機率":"Probability above a value",
+"小於某個數值的機率":"Probability below a value",
+"介於兩個數值之間的機率":"Probability between two values",
+"最高的幾 %，數值要多少":"The top few %: what value is needed?",
+"最低的幾 %，數值是多少":"The bottom few %: what is the value?",
+"從":"From",
+"百分之幾":"What percentage",
+"數值":"Value",
+"到":"To",
+"每一格都要填。":"Fill in every box.",
+"標準差要大於 0。":"The standard deviation must be greater than 0.",
+"百分比要在 0 到 100 之間。":"The percentage must be between 0 and 100.",
+"最高的 {0}%":"top {0}%",
+"最低的 {0}%":"bottom {0}%",
+"{0}，{1}":"{0}, {1}",
+"z = {0}，X = {1}":"z = {0}, X = {1}",
+"右邊":"right",
+"左邊":"left",
+"{0}的面積是 {1}，查表得到 z = {2}":"The area on the {0} is {1}, and the table gives z = {2}",
+"刻度的間隔是 1 個標準差":"Each mark is 1 standard deviation apart",
+"要超過 {0}，才會在最高的 {1}%。":"You need more than {0} to be in the top {1}%.",
+"低於 {0} 的，是最低的 {1}%。":"Values below {0} are the bottom {1}%.",
+"這是反過來查表：先由面積找 z，再換回原來的單位。":"This reads the table backwards: find z from the area, then change back to the original unit.",
+"第二個數字要比第一個大。":"The second number must be greater than the first.",
+"z = {0} 到 {1}":"z = {0} to {1}",
+"{0}，{1} = {2}":"{0}, {1} = {2}",
+"機率是 {0}%，也就是深色的面積。":"The probability is {0}%, which is the dark area.",
+"比平均數高":"above the mean",
+"比平均數低":"below the mean",
+"z = {0} 表示 {1} {2} {3} 個標準差。":"z = {0} means that {1} is {3} standard deviations {2}.",
+"離平均數超過 3 個標準差，非常少見。":"More than 3 standard deviations from the mean: very rare.",
+"離平均數超過 2 個標準差，算是少見。":"More than 2 standard deviations from the mean: rather rare.",
+"在 2 個標準差之內，算是常見的數值。":"Within 2 standard deviations: a common value.",
+"查 z 表時，z 取到小數 2 位；這裡用完整的 z 計算，第 3 或第 4 位小數可能不同。":"A z table uses two decimals. This page uses the full z value, so the third or fourth decimal may differ.",
+"看看自己的資料像不像常態分配，再用經驗法則檢查。":"See whether your own data look normal, then check them with the empirical rule.",
+"分配像鐘形嗎？偏向哪一邊？有沒有離平均數很遠的人？":"Is the shape like a bell? Which side does it lean to? Is anyone very far from the mean?",
+"變數":"Variable",
+"只看其中一組（可不選）":"Only one group (optional)",
+"全部的人":"Everyone",
+"哪一組":"Which group",
+"人數太少，至少要 5 人。":"Too few people. At least 5 are needed.",
+"所有的數值都一樣，不能分析。":"All the values are the same, so nothing can be analysed.",
+"（{0}）":" ({0})",
+"、":", ",
+"n = {0}，平均數 {1}，標準差 {2}，1、2、3 個標準差內有 {3}":"n = {0}, mean {1}, standard deviation {2}; within 1, 2 and 3 standard deviations: {3}",
+"範圍":"Range",
+"實際的比例":"Actual share",
+"平均數 ± {0} 個標準差":"Mean ± {0} standard deviations",
+"比例和經驗法則接近，直方圖也大致對稱，可以用常態分配估計。":"The shares are close to the empirical rule and the histogram is roughly symmetric, so the normal distribution can be used.",
+"比例或形狀和常態分配有差距（偏態 {0}），用常態分配估計要小心。":"The shares or the shape differ from a normal distribution (skewness {0}), so be careful when using it.",
+"偏態大於 0.5，尾巴拖向右邊。":"Skewness is above 0.5: the tail goes to the right.",
+"偏態小於 −0.5，尾巴拖向左邊。":"Skewness is below −0.5: the tail goes to the left.",
+"偏態接近 0，左右大致對稱。":"Skewness is close to 0: the two sides are roughly symmetric.",
+"有 {0} 個數值離平均數超過 3 個標準差：{1}。先檢查是不是輸入錯誤。":"{0} values are more than 3 standard deviations from the mean: {1}. Check for typing errors first.",
+"沒有離平均數超過 3 個標準差的數值。":"No value is more than 3 standard deviations from the mean.",
+"這個變數只有幾個整數，直方圖不會很平滑，這很正常。":"This variable has only a few whole numbers, so the histogram will not be smooth. That is normal.",
+"先算 z 值，再查表。可以用計算機。":"Find the z value first, then use the table. You may use a calculator.",
+"女性身高遵循常態分配，平均 160.4 公分，標準差 5.1 公分。":"Women's heights follow a normal distribution with mean 160.4 cm and standard deviation 5.1 cm.",
+"知道數值求機率：先算 z，再查面積。知道機率求數值：先查 z，再換回公分。":"From a value to a probability: find z, then the area. From a probability to a value: find z, then change back to cm.",
+"女性身高（公分）":"Women's height (cm)",
+"165 公分的 z 值":"The z value of 165 cm",
+"取到小數 2 位":"Two decimals",
+"4.6 是差幾公分，還要除以標準差 5.1。":"4.6 is the difference in cm. Divide it by the standard deviation 5.1.",
+"165 比平均數高，z 是正的。":"165 is above the mean, so z is positive.",
+"(165 − 160.4) ÷ 5.1。":"(165 − 160.4) ÷ 5.1.",
+"身高超過 165 公分的機率":"Probability of being taller than 165 cm",
+"查表得到 0 到 0.90 的面積是 0.3159":"The table gives an area of 0.3159 from 0 to 0.90",
+"0.3159 是 160.4 到 165 公分的機率。":"0.3159 is the probability between 160.4 and 165 cm.",
+"0.8159 是低於 165 公分的機率。":"0.8159 is the probability of being shorter than 165 cm.",
+"右半邊的面積是 0.5，減掉 0.3159。":"The right half is 0.5. Take away 0.3159.",
+"最高的 10%，z 值要多少？":"What z value is needed for the top 10%?",
+"查表：0 到 1.28 的面積是 0.3997":"Table: the area from 0 to 1.28 is 0.3997",
+"z = 1.28，右邊剩下的面積大約是 0.10":"z = 1.28, which leaves an area of about 0.10 on the right",
+"0.10 是面積，不是 z 值。":"0.10 is an area, not a z value.",
+"負的 z 在平均數的左邊，是比較矮的人。":"A negative z is on the left of the mean. Those people are shorter.",
+"換算成身高":"Change it back to a height",
+"X = μ + zσ，取到小數 1 位":"X = μ + zσ, one decimal",
+"X = 160.4 + 1.28 × 5.1 = 166.9 公分":"X = 160.4 + 1.28 × 5.1 = 166.9 cm",
+"6.5 是比平均數多幾公分，還要加上 160.4。":"6.5 is how far above the mean it is. Add 160.4.",
+"160.4 + 1.28 × 5.1。":"160.4 + 1.28 × 5.1.",
+"統計學工具箱｜第 8 章 常態分配":"Statistics toolbox | Chapter 8 The normal distribution"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=8,NAMEZ='常態分配',SV=['我能算出 z 值，並說明它的意思','我能算出常態分配的機率','我能由機率反求數值','這一章的練習對我有幫助'],TZ=['算機率','用自己的資料','身高超過 165 公分'];
+const xt8=(m,s)=>[-3,-2,-1,0,1,2,3].map(k=>[m+k*s,N(m+k*s)]);
+const TB=[
+{k:'calc',i:_('輸入平均數和標準差，算出機率；也可以由機率反求數值。'),a:_('這是哪一件事的機率？常見還是少見？店家可以怎麼用？'),
+ opts:v=>[{y:'num',id:'m',l:_('平均數 μ'),d:160.4},{y:'num',id:'s',l:_('標準差 σ'),d:5.1},{y:'sel',id:'q',l:_('題目問什麼'),o:[['gt',_('大於某個數值的機率')],['lt',_('小於某個數值的機率')],['bt',_('介於兩個數值之間的機率')],['top',_('最高的幾 %，數值要多少')],['bot',_('最低的幾 %，數值是多少')]]},{y:'num',id:'x',l:v.q==='bt'?_('從'):v.q==='top'||v.q==='bot'?_('百分之幾'):_('數值'),d:165},...(v.q==='bt'?[{y:'num',id:'x2',l:_('到'),d:170}]:[])],
+ ch:(k,v)=>{if(k==='q'){const p=v.q==='top'||v.q==='bot',m=v2(v,'m'),s=v2(v,'s');v.x=p?'10':String(+(v.q==='bt'?m-s:m+s).toFixed(4));if(v.q==='bt')v.x2=String(+(m+s).toFixed(4))}},
+ run(v){const m=v2(v,'m'),s=v2(v,'s'),x=v2(v,'x'),y=v2(v,'x2');if([m,s,x].some(q=>!isFinite(q))||v.q==='bt'&&!isFinite(y))return _('每一格都要填。');if(!(s>0))return _('標準差要大於 0。');const f=t=>zpdf((t-m)/s)/s,z=(x-m)/s,lo=m-4*s,hi=m+4*s,h=`N(${N(m,4)}, ${N(s,4)}²)`,zt=t=>`z = (${N(t,4)} − ${N(m,4)}) ÷ ${N(s,4)} = ${F2((t-m)/s)}`;
+  if(v.q==='top'||v.q==='bot'){if(!(x>0&&x<100))return _('百分比要在 0 到 100 之間。');const k=zq(x/100)*(v.q==='top'?1:-1),X=m+k*s,T=v.q==='top';return{h:_('{0}，{1}',h,T?_('最高的 {0}%',N(x)):_('最低的 {0}%',N(x))),s:_('z = {0}，X = {1}',F2(k),N(X)),a:`<p class="calc">${_('{0}的面積是 {1}，查表得到 z = {2}',T?_('右邊'):_('左邊'),N(x/100,4),F2(k))}<br>X = μ + zσ = ${N(m,4)} + (${F2(k)}) × ${N(s,4)}<br><strong>= ${N(X)}</strong></p>`,d:dens({f,lo,hi,sh:[T?[X,hi]:[lo,X]],mk:[[X,N(X)]],xt:xt8(m,s),xl:_('刻度的間隔是 1 個標準差')}),j:[T?_('要超過 {0}，才會在最高的 {1}%。',N(X),N(x)):_('低於 {0} 的，是最低的 {1}%。',N(X),N(x)),_('這是反過來查表：先由面積找 z，再換回原來的單位。')]}}
+  if(v.q==='bt'&&y<=x)return _('第二個數字要比第一個大。');const ev=v.q==='gt'?`P(X > ${N(x,4)})`:v.q==='lt'?`P(X < ${N(x,4)})`:`P(${N(x,4)} < X < ${N(y,4)})`,z2=(y-m)/s,P=v.q==='gt'?zsf(z):v.q==='lt'?zcdf(z):zcdf(z2)-zcdf(z),ez=v.q==='gt'?`P(Z > ${F2(z)})`:v.q==='lt'?`P(Z < ${F2(z)})`:`P(${F2(z)} < Z < ${F2(z2)})`;
+  return{h:_('{0}，{1}',h,ev),s:_('{0}，{1} = {2}',v.q==='bt'?_('z = {0} 到 {1}',F2(z),F2(z2)):`z = ${F2(z)}`,ev,F2(P,4)),a:`<p class="calc">${zt(x)}${v.q==='bt'?'<br>'+zt(y):''}<br>${ev} = ${ez}<br><strong>= ${F2(P,4)}</strong></p>`,d:dens({f,lo,hi,sh:[v.q==='gt'?[x,hi]:v.q==='lt'?[lo,x]:[x,y]],xt:xt8(m,s),xl:_('刻度的間隔是 1 個標準差')}),j:[_('機率是 {0}%，也就是深色的面積。',F2(P*100,1)),_('z = {0} 表示 {1} {2} {3} 個標準差。',F2(z),N(x),z>=0?_('比平均數高'):_('比平均數低'),F2(Math.abs(z))),Math.abs(z)>3?_('離平均數超過 3 個標準差，非常少見。'):Math.abs(z)>2?_('離平均數超過 2 個標準差，算是少見。'):_('在 2 個標準差之內，算是常見的數值。'),_('查 z 表時，z 取到小數 2 位；這裡用完整的 z 計算，第 3 或第 4 位小數可能不同。')]}}},
+{k:"data",wd:1,i:_("看看自己的資料像不像常態分配，再用經驗法則檢查。"),a:_('分配像鐘形嗎？偏向哪一邊？有沒有離平均數很遠的人？'),opts:v=>[{y:'var',id:'x',l:_('變數'),f:'n',d:L=>L.find(j=>uq(j).length>8)},{y:'var',id:'g',l:_('只看其中一組（可不選）'),f:'q',opt:_('全部的人')},...(v.g!=null?[{y:'sel',id:'gl',l:_('哪一組'),o:uq(v.g).map(x=>[x,lbl(v.g,x)])}]:[])],ch:(k,v)=>{if(k==='g')delete v.gl},
+ run(v){const d=v.g==null?colV(v.x):rows([v.x,v.g]).filter(r=>String(r[v.g])===v.gl).map(r=>r[v.x]);if(d.length<5)return _('人數太少，至少要 5 人。');const m=avg(d),s=Math.sqrt(vr(d)),n=d.length;if(!s)return _('所有的數值都一樣，不能分析。');const sk=n/((n-1)*(n-2))*sum(d.map(x=>((x-m)/s)**3)),far=d.filter(x=>Math.abs(x-m)>3*s),q=[1,2,3].map(k=>d.filter(x=>Math.abs(x-m)<=k*s).length);
+  return{h:full(v.x)+(v.g==null?'':_('（{0}）',lbl(v.g,v.gl))),s:_('n = {0}，平均數 {1}，標準差 {2}，1、2、3 個標準差內有 {3}',n,N(m),N(s),q.map(c=>F2(c/n*100,1)+'%').join(_('、'))),a:table([_('範圍'),_('數值'),_('人數'),_('實際的比例'),_('常態分配')],[1,2,3].map((k,i)=>[_('平均數 ± {0} 個標準差',k),`${N(m-k*s)} ~ ${N(m+k*s)}`,q[i],F2(q[i]/n*100,1)+'%',['68%','95%','99.7%'][i]])),d:histn(d,{xl:E1(v.x),m,s}),j:[Math.abs(q[0]/n-.683)<.07&&Math.abs(sk)<.5?_('比例和經驗法則接近，直方圖也大致對稱，可以用常態分配估計。'):_('比例或形狀和常態分配有差距（偏態 {0}），用常態分配估計要小心。',F2(sk)),sk>.5?_('偏態大於 0.5，尾巴拖向右邊。'):sk<-.5?_('偏態小於 −0.5，尾巴拖向左邊。'):_('偏態接近 0，左右大致對稱。'),far.length?_('有 {0} 個數值離平均數超過 3 個標準差：{1}。先檢查是不是輸入錯誤。',far.length,[...new Set(far)].slice(0,5).map(x=>N(x)).join(_('、'))):_('沒有離平均數超過 3 個標準差的數值。'),...(uq(v.x).length<8?[_('這個變數只有幾個整數，直方圖不會很平滑，這很正常。')]:[])]}}},
+{k:'steps',i:_('先算 z 值，再查表。可以用計算機。'),q:_('女性身高遵循常態分配，平均 160.4 公分，標準差 5.1 公分。'),end:_('知道數值求機率：先算 z，再查面積。知道機率求數值：先查 z，再換回公分。'),g:s=>dens({f:t=>zpdf((t-160.4)/5.1),lo:142,hi:179,sh:s>=1&&s<3?[[165,179]]:s>=3?[[166.9,179]]:[],xt:xt8(160.4,5.1),xl:_('女性身高（公分）')}),
+ S:[nst(_('165 公分的 z 值'),_('取到小數 2 位'),.9,.006,'z = (165 − 160.4) ÷ 5.1 = 0.90',x=>near(x,4.6)?_('4.6 是差幾公分，還要除以標準差 5.1。'):near(x,-.9)?_('165 比平均數高，z 是正的。'):_('(165 − 160.4) ÷ 5.1。')),
+ nst(_('身高超過 165 公分的機率'),_('查表得到 0 到 0.90 的面積是 0.3159'),.1841,.0011,'P(Z > 0.90) = 0.5 − 0.3159 = 0.1841',x=>near(x,.3159)?_('0.3159 是 160.4 到 165 公分的機率。'):near(x,.8159)?_('0.8159 是低於 165 公分的機率。'):_('右半邊的面積是 0.5，減掉 0.3159。')),
+ rst(_('最高的 10%，z 值要多少？'),_('查表：0 到 1.28 的面積是 0.3997'),[['a','0.10'],['b','1.28'],['c','−1.28']],'b',_('z = 1.28，右邊剩下的面積大約是 0.10'),{a:_('0.10 是面積，不是 z 值。'),c:_('負的 z 在平均數的左邊，是比較矮的人。')}),
+ nst(_('換算成身高'),_('X = μ + zσ，取到小數 1 位'),166.9,.06,_('X = 160.4 + 1.28 × 5.1 = 166.9 公分'),x=>near(x,6.5,.1)?_('6.5 是比平均數多幾公分，還要加上 160.4。'):_('160.4 + 1.28 × 5.1。'))]}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>

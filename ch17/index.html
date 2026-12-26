@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>統計學工具箱｜第 17 章 相關與簡單迴歸</title>
+<style>
+:root{--bg:#f7f8f6;--card:#fff;--ink:#1e2523;--sub:#55605c;--line:#cfd6d2;--s:#0f6e56;--sbg:#e1f5ee;--sink:#085041;--p:#993c1d;--pbg:#faece7;--pink:#712b13;--g:#ececea;--gl:#6b6f6d;--focus:#185fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a19;--card:#1f2524;--ink:#e8ecea;--sub:#aab4b0;--line:#3d4744;--s:#5dcaa5;--sbg:#0d3b30;--sink:#b6ecd9;--p:#f0997b;--pbg:#46200f;--pink:#f8d3c5;--g:#2d3331;--gl:#98a09d;--focus:#85b7eb}}
+html{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:0 20px}
+header{padding-top:24px}
+h1{font-size:25px;margin:0;line-height:1.4}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:15px}
+nav{display:flex;gap:8px;margin:16px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--s)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 16px}
+button:hover{border-color:var(--gl)}button.main{background:var(--s);border-color:var(--s);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.draw{position:sticky;top:12px}
+.q{font-size:19px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{border:1px solid var(--gl);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;max-width:100%}
+input[type=number]{width:130px}textarea,input[type=text]{width:100%}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-weight:600;margin-bottom:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--s);background:var(--sbg);color:var(--sink)}
+.opt input{width:18px;height:18px;accent-color:var(--s);flex:none}
+.fb{border-left:4px solid var(--line);padding:6px 12px;margin:10px 0 0;min-height:0}.fb:empty{display:none}
+.ok{border-color:var(--s)}.no{border-color:var(--p)}
+.done{color:var(--sub)}.done h3::after{content:"　完成";color:var(--s);font-size:15px}
+:lang(en) .done h3::after{content:"　Done"}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.row label{display:block}
+.ov{text-decoration:overline}
+svg{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.pick button{padding:7px 13px}.pick [aria-current]{border-color:var(--s);background:var(--sbg);color:var(--sink);font-weight:600}
+.terms{margin:4px 0 14px}details{border:1px solid var(--line);border-radius:8px;margin:6px 0}summary{cursor:pointer;padding:8px 12px;min-height:44px;font-weight:600;color:var(--s)}details p{margin:0;padding:0 12px 10px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px}.drop.on{border-color:var(--s);background:var(--sbg)}
+.fold{padding:12px 16px}.fold .bar{margin:0}.stat{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}.stat b{font-size:24px;display:block;line-height:1.3}
+#stab td{vertical-align:middle}#stab select{min-width:130px}.warn{color:var(--p)}.good{color:var(--s)}td small{color:var(--sub);display:block;font-size:14px}
+.nowrap td,.nowrap th{white-space:nowrap}
+.prog{height:6px;background:var(--g);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.prog i{display:block;height:100%;background:var(--s)}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.two>*{min-width:0}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.draw{position:static}body{font-size:16px}.q{font-size:18px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.top a{color:inherit}.top button{padding:4px 14px}
+.rate{margin:0 0 14px}.five{display:flex;gap:8px;flex-wrap:wrap}.five .opt{margin:0;flex:1 1 52px;justify-content:center;max-width:110px}
+.rawd{font-variant-numeric:tabular-nums;line-height:2;word-spacing:.1em}.jd{border-bottom:1px solid var(--line);padding-bottom:12px}.jd .five .opt{max-width:none;flex:0 1 auto}table th[scope=row]{text-align:left;font-weight:400}.okl{border-left:4px solid var(--s);padding-left:12px}td input[type=number]{width:84px;padding:6px 8px}#f2 th,#f2 td{padding:7px 9px}#f2 th{white-space:normal}.vr{margin:14px 0 0}.vr+button{margin-top:16px}.vr .five .opt{max-width:none;flex:0 1 auto}#o4 .five .opt{max-width:none;flex:0 1 auto}.hit td{background:var(--sbg);font-weight:700}.calc{line-height:1.9;overflow-wrap:anywhere}summary{cursor:pointer}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;align-items:end}.form>*{margin:0 0 8px;min-width:0}.form fieldset{grid-column:1/-1}.form select,.form input[type=number]{width:100%}.mul{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px;max-height:300px;overflow:auto}.read{margin-top:16px;border-left:4px solid var(--s);padding:2px 0 2px 14px}.read ul{margin:0;padding-left:20px}.read li{margin:4px 0}.draw{position:static}.draw .scroll+h3{margin-top:16px}.scroll+.scroll{margin-top:12px}td{font-variant-numeric:tabular-nums}.jd .five{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../vendor.js"></script>
+<script>
+const CHD={
+"相關與簡單迴歸":"Correlation and simple regression",
+"我能用散佈圖和相關係數說明兩個變數的關係":"I can describe the relationship between two variables with a scatter plot and a correlation",
+"我能說明斜率的意思":"I can explain what a slope means",
+"我能用迴歸式預測，並知道限制":"I can predict with a regression equation and know its limits",
+"這一章的練習對我有幫助":"The exercises in this chapter helped me",
+"簡單迴歸":"Simple regression",
+"相關係數表":"Correlation table",
+"廣告和銷售額":"Advertising and sales",
+"看兩個數字變數的關係，求出迴歸線，再用 X 預測 Y。":"See how two numeric variables are related, find the regression line, then predict Y from X.",
+"X 每多 1，Y 平均變動多少？關係強不強？店家可以怎麼用？":"When X goes up by 1, how much does Y change on average? How strong is it? How can the shop use this?",
+"X：原因或用來預測的變數":"X: the cause, or the variable used to predict",
+"Y：結果":"Y: the result",
+"預測：X 是多少時的 Y":"Predict: Y when X is",
+"兩題都有填的人太少，至少要 4 人。":"Too few people answered both questions. At least 4 are needed.",
+"有一個變數的數值都一樣，不能分析。":"One variable has identical values, so nothing can be analysed.",
+"不能計算迴歸。":"The regression cannot be calculated.",
+"X = {0} 超出資料的範圍（{1} 到 {2}），預測不可靠。":"X = {0} is outside the range of the data ({1} to {2}), so the prediction is not reliable.",
+"X = {0}，Y = {1}":"X = {0}, Y = {1}",
+"r = {0}，{1}，R² = {2}，{3}":"r = {0}, {1}, R² = {2}, {3}",
+"係數":"Coefficient",
+"標準誤":"Standard error",
+"p 值":"p-value",
+"95% 信賴區間":"95% confidence interval",
+"截距 b₀":"Intercept b₀",
+"斜率 b₁（{0}）":"Slope b₁ ({0})",
+"相關係數 r":"Correlation r",
+"自由度":"Degrees of freedom",
+"X = {0} 時的預測":"Prediction when X = {0}",
+"預測值":"Predicted value",
+"平均數的 95% 信賴區間":"95% confidence interval for the mean",
+"一個人的 95% 預測區間":"95% prediction interval for one person",
+"幾乎沒有":"almost no",
+"弱的":"weak",
+"中等的":"moderate",
+"強的":"strong",
+"正":"positive",
+"負":"negative",
+"r = {0}，是{1}{2}線性關係。":"r = {0}: {1} {2} linear relationship.",
+"增加":"rises",
+"減少":"falls",
+"斜率顯著：「{0}」每多 1，「{1}」平均{2} {3}。":"The slope is significant: when “{0}” goes up by 1, “{1}” {2} by {3} on average.",
+"斜率不顯著，沒有足夠的證據說兩個變數有線性關係，不適合用來預測。":"The slope is not significant. There is not enough evidence of a linear relationship, so do not use it to predict.",
+"「{0}」可以解釋「{1}」{2}% 的變異，其他 {3}% 來自別的因素。":"“{0}” explains {2}% of the variation in “{1}”. The other {3}% comes from other factors.",
+"圓愈大，表示愈多人在同一個位置。先看圖是不是接近直線，有沒有離得很遠的點。":"A larger circle means more people at that point. First check whether the plot is close to a line and whether any point is far away.",
+"有相關不表示有因果關係。":"Correlation does not mean cause and effect.",
+"一次看很多個變數兩兩之間的相關係數。":"See the correlations between many variables at once.",
+"和你最關心的變數，關係最強的是哪一個？店家可以先改善什麼？":"Which variable is most strongly related to the one you care about? What could the shop improve first?",
+"變數（至少選兩個）":"Variables (choose at least two)",
+"請至少選兩個變數。":"Choose at least two variables.",
+"最多選 10 個變數。":"Choose 10 variables at most.",
+"不能計算相關係數。":"The correlations cannot be calculated.",
+"、":", ",
+"{0} 和 {1} r = {2}{3}":"{0} and {1} r = {2}{3}",
+"* p < 0.05，** p < 0.01，*** p < 0.001。表格是對稱的，只列出一半。":"* p < 0.05, ** p < 0.01, *** p < 0.001. The table is symmetric, so only half is shown.",
+"相關係數 r（灰色是不顯著）":"Correlation r (grey is not significant)",
+"關係最強的是「{0}」和「{1}」，r = {2}。":"The strongest relationship is between “{0}” and “{1}”, r = {2}.",
+"r 的正負號是方向，絕對值是強弱。大約 0.1 是弱，0.3 是中等，0.5 以上是強。":"The sign of r shows the direction and its size shows the strength. About 0.1 is weak, 0.3 is moderate and 0.5 or more is strong.",
+"r 只能看直線的關係，要搭配散佈圖。":"r only shows straight-line relationships, so look at the scatter plot as well.",
+"一共比較了 {0} 組，比較愈多組，愈容易碰巧出現顯著。":"{0} pairs were compared. The more pairs you compare, the easier it is to find a significant one by chance.",
+"用 5 個月的資料，一步一步求出迴歸線。可以用計算機。":"Find the regression line step by step from 5 months of data. You may use a calculator.",
+"廣告費（X）和銷售額（Y），假設的數字。{0}":"Advertising (X) and sales (Y), made-up numbers. {0}",
+"先算平均數和離均差，再算斜率，最後算截距。迴歸線一定會通過平均點 (3, 2)。":"Find the means and deviations first, then the slope, then the intercept. The regression line always passes through the point of means (3, 2).",
+"廣告費 X":"Advertising X",
+"銷售額 Y":"Sales Y",
+"SSX：X 的離均差平方和":"SSX: sum of squared deviations of X",
+"X 的平均數是 3":"The mean of X is 3",
+"離均差加起來是 0，要先平方再相加。":"Deviations add up to 0, so square them before adding.",
+"每個 X 減 3，平方後相加。":"Subtract 3 from each X, square, then add.",
+"斜率 b₁":"Slope b₁",
+"SSXY = 7，b₁ = SSXY ÷ SSX":"SSXY = 7, b₁ = SSXY ÷ SSX",
+"分子和分母反了。":"It is upside down.",
+"7 ÷ 10。":"7 ÷ 10.",
+"b₀ = Ȳ − b₁X̄，Ȳ = 2":"b₀ = Ȳ − b₁X̄, Ȳ = 2",
+"b₀ = 2 − 0.7 × 3 = −0.1，所以 Ŷ = −0.1 + 0.7X":"b₀ = 2 − 0.7 × 3 = −0.1, so Ŷ = −0.1 + 0.7X",
+"2 − 2.1 是負的。":"2 − 2.1 is negative.",
+"2 − 0.7 × 3。":"2 − 0.7 × 3.",
+"斜率 0.7 的意思是？":"What does a slope of 0.7 mean?",
+"廣告費每多 1 單位，銷售額平均多 0.7 單位":"For each extra unit of advertising, sales rise by 0.7 units on average",
+"廣告費可以解釋銷售額的 70%":"Advertising explains 70% of sales",
+"沒有廣告時，銷售額是 0.7":"With no advertising, sales are 0.7",
+"可以解釋多少變異，要看 R²。":"Look at R² to see how much variation is explained.",
+"沒有廣告（X = 0）的預測值是截距 −0.1。":"The predicted value with no advertising (X = 0) is the intercept −0.1.",
+"預測廣告費是 4 時的銷售額":"Predict sales when advertising is 4",
+"代入迴歸式":"Put it into the regression equation",
+"Ŷ = −0.1 + 0.7 × 4 = 2.7；實際是 2，殘差 = 2 − 2.7 = −0.7":"Ŷ = −0.1 + 0.7 × 4 = 2.7; the actual value is 2, so the residual = 2 − 2.7 = −0.7",
+"還要加上截距 −0.1。":"You still need to add the intercept −0.1.",
+"−0.1 + 0.7 × 4。":"−0.1 + 0.7 × 4.",
+"統計學工具箱｜第 17 章 相關與簡單迴歸":"Statistics toolbox | Chapter 17 Correlation and simple regression"};
+</script>
+<script src="../stat-core.js"></script>
+<script src="../stat-lab.js"></script>
+<script>
+const NO=17,NAMEZ='相關與簡單迴歸',SV=['我能用散佈圖和相關係數說明兩個變數的關係','我能說明斜率的意思','我能用迴歸式預測，並知道限制','這一章的練習對我有幫助'],TZ=['簡單迴歸','相關係數表','廣告和銷售額'];
+const cor=(x,y)=>{const a=avg(x),c=avg(y);return sum(x.map((t,i)=>(t-a)*(y[i]-c)))/Math.sqrt(sum(x.map(t=>(t-a)**2))*sum(y.map(t=>(t-c)**2)))},cp=(r,n)=>{const t=Math.abs(r)*Math.sqrt((n-2)/Math.max(1e-300,1-r*r));return 2*tsf(t,n-2)};
+const eqn=B=>`Ŷ = ${F2(B[0],3)} ${B[1]<0?'−':'+'} ${N(Math.abs(B[1]),3)}X`;
+const TB=[
+{k:'data',wd:1,i:_('看兩個數字變數的關係，求出迴歸線，再用 X 預測 Y。'),a:_('X 每多 1，Y 平均變動多少？關係強不強？店家可以怎麼用？'),opts:()=>[{y:'var',id:'x',l:_('X：原因或用來預測的變數'),f:'n',d:L=>L.find(j=>/滿意|satisf/i.test(DS.H[j]))},{y:'var',id:'y',l:_('Y：結果'),f:'n',x:['x'],d:L=>L.find(j=>/推薦|recommend/i.test(DS.H[j]))},{y:'num',id:'p',l:_('預測：X 是多少時的 Y'),d:v=>Math.round(avg(colV(v.x)))}],ch:(k,v)=>{if(k==='x')delete v.p},
+ run(v){const D=rows([v.x,v.y]),x=D.map(r=>r[v.x]),y=D.map(r=>r[v.y]),n=x.length;if(n<4)return _('兩題都有填的人太少，至少要 4 人。');if(!vr(x)||!vr(y))return _('有一個變數的數值都一樣，不能分析。');const o=ols(y,[x]);if(!o)return _('不能計算迴歸。');const r=cor(x,y),B=o.B,t=tq(.025,n-2),p=v2(v,'p'),mn=Math.min(...x),mx=Math.max(...x),X=E1(v.x),Y=E1(v.y),sx=sum(x.map(q=>(q-avg(x))**2)),yh=B[0]+B[1]*p,h=1/n+(p-avg(x))**2/sx,w=isFinite(p)&&(p<mn||p>mx)?[_('X = {0} 超出資料的範圍（{1} 到 {2}），預測不可靠。',N(p),N(mn),N(mx))]:[],ar=Math.abs(r),ci=(e,u)=>`(${F2(yh-t*Math.sqrt(o.mse*e))}, ${F2(yh+t*Math.sqrt(o.mse*e))})`;
+  return{h:_('X = {0}，Y = {1}',full(v.x),full(v.y)),s:_('r = {0}，{1}，R² = {2}，{3}',F2(r),eqn(B),F2(o.r2,3),pe(o.p[1])),w,a:`<p class="calc"><strong>${eqn(B)}</strong></p>`+table(['',_('係數'),_('標準誤'),'t',_('p 值'),_('95% 信賴區間')],[[_('截距 b₀'),F2(B[0],3),F2(o.se[0],3),F2(o.t[0]),pf(o.p[0]),`(${F2(B[0]-t*o.se[0],3)}, ${F2(B[0]+t*o.se[0],3)})`],[_('斜率 b₁（{0}）',X),F2(B[1],3),F2(o.se[1],3),F2(o.t[1]),pf(o.p[1]),`(${F2(B[1]-t*o.se[1],3)}, ${F2(B[1]+t*o.se[1],3)})`]])+table([_('相關係數 r'),'R²','F',_('自由度'),_('p 值')],[[F2(r,3),F2(o.r2,3),F2(o.f),`1, ${n-2}`,pf(o.pf)]])+(isFinite(p)?H3(_('X = {0} 時的預測',N(p)))+table([_('預測值'),_('平均數的 95% 信賴區間'),_('一個人的 95% 預測區間')],[[F2(yh),ci(h),ci(1+h)]]):''),d:scat(x,y,{xl:X,yl:Y,B,mk:isFinite(p)&&p>=mn&&p<=mx?[p,yh]:null}),
+  j:[_('r = {0}，是{1}{2}線性關係。',F2(r),ar<.1?_('幾乎沒有'):ar<.3?_('弱的'):ar<.5?_('中等的'):_('強的'),ar<.1?'':r>0?_('正'):_('負')),o.p[1]<.05?_('斜率顯著：「{0}」每多 1，「{1}」平均{2} {3}。',X,Y,B[1]>0?_('增加'):_('減少'),N(Math.abs(B[1]),3)):_('斜率不顯著，沒有足夠的證據說兩個變數有線性關係，不適合用來預測。'),_('「{0}」可以解釋「{1}」{2}% 的變異，其他 {3}% 來自別的因素。',X,Y,F2(o.r2*100,1),F2(100-o.r2*100,1)),_('圓愈大，表示愈多人在同一個位置。先看圖是不是接近直線，有沒有離得很遠的點。'),_('有相關不表示有因果關係。')]}}},
+{k:'data',i:_('一次看很多個變數兩兩之間的相關係數。'),a:_('和你最關心的變數，關係最強的是哪一個？店家可以先改善什麼？'),opts:()=>[{y:'multi',id:'xs',l:_('變數（至少選兩個）'),f:'n',mn:2,d:L=>L.slice(0,7)}],
+ run(v){if(v.xs.length<2)return _('請至少選兩個變數。');if(v.xs.length>10)return _('最多選 10 個變數。');const J=v.xs,C=J.map(a=>J.map(c=>{if(a===c)return null;const D=rows([a,c]),x=D.map(r=>r[a]),y=D.map(r=>r[c]);return D.length>3&&vr(x)&&vr(y)?{r:cor(x,y),n:D.length,p:cp(cor(x,y),D.length)}:{r:NaN,p:1}})),st1=p=>p<.001?'***':p<.01?'**':p<.05?'*':'',PR=J.flatMap((a,i)=>J.slice(0,i).map((c,k)=>({a,c,...C[i][k]}))).filter(q=>isFinite(q.r)).sort((p,q)=>Math.abs(q.r)-Math.abs(p.r)),T=PR[0];if(!T)return _('不能計算相關係數。');const w=560,L=196,H=34;
+  const S=PR.slice(0,10),X=r=>L+(r+1)/2*(w-L-50);return{h:J.map(nm1).join(_('、')),s:PR.slice(0,6).map(q=>_('{0} 和 {1} r = {2}{3}',nm1(q.c),nm1(q.a),F2(q.r),st1(q.p))).join(_('；')),a:table(['',...J.slice(0,-1).map(E1)],J.slice(1).map((a,i)=>[E1(a),...J.slice(0,-1).map((_c,k)=>k<=i?`${F2(C[i+1][k].r)}${st1(C[i+1][k].p)}`:'')]))+`<p class="sub">${_('* p < 0.05，** p < 0.01，*** p < 0.001。表格是對稱的，只列出一半。')}</p>`,d:sv(w,S.length*H+50,`<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="${S.length*H+8}" stroke="var(--gl)"/>`+S.map((q,i)=>{const y=i*H+22,a=X(Math.min(0,q.r)),z=X(Math.max(0,q.r));return tx(L-8,y+5,cut(nm1(q.c),9)+'×'+cut(nm1(q.a),9),END+' font-size="14"')+`<rect x="${a}" y="${y-10}" width="${Math.max(1,z-a)}" height="20" fill="var(--${q.p<.05?'s':'gl'})"/>`+tx(q.r<0?a-5:z+5,y+5,F2(q.r),q.r<0?END:'')}).join('')+tx((L+w)/2,S.length*H+40,_('相關係數 r（灰色是不顯著）'),MID),_('長條圖')),j:[_('關係最強的是「{0}」和「{1}」，r = {2}。',E1(T.c),E1(T.a),F2(T.r)),_('r 的正負號是方向，絕對值是強弱。大約 0.1 是弱，0.3 是中等，0.5 以上是強。'),_('r 只能看直線的關係，要搭配散佈圖。'),_('一共比較了 {0} 組，比較愈多組，愈容易碰巧出現顯著。',PR.length)]}}},
+{k:'steps',i:_('用 5 個月的資料，一步一步求出迴歸線。可以用計算機。'),q:_('廣告費（X）和銷售額（Y），假設的數字。{0}',table(['X','1','2','3','4','5'],[['Y','1','1','2','2','4']])),end:_('先算平均數和離均差，再算斜率，最後算截距。迴歸線一定會通過平均點 (3, 2)。'),g:s=>scat([1,2,3,4,5],[1,1,2,2,4],{xl:_('廣告費 X'),yl:_('銷售額 Y'),B:s>2?[-.1,.7]:null,mk:s>4?[4,2.7]:[3,2]}),
+ S:[nst(_('SSX：X 的離均差平方和'),_('X 的平均數是 3'),10,.001,'SSX = 4 + 1 + 0 + 1 + 4 = 10',x=>x===0?_('離均差加起來是 0，要先平方再相加。'):_('每個 X 減 3，平方後相加。')),
+ nst(_('斜率 b₁'),_('SSXY = 7，b₁ = SSXY ÷ SSX'),.7,.001,'b₁ = 7 ÷ 10 = 0.7',x=>near(x,1.43,.01)?_('分子和分母反了。'):_('7 ÷ 10。')),
+ nst(_('截距 b₀'),_('b₀ = Ȳ − b₁X̄，Ȳ = 2'),-.1,.001,_('b₀ = 2 − 0.7 × 3 = −0.1，所以 Ŷ = −0.1 + 0.7X'),x=>x===.1?_('2 − 2.1 是負的。'):_('2 − 0.7 × 3。')),
+ rst(_('斜率 0.7 的意思是？'),'Ŷ = −0.1 + 0.7X',[['a',_('廣告費每多 1 單位，銷售額平均多 0.7 單位')],['b',_('廣告費可以解釋銷售額的 70%')],['c',_('沒有廣告時，銷售額是 0.7')]],'a',_('廣告費每多 1 單位，銷售額平均多 0.7 單位'),{b:_('可以解釋多少變異，要看 R²。'),c:_('沒有廣告（X = 0）的預測值是截距 −0.1。')}),
+ nst(_('預測廣告費是 4 時的銷售額'),_('代入迴歸式'),2.7,.006,_('Ŷ = −0.1 + 0.7 × 4 = 2.7；實際是 2，殘差 = 2 − 2.7 = −0.7'),x=>near(x,2.8)?_('還要加上截距 −0.1。'):_('−0.1 + 0.7 × 4。'))]}];
+start();
+</script>
+<script src="../newver.js" data-note="（連好資料夾的學習紀錄已經存檔；沒有資料夾請先下載紀錄）" data-note-en="(With a connected folder your record is already saved; otherwise download it first)"></script>
+</body>
+</html>
